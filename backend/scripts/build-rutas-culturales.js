@@ -197,12 +197,15 @@ async function main() {
     const { kml, extra, lugares, inicio, tramos: _t, ...info } = r
     out.push({ ...info, circular: Boolean(r.circular), tramos, fuera: r.fuera || [], nota: r.nota || null })
   }
-  fs.writeFileSync(OUT, JSON.stringify({
+  const json = JSON.stringify({
     _nota: 'Generado por backend/scripts/build-rutas-culturales.js con las fuentes de cada ruta. No editar a mano.',
     generado: new Date().toISOString().slice(0, 10),
     rutas: out
-  }, null, 2) + '\n')
-  console.log(`✅ ${out.length} rutas → ${path.relative(process.cwd(), OUT)}`)
+  }, null, 2) + '\n'
+  fs.writeFileSync(OUT, json)
+  // Copia para el asistente (el contenedor del backend no ve la carpeta del frontend)
+  fs.writeFileSync(path.resolve(__dirname, '../src/data/rutas-culturales.json'), json)
+  console.log(`✅ ${out.length} rutas → ${path.relative(process.cwd(), OUT)} y backend/src/data/rutas-culturales.json`)
 }
 
 main().catch(err => { console.error('❌', err.message); process.exit(1) })
