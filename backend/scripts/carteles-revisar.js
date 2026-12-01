@@ -27,7 +27,9 @@ async function main() {
   let nuevos = 0
   for (const p of lista) {
     const n = prensa.noticiaDe(p.source_url)
-    const ev = n?.eventos?.length ? prensa.principal(n) : null
+    // El evento: el que da título al cartel («Fiesta de la Matanza (Salamanca al Día)»); si no, el principal
+    const titulo = String(p.title || '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase()
+    const ev = n?.eventos?.length ? (n.eventos.find(e => e.titulo.trim().toLowerCase() === titulo) || prensa.principal(n)) : null
     const evento = ev ? { titulo: ev.titulo, tipo: ev.tipo, fecha_inicio: ev.fecha_inicio, fecha_fin: ev.fecha_fin || null, lugar: ev.lugar || null } : null
     if (!p.evento?.fecha_inicio && evento) {
       ligados++
