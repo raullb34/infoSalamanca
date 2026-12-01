@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <style>html.admin-locked body>:not(.admin-gate){display:none!important}</style>
-<title>Carteles de fiestas · Administración</title>
+<title>Carteles · Administración</title>
 <style>
   :root {
     --bg: #f5f6f8; --card: #fff; --text: #1d2228; --muted: #5f6b77; --line: #dde1e6;
@@ -49,6 +49,7 @@
   .chip { background: var(--chip); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
   .title { font-size: 14px; }
   .snippet { color: var(--muted); font-size: 13px; }
+  .evento { font-size: 13px; font-weight: 600; }
   .link { font-size: 13px; word-break: break-all; color: var(--accent); }
   .actions { display: flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
   .actions input { width: 80px; }
@@ -58,7 +59,7 @@
 </head>
 <body>
 <header>
-  <h1>Carteles de fiestas</h1>
+  <h1>Carteles de fiestas y eventos</h1>
   <div class="tabs" role="group" aria-label="Estado">
     <button data-status="pending" aria-pressed="true">Pendientes</button>
     <button data-status="approved" aria-pressed="false">Aprobados</button>
@@ -142,6 +143,8 @@ window.Admin.nav('carteles')
     return node;
   };
 
+  const TIPO = { fiesta: 'Fiesta', espectaculo: 'Espectáculo', exposicion: 'Exposición', actividad: 'Actividad', feria: 'Feria' };
+
   function card(p) {
     const preview = el('div', { class: 'preview' });
     const img = p.thumb || p.image_url;
@@ -171,6 +174,8 @@ window.Admin.nav('carteles')
           el('span', { class: 'chip' }, { search: 'buscador', web: 'web del ayto.', manual: 'a mano', prensa: 'prensa', usuario: 'enviado por un usuario' }[p.found_by] || p.found_by),
           p.score != null ? el('span', {}, `puntuación ${p.score}`) : null),
         p.title ? el('div', { class: 'title' }, p.title) : null,
+        p.evento?.fecha_inicio ? el('div', { class: 'evento' }, `📅 ${TIPO[p.evento.tipo] || p.evento.tipo || 'Evento'}: ${p.evento.titulo} · ${p.evento.fecha_inicio}${p.evento.fecha_fin ? ` a ${p.evento.fecha_fin}` : ''}`) : null,
+        p.deteccion?.motivos?.length ? el('div', { class: 'snippet' }, `Por qué parece un cartel: ${p.deteccion.motivos.join(', ')}${p.deteccion.ancho ? ` (${p.deteccion.ancho}×${p.deteccion.alto} px)` : ''}`) : null,
         p.snippet ? el('div', { class: 'snippet' }, p.snippet) : null,
         el('a', { class: 'link', href: p.source_url, target: '_blank', rel: 'noopener noreferrer' }, p.source_url),
         actions));

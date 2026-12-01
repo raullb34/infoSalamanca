@@ -103,6 +103,18 @@
         </button>
         <!-- El tiempo: medido en estaciones cercanas y previsión -->
         <WeatherCard v-if="townName?.id" :town="townName" class="town-weather" />
+        <!-- Carteles de los próximos eventos del pueblo (matanzas, castañadas, conciertos…), revisados a mano -->
+        <section v-if="eventPosters.length" class="town-carteles" aria-labelledby="town-carteles-title">
+          <h4 id="town-carteles-title">🎨 Carteles</h4>
+          <ul>
+            <li v-for="p in eventPosters" :key="p._id">
+              <a :href="p.image || p.source_url" target="_blank" rel="noopener" class="town-cartel">
+                <img v-if="p.thumb" :src="p.thumb" :alt="`Cartel: ${p.evento.titulo}`" loading="lazy" />
+                <span class="town-cartel-txt"><strong>{{ p.evento.titulo }}</strong><span>{{ posterWhen(p.evento) }}</span></span>
+              </a>
+            </li>
+          </ul>
+        </section>
         <!-- Información general -->
         <div id="info-content">
           <h3>Información</h3>
@@ -364,13 +376,24 @@ export default {
       if (props.townName?.id === ineId) historia.value = data
     }
 
-    // Carteles aprobados (se piden aparte: no deben retrasar la ficha)
+    // Carteles aprobados (se piden aparte: no deben retrasar la ficha). Los ligados a un evento (matanza, concierto…)
+    // van en «Carteles»; en «Fiestas patronales», solo los que no son de otro evento.
     const festivalPosters = ref([])
+    const eventPosters = ref([])
     const loadFestivalPosters = async (ineId) => {
       festivalPosters.value = []
+      eventPosters.value = []
       if (!ineId) return
+      const ine = String(ineId).split('_')[0]
+      apiService.getUpcomingPosters(ine).then(list => { if (props.townName?.id === ineId) eventPosters.value = list })
       const data = await apiService.getTownPosters(ineId)
-      if (props.townName?.id === ineId) festivalPosters.value = data
+      if (props.townName?.id === ineId) festivalPosters.value = data.filter(p => !p.evento?.fecha_inicio)
+    }
+    const posterWhen = (e) => {
+      const f = (iso, o) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', o)
+      const ini = f(e.fecha_inicio, { weekday: 'long', day: 'numeric', month: 'long' })
+      const t = e.fecha_fin ? `Del ${ini} al ${f(e.fecha_fin, { day: 'numeric', month: 'long' })}` : ini
+      return t.charAt(0).toUpperCase() + t.slice(1)
     }
 
     const loadMunicipalFestivals = async (ineId) => {
@@ -692,6 +715,8 @@ export default {
       festivalsText,
       daysUntilFestival,
       festivalPosters,
+      eventPosters,
+      posterWhen,
       // Historia
       historia,
       historyExpanded,
@@ -1123,6 +1148,42 @@ h3::before {
 
 /* Accesos a lo que está en el panel izquierdo */
 /* Cartografía agrícola: acceso ancho debajo de los tres atajos */
+.town-carteles {
+  margin: 12px 0;
+}
+.town-carteles h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.town-carteles ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.town-cartel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.town-cartel:hover { border-color: var(--primary-color); }
+.town-cartel img {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 1 / 1.41;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.town-cartel-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 13px; color: var(--text-secondary); }
+.town-cartel-txt strong { font-size: 15px; line-height: 1.25; color: var(--text-primary); }
 .town-agro {
   display: flex;
   align-items: center;

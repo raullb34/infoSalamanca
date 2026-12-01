@@ -1,4 +1,4 @@
-// Carteles de fiestas. Cada documento es una publicación o imagen encontrada para un pueblo.
+// Carteles de fiestas y de otros eventos (matanzas, castañadas, conciertos…). Cada documento es una publicación o imagen encontrada para un pueblo.
 // El buscador (scripts/find-posters.js) los crea como "pending"; en /admin/carteles.html se aprueban o rechazan.
 //  - Facebook / Instagram: se guarda solo el enlace y la ficha incrusta la publicación al pulsar.
 //  - Otras webs: al aprobar se descarga la imagen y se guardan copia y miniatura en /app/uploads/posters.
@@ -19,6 +19,22 @@ const festivalPosterSchema = new mongoose.Schema({
   found_by: { type: String, enum: ['search', 'web', 'manual', 'prensa', 'usuario'], default: 'manual' }, // prensa: cartel de una noticia (services/prensa); usuario: enviado desde la web (routes/aportaciones.js)
   query: String,
   score: Number,      // cuánto se parece a un cartel de fiestas (para ordenar candidatos)
+  // El evento del cartel (no solo fiestas patronales: matanzas, castañadas, conciertos, ferias…). Con él se sabe cuándo
+  // enseñarlo (galería de próximos carteles, ficha del pueblo) y no se confunde con el de las fiestas del pueblo.
+  evento: {
+    titulo: String,
+    tipo: { type: String }, // fiesta, espectaculo, exposicion, actividad, feria
+    fecha_inicio: String,   // AAAA-MM-DD
+    fecha_fin: String,
+    lugar: String
+  },
+  // Por qué parece un cartel (services/prensa/carteles.js): proporción, entropía, texto, visión
+  deteccion: {
+    puntuacion: Number,
+    motivos: [String],
+    ancho: Number,
+    alto: Number
+  },
   found_at: { type: Date, default: Date.now },
   reviewed_at: Date
 }, { collection: 'festivalPosters' });

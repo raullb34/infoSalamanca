@@ -132,7 +132,9 @@ async function addCandidate(data) {
     snippet: data.snippet ? String(data.snippet).slice(0, 600) : undefined,
     found_by: data.found_by || 'manual',
     query: data.query,
-    score: data.score
+    score: data.score,
+    ...(data.evento ? { evento: data.evento } : {}),
+    ...(data.deteccion ? { deteccion: data.deteccion } : {})
   };
   const res = await FestivalPoster.updateOne(
     { cod_ine: doc.cod_ine, source_url, image_url: doc.image_url },
@@ -178,10 +180,21 @@ const list = (status = 'pending') =>
 const forTown = (codIne) =>
   FestivalPoster.find({ cod_ine: String(codIne), status: 'approved' })
     .sort({ year: -1, reviewed_at: -1 })
-    .select('year source source_url image thumb title')
+    .select('year source source_url image thumb title evento municipality_name cod_ine')
     .lean();
+
+// Carteles aprobados de eventos que aún no han pasado (de toda la provincia, o de un pueblo), por fecha
+async function upcoming({ codIne = null, limit = 40, today = new Date().toISOString().slice(0, 10) } = {}) {
+  const q = { status: 'approved', 'evento.fecha_inicio': { $exists: true } }
+  if (codIne) q.cod_ine = String(codIne)
+  const list = await FestivalPoster.find(q).select('cod_ine municipality_name year source source_url image thumb title evento').lean()
+  return list
+    .filter(p => (p.evento.fecha_fin || p.evento.fecha_inicio) >= today)
+    .sort((a, b) => a.evento.fecha_inicio.localeCompare(b.evento.fecha_inicio))
+    .slice(0, limit)
+}
 
 module.exports = {
   POSTERS_DIR, USER_AGENT, sourceOf, normalizeUrl, isPrivateIp, safeGet,
-  addCandidate, approve, reject, remove, list, forTown
+  addCandidate, approve, reject, remove, list, forTown, upcoming
 };

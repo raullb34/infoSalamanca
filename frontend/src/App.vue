@@ -24,7 +24,9 @@
       :filters="eventFilters"
       :legend="highlightLegend"
       :resultCount="activeResultCount"
+      :postersCount="upcomingPosters.length"
       @openList="openLeftPanel"
+      @openPosters="postersOpen = true"
       @selectCategory="category => handleSaLLMantinoFilters({ category, filters: [] })"
       @filterClick="handleFilterClick"
     />
@@ -120,6 +122,9 @@
       @openCartografia="t => (cartografia = t)"
     />
 
+    <!-- Próximos carteles de la provincia (botón «🎨 Carteles»; enlace directo ?carteles) -->
+    <PostersGallery v-if="postersOpen" :posters="upcomingPosters" @close="postersOpen = false" @selectTown="handleMunicipioSelected" />
+
     <!-- Cartografía agrícola (SIGPAC) del pueblo, a pantalla completa -->
     <CartografiaAgricola v-if="cartografia" :ine="cartografia.ine" :name="cartografia.name" :abrir-parte-id="cartografia.parte || null" @close="cartografia = null" />
 
@@ -204,6 +209,7 @@ import CensusSlider from './components/CensusSlider.vue'
 import LonjaViewer from './components/LonjaViewer.vue'
 // La cartografía (con Leaflet) solo se descarga al abrirla
 const CartografiaAgricola = defineAsyncComponent(() => import('./components/CartografiaAgricola.vue'))
+const PostersGallery = defineAsyncComponent(() => import('./components/PostersGallery.vue'))
 import { loadPoblacion } from './utils/poblacion'
 import MapControls from './components/MapControls.vue'
 import { weatherApi, TEMP_BINS } from './utils/weather'
@@ -233,6 +239,7 @@ export default {
     CensusSlider,
     LonjaViewer,
     CartografiaAgricola,
+    PostersGallery,
     ThemeToggle,
     NotificationToast,
     MapViewSwitch,
@@ -1192,6 +1199,13 @@ export default {
     // Visor de la Lonja (Economía)
     const showLonja = ref(false)
     const cartografia = ref(null) // { ine, name } del pueblo cuya cartografía agrícola está abierta
+    // Próximos carteles (galería): se cargan al entrar; ?carteles abre la galería directamente
+    const upcomingPosters = ref([])
+    const postersOpen = ref(false)
+    onMounted(async () => {
+      upcomingPosters.value = await apiService.getUpcomingPosters()
+      if (new URLSearchParams(window.location.search).has('carteles') && upcomingPosters.value.length) postersOpen.value = true
+    })
     watch(showLonja, (on) => { eventFilters['Lonja'] = on })
 
     // Funciones de configuración
@@ -1409,7 +1423,9 @@ export default {
       censusYear,
       POP_BUCKETS,
       showLonja,
-      cartografia
+      cartografia,
+      upcomingPosters,
+      postersOpen
     }
   }
 }

@@ -35,10 +35,20 @@ periódico y la fecha, y enlaza a la noticia: no copia el texto.
 5. **Dónde sale**:
    - Los eventos, en la agenda (Espectáculos, Exposiciones, Charlas, talleres y lecturas) y en el pueblo, con el
      nombre del periódico y el enlace a la noticia. Si una agenda oficial ya tiene el mismo evento, manda la oficial.
-   - Las **fiestas con imagen** (suele ser el cartel) se proponen como cartel del pueblo en
-     `/admin/carteles.html`, como pendientes: no se publican hasta aprobarlas. En el pueblo, las fiestas salen
-     arriba, en su sección "🎉 Fiestas" (con las fiestas locales), y si faltan 30 días o menos se enseña el
-     cartel aprobado de ese año.
+   - **Carteles** (`services/prensa/carteles.js`): de cada noticia con eventos, del tipo que sean (fiestas,
+     matanzas, castañadas, conciertos, ferias…), se abre la página y se miran las imágenes del cuerpo, no solo la
+     del RSS (que casi siempre es una foto). Cada imagen se mide: proporción (los carteles son verticales, de
+     folio: alto/ancho ≈ 1,41), entropía (diseño plano ≈ 4–5,5 frente a fotografía ≈ 7–7,5), el pie o el nombre
+     del fichero («cartel», «programa», imagen de WhatsApp) y si la noticia habla del cartel. Las dudosas se le
+     preguntan a la IA con visión de Groq (`PRENSA_VISION_MODEL`, por defecto `qwen/qwen3.8-27b`; `off` para no
+     usarla). Si hay cartel, se propone en `/admin/carteles.html` ligado a su evento (título, tipo y fechas) y con el
+     porqué; no se publica hasta aprobarlo.
+   - Los carteles aprobados de eventos que no han pasado salen en el botón **«🎨 Carteles»** (el primero de la barra
+     de categorías, con su número; enlace directo `/?carteles`) y en la ficha de su pueblo («🎨 Carteles»).
+     En "🎉 Fiestas" del pueblo solo sale un cartel que no sea de otro evento (el de la matanza no es el de las
+     fiestas patronales).
+   - `scripts/carteles-revisar.js [--aplicar]` liga los carteles de prensa ya aprobados a su evento y, si el cartel
+     de verdad de la noticia no es la imagen aprobada, lo propone como pendiente.
    - Las noticias de cada pueblo (las que lo nombran en el título), en su ficha: "📰 En la prensa".
 
 Lo analizado se guarda en `uploads/posters/prensa/noticias.json` (el volumen de los carteles), para no repetir

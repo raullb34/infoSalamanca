@@ -10,6 +10,22 @@
       <button type="button" class="tp-close" title="Quitar el pueblo" aria-label="Quitar el pueblo" @click="$emit('closeTown')">✕</button>
     </header>
 
+    <!-- Carteles de los próximos eventos del pueblo (matanzas, castañadas, conciertos…), revisados a mano -->
+    <template v-if="eventPosters.length">
+      <h3 class="tp-section"><span aria-hidden="true">🎨</span> Carteles</h3>
+      <ul class="tp-carteles">
+        <li v-for="p in eventPosters" :key="p._id">
+          <a :href="p.image || p.source_url" target="_blank" rel="noopener" class="tp-cartel">
+            <img v-if="p.thumb" :src="p.thumb" :alt="`Cartel: ${p.evento.titulo}`" loading="lazy" />
+            <span class="tp-cartel-txt">
+              <strong>{{ p.evento.titulo }}</strong>
+              <span>{{ posterWhen(p.evento) }}</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </template>
+
     <!-- Fiestas: las anunciadas (agendas y prensa), las fiestas locales y, si están cerca, el cartel aprobado -->
     <template v-if="fiestaEvents.length || localFestival">
       <h3 class="tp-section">
@@ -268,6 +284,7 @@ export default {
     const news = ref([])
     const festivalDates = ref(null) // fiestas locales (tabla de la Diputación)
     const posters = ref([]) // carteles aprobados, el más reciente primero
+    const eventPosters = ref([]) // carteles de los próximos eventos del pueblo (GET /api/posters/proximos?ine=)
     const busStop = ref(null) // la próxima parada del bibliobús en el pueblo
 
     watch(() => props.town?.id, async (id) => {
@@ -278,6 +295,7 @@ export default {
       news.value = []
       festivalDates.value = null
       posters.value = []
+      eventPosters.value = []
       busStop.value = null
       if (!id) return
       const ine = String(id).split('_')[0]
@@ -292,6 +310,7 @@ export default {
       apiService.getTownPrensa(id).then(list => { if (props.town?.id === id) news.value = list })
       apiService.getMunicipalFestivals(ine).then(res => { if (props.town?.id === id) festivalDates.value = res?.data?.[0]?.celebration_dates || null })
       apiService.getTownPosters(ine).then(list => { if (props.town?.id === id) posters.value = list })
+      apiService.getUpcomingPosters(ine).then(list => { if (props.town?.id === id) eventPosters.value = list })
       loadingProducers.value = true
       const list = await producersIn(id)
       if (props.town?.id === id) producers.value = list // por si ya se ha pulsado otro pueblo
@@ -351,7 +370,14 @@ export default {
     })
 
     // El cartel aprobado de ese año, solo si la fiesta está cerca
-    const nearPoster = computed(() => (nearDays.value === null ? null : posters.value.find(p => p.year === nearest.value.year) || null))
+    // (los carteles ligados a un evento salen en «Carteles»: el de la matanza no es el de las fiestas del pueblo)
+    const nearPoster = computed(() => (nearDays.value === null ? null : posters.value.find(p => p.year === nearest.value.year && !p.evento?.fecha_inicio) || null))
+    const posterWhen = (e) => {
+      const f = (iso, o) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', o)
+      const ini = f(e.fecha_inicio, { weekday: 'short', day: 'numeric', month: 'short' })
+      const t = e.fecha_fin ? `${ini} – ${f(e.fecha_fin, { day: 'numeric', month: 'short' })}` : ini
+      return t.charAt(0).toUpperCase() + t.slice(1)
+    }
 
     // Exposiciones y ciclos ya empezados: se muestra hasta cuándo siguen
     const ongoing = (ev) => {
@@ -379,7 +405,7 @@ export default {
     return {
       producers, loadingProducers, selectedProducer, upcoming, dayOf, monthOf, ongoing, niceCase,
       cines, selectedCine, nextDay, dayLabel, cineSummary, timesOn, capitalize, news, newsDate,
-      fiestaEvents, localFestival, nearDays, nearPoster, bibliobus, townIne, townLabel
+      fiestaEvents, localFestival, nearDays, nearPoster, eventPosters, posterWhen, bibliobus, townIne, townLabel
     }
   }
 }
@@ -399,6 +425,36 @@ export default {
 .tp-poster {
   margin: 0 0 10px;
 }
+.tp-carteles {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.tp-cartel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.tp-cartel:hover { border-color: var(--primary-color); }
+.tp-cartel img {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1 / 1.41;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.tp-cartel-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.tp-cartel-txt strong { font-size: 14px; line-height: 1.25; }
+.tp-cartel-txt span { color: var(--text-secondary); }
 .tp-local {
   margin: 6px 2px 0;
   font-size: 13px;

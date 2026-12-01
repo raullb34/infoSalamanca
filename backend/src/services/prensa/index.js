@@ -2,8 +2,9 @@
 // tema es. Fuera sucesos, tráfico, política y esquelas. Con el resto:
 //  - las que anuncian algo (fiestas, conciertos, ferias, charlas…) se le pasan a la IA, que saca los eventos con su
 //    fecha: entran en la agenda cultural (services/agendaCultural.js) citando el periódico y con enlace a la noticia;
-//  - las fiestas con imagen (suele ser el cartel) se proponen como cartel del pueblo en /admin/carteles.html
-//    (pendientes: no se publican hasta aprobarlas);
+//  - de las que anuncian algo se abre la noticia y se busca el cartel entre las imágenes del cuerpo
+//    (services/prensa/carteles.js: vertical, de diseño, el pie lo dice…), del evento que sea; si lo hay, se propone
+//    como cartel del pueblo, ligado a su evento, en /admin/carteles.html (no se publica hasta aprobarlo);
 //  - las noticias de cada pueblo se enseñan en su ficha (título, periódico, fecha y enlace; el texto no).
 // Se refresca cada 30 minutos. Lo analizado se guarda en disco (volumen de los carteles) para no volver a pedirle
 // a la IA lo mismo al reiniciar; las noticias se olvidan a los 60 días.
@@ -44,20 +45,31 @@ function save() {
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 const CATEGORY = { fiesta: 'Fiestas', espectaculo: 'Espectáculos', exposicion: 'Exposiciones', actividad: 'Actividades', feria: 'Ferias y mercados' }
 
-// Fiesta con imagen → cartel pendiente del pueblo (solo con la base de datos)
-async function proposePoster(item, ev) {
-  if (!item.imagen || mongoose.connection.readyState !== 1) return
+// El evento al que pertenece el cartel: el del pueblo del titular, si lo hay; si no, el primero
+const principal = (item) => item.eventos.find(e => item.enTitulo?.includes(e.ine)) || item.eventos[0]
+
+// Noticia con eventos → se busca el cartel en su cuerpo; si lo hay, cartel pendiente del pueblo (con la base de datos)
+let detector = null
+async function proposePoster(item) {
+  if (!item.eventos.length || mongoose.connection.readyState !== 1) return
   try {
+    detector = detector || require('./carteles').detectorReal()
+    const hallado = await detector.buscar({ enlace: item.enlace, imagenRss: item.imagen })
+    item.cartel = hallado ? { imagen: hallado.imagen, puntuacion: hallado.puntuacion } : null
+    if (!hallado) return
+    const ev = principal(item)
     await require('../posterService').addCandidate({
       cod_ine: ev.ine,
       municipality_name: ev.municipio,
       year: Number(ev.fecha_inicio.slice(0, 4)),
       source_url: item.enlace,
-      image_url: item.imagen,
+      image_url: hallado.imagen,
       title: `${ev.titulo} (${item.medio})`,
       snippet: item.resumen,
       found_by: 'prensa',
-      score: 80
+      score: hallado.puntuacion,
+      evento: { titulo: ev.titulo, tipo: ev.tipo, fecha_inicio: ev.fecha_inicio, fecha_fin: ev.fecha_fin || null, lugar: ev.lugar || null },
+      deteccion: { puntuacion: hallado.puntuacion, motivos: hallado.motivos, ancho: hallado.ancho, alto: hallado.alto }
     })
   } catch (err) {
     console.warn('⚠️ Prensa, cartel propuesto:', err.message)
@@ -114,7 +126,7 @@ async function refresh() {
           n.pendiente = false
           delete n.texto
           analyzed++
-          for (const ev of n.eventos.filter(e => e.tipo === 'fiesta')) await proposePoster(n, ev)
+          await proposePoster(n)
         } catch (err) {
           console.warn('⚠️ Prensa, IA:', err.message)
           if (limited(err)) break // sigue sin cupo: en la próxima vuelta
@@ -258,4 +270,10 @@ function status() {
   }
 }
 
-module.exports = { refresh, events, newsFor, status, FEEDS, _test: { dedupe } }
+// La noticia guardada de un enlace (para ligar los carteles ya aprobados a su evento: scripts/carteles-revisar.js)
+function noticiaDe(enlace) {
+  load()
+  return Object.values(store.items).find(n => n.enlace === enlace) || null
+}
+
+module.exports = { refresh, events, newsFor, status, noticiaDe, principal, FEEDS, _test: { dedupe } }

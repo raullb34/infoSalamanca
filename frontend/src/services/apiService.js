@@ -231,6 +231,16 @@ apiService.getTownPosters = async function(townId) {
   }
 }
 
+// Carteles aprobados de eventos que aún no han pasado (toda la provincia, o un pueblo con su INE)
+apiService.getUpcomingPosters = async function(ine = null) {
+  try {
+    const response = await api.get('/posters/proximos', { params: ine ? { ine } : {} })
+    return response.data?.data || []
+  } catch (error) {
+    return []
+  }
+}
+
 apiService.getMunicipalFestivals = async function(townId) {
   try {
     const response = await api.get(`/towns/${townId}/festivals`)

@@ -1,6 +1,7 @@
 // /api/posters: carteles de fiestas
 //   GET  /img/<fichero>.webp        imágenes guardadas (públicas, caché larga)
 //   GET  /town/:ine                 carteles aprobados de un pueblo (para la ficha)
+//   GET  /proximos?ine=&limit=     carteles aprobados de eventos que no han pasado (galería y ficha del pueblo)
 //   Administración (Authorization: Bearer <ADMIN_TOKEN>):
 //   GET    /admin?status=pending    candidatos por revisar (pending | approved | rejected | all)
 //   POST   /admin                   alta manual { cod_ine, source_url, image_url?, year?, approve? }
@@ -18,6 +19,20 @@ const router = express.Router();
 router.use('/img', express.static(posters.POSTERS_DIR, {
   maxAge: '30d', immutable: true, index: false, fallthrough: false
 }));
+
+// Próximos carteles de la provincia (galería «🎨 Carteles»), o de un pueblo con ?ine=
+router.get('/proximos', async (req, res) => {
+  const ine = req.query.ine ? String(req.query.ine) : null;
+  if (ine && !/^\d{5}$/.test(ine)) return res.status(400).json({ success: false, error: 'Código INE no válido' });
+  try {
+    const data = mongoose.connection.readyState === 1 ? await posters.upcoming({ codIne: ine, limit: Math.min(Number(req.query.limit) || 40, 100) }) : [];
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('❌ Próximos carteles:', err.message);
+    res.status(500).json({ success: false, error: 'Error obteniendo carteles' });
+  }
+});
 
 router.get('/town/:ine', async (req, res) => {
   if (!/^\d{5}$/.test(req.params.ine)) return res.status(400).json({ success: false, error: 'Código INE no válido' });

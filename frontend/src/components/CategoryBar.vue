@@ -1,6 +1,12 @@
 <template>
   <nav class="category-bar" aria-label="Categorías del mapa">
     <div class="chip-row">
+      <!-- Próximos carteles (fiestas, matanzas, conciertos…): lo primero, para que se vean -->
+      <button v-if="postersCount" type="button" class="chip chip-carteles" @click="$emit('openPosters')">
+        <span class="chip-icon" aria-hidden="true">🎨</span>
+        Carteles
+        <span class="chip-badge" :aria-label="`${postersCount} carteles de próximos eventos`">{{ postersCount }}</span>
+      </button>
       <button
         v-for="cat in categories"
         :key="cat.id"
@@ -125,9 +131,10 @@ export default {
     // [{ color, label }]: colores que pinta el filtro activo en el mapa
     legend: { type: Array, default: () => [] },
     // Nº de resultados del filtro activo (para "Ver lista")
-    resultCount: { type: Number, default: 0 }
+    resultCount: { type: Number, default: 0 },
+    postersCount: { type: Number, default: 0 }
   },
-  emits: ['selectCategory', 'filterClick', 'openList'],
+  emits: ['selectCategory', 'filterClick', 'openList', 'openPosters'],
   setup(props, { emit }) {
     const current = computed(() => CATEGORIES.find(c => c.id === props.activeCategory))
     const currentFilters = computed(() => current.value?.filters || [])
@@ -196,6 +203,21 @@ export default {
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+.chip-carteles {
+  border-color: color-mix(in srgb, var(--primary-color) 55%, transparent);
+  font-weight: 700;
+}
+.chip-badge {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
 .chip:hover {
   border-color: var(--primary-color);
 }
