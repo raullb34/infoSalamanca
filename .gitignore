@@ -105,3 +105,7 @@ backend/uploads/
 # Caché local de scripts (textos con derechos de autor, no se publican)
 backend/.cache/
 backend/test/asistente/banco/ultima.json
+
+# Cachés de los scripts de emblemas
+docs/.busqueda-webs.json
+docs/.commons-hits.json
