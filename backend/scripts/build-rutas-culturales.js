@@ -16,7 +16,7 @@ const { findTown } = require('../src/helpers/townIndex')
 
 const OUT = path.resolve(__dirname, '../../frontend/src/data/rutasCulturales.json')
 const MUNIS = require('../src/data/municipios-salamanca.json').municipios
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)'
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 const LASALINA = 'https://turismo.lasalina.es/es/que-hacer'
 

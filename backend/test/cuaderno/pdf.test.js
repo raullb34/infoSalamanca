@@ -25,7 +25,7 @@ const cuaderno = (n) => ({
 })
 
 test('PDF: cabecera, tres secciones, totales, bandeja y pie en cada página', async () => {
-  const pdf = await exportarPdf(cuaderno(60), { base: 'infosalamanca.duckdns.org', compress: false })
+  const pdf = await exportarPdf(cuaderno(60), { base: 'infosalamanca.info', compress: false })
   const txt = pdf.toString('latin1')
   assert.ok(txt.startsWith('%PDF-'))
   const paginas = (txt.match(/\/Type \/Page\b/g) || []).length
@@ -37,7 +37,7 @@ test('PDF: cabecera, tres secciones, totales, bandeja y pie en cada página', as
   assert.ok(tiene(`Página 1 de ${paginas}`) && tiene(`Página ${paginas} de ${paginas}`), 'pie numerado en todas')
   assert.ok(tiene('no es una comunicaci'), 'dice que no es una comunicación oficial')
   // Para mirarlo: PDF_MUESTRA=/ruta/cuaderno.pdf npm test
-  if (process.env.PDF_MUESTRA) fs.writeFileSync(process.env.PDF_MUESTRA, await exportarPdf(cuaderno(60), { base: 'infosalamanca.duckdns.org' }))
+  if (process.env.PDF_MUESTRA) fs.writeFileSync(process.env.PDF_MUESTRA, await exportarPdf(cuaderno(60), { base: 'infosalamanca.info' }))
 })
 
 test('PDF: sin partes, dice que no hay; y el texto raro se limpia', async () => {

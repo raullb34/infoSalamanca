@@ -13,7 +13,7 @@ const tls = require('tls');
 const diputacionAgenda = require('./diputacionAgenda');
 
 const DATA = path.resolve(__dirname, '../data/cines.json');
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 const TTL = 3 * 60 * 60 * 1000;
 const DAYS = 14; // los cines pequeños programan los fines de semana con dos semanas de antelación
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));

@@ -5,7 +5,7 @@ const axios = require('axios')
 const cheerio = require('cheerio')
 
 const FEED = 'https://comunicacion.usal.es/taxonomy/term/19419/feed'
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)' }
 const TTL = 30 * 60 * 1000
 
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim()

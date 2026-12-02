@@ -68,13 +68,13 @@ La huella funciona sin configurar nada (usa el dominio de `PUBLIC_URL`). Google 
    externo, nombre «infoSalamanca», correo de soporte, logotipo opcional; ámbitos `openid`, `email`, `profile`.
    Publicarla («En producción»): con esos ámbitos no hace falta verificación de Google.
 2. «Credenciales» → «Crear credenciales» → «ID de cliente de OAuth» → «Aplicación web». Orígenes de JavaScript
-   autorizados: `https://infosalamanca.duckdns.org` (y `http://localhost:3000` para probar).
+   autorizados: `https://infosalamanca.info` (y `http://localhost:3000` para probar).
 3. En el `.env`: `GOOGLE_CLIENT_ID=…apps.googleusercontent.com`. No hace falta el secreto.
 
 **Facebook** (gratis):
 1. developers.facebook.com → «Crear app» → caso de uso «Autenticar y solicitar datos a los usuarios con el inicio de
    sesión con Facebook».
-2. Ajustes básicos: dominio `infosalamanca.duckdns.org`, URL de la política de privacidad y de las instrucciones para
+2. Ajustes básicos: dominio `infosalamanca.info`, URL de la política de privacidad y de las instrucciones para
    borrar los datos (Meta las exige para publicar la app). Permisos: `public_profile` y `email`.
 3. Inicio de sesión con Facebook → ajustes: «Inicio de sesión con el SDK de JavaScript» activado y el dominio en
    «Dominios permitidos para el SDK de JavaScript».

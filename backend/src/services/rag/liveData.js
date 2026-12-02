@@ -400,7 +400,7 @@ async function carteles(towns) {
   const { upcoming } = require('../posterService')
   const lists = towns.length ? await Promise.all(towns.map(t => upcoming({ codIne: t.ine, limit: 6 }))) : [await upcoming({ limit: 10 })]
   const list = lists.flat()
-  const base = (process.env.PUBLIC_URL || 'https://infosalamanca.duckdns.org').replace(/\/$/, '')
+  const base = (process.env.PUBLIC_URL || 'https://infosalamanca.info').replace(/\/$/, '')
   if (!list.length) return [{ town: towns[0]?.name || null, kind: 'carteles', title: 'Carteles', text: `No hay carteles de próximos eventos${towns.length ? ` en ${towns.map(t => t.name).join(' ni en ')}` : ''}.`, source: 'infoSalamanca', url: `${base}/?carteles` }]
   const day = (iso) => new Date(`${iso}T12:00:00Z`)
   const F = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })

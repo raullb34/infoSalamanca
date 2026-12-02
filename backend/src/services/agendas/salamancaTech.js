@@ -8,7 +8,7 @@ const cheerio = require('cheerio')
 const { findTown } = require('../../helpers/townIndex')
 
 const BASE = 'https://salamancatech.es'
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)' }
 const TTL = 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 const MONTHS = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dic: 12, dec: 12 }

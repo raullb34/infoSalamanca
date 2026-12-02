@@ -56,7 +56,7 @@ services:
       WEATHER_SYNC: ${WEATHER_SYNC:-on}
       # Difusión (panel /admin): newsletter enviada por SMTP desde nuestro servidor y canal de WhatsApp.
       # Sin SMTP_* y NEWSLETTER_RESPONSABLE la web no ofrece la suscripción (los textos sí se generan).
-      PUBLIC_URL: ${PUBLIC_URL:-https://infosalamanca.duckdns.org}
+      PUBLIC_URL: ${PUBLIC_URL:-https://infosalamanca.info}
       # Mi explotación: entrar con Google / Facebook (vacío = botón oculto) y con la huella (dominio de PUBLIC_URL)
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}

@@ -14,7 +14,7 @@ const router = express.Router();
 // Fotos puestas a mano por identificador del monumento (mandan sobre Commons)
 const MANUAL = require('../data/fotos-monumentos.json');
 const cache = new NodeCache({ stdTTL: 7 * 24 * 3600, maxKeys: 5000 });
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const WIKI = 'https://es.wikipedia.org/w/api.php';
 

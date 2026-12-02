@@ -10,7 +10,7 @@ const FestivalPoster = require('../models/festivalPoster');
 const POSTERS_DIR = process.env.POSTERS_DIR || path.resolve(__dirname, '../../uploads/posters');
 const PUBLIC_PREFIX = '/api/posters/img/';
 const MAX_BYTES = 15 * 1024 * 1024;
-const USER_AGENT = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const USER_AGENT = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 
 // ---------- Enlaces ----------
 

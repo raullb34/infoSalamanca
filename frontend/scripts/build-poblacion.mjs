@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 const OUT = path.join(HERE, '..', 'public', 'data', 'poblacion.json')
 const INE_JSON = path.join(HERE, '..', '..', 'backend', 'src', 'helpers', 'ine-codigopostal.json')
 const URL = (cod) => `https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=37&codigoMunicipio=${cod}&btnBuscarCod=Consultar+selecci%C3%B3n`
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)'
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
 const decode = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&aacute;/g, 'á').replace(/&eacute;/g, 'é')

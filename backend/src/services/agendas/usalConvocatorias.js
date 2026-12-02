@@ -11,7 +11,7 @@ const { findTown } = require('../../helpers/townIndex')
 const { classify } = require('./classify')
 
 const BASE = 'https://comunicacion.usal.es'
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)' }
 const TTL = 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 const PAGES = 2

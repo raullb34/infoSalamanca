@@ -12,7 +12,7 @@ const PICKS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/product-images
 const IMG_DIR = path.join(ROOT, 'public/assets/productos')
 const SEAL_DIR = path.join(ROOT, 'public/assets/sellos')
 const OUT = path.join(ROOT, 'src/data/productImages.json')
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)'
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)'
 
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()

@@ -7,7 +7,7 @@
 const axios = require('axios');
 
 const API = 'https://api.open-meteo.com/v1/forecast';
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 
 const MODELS = {
   ecmwf_ifs025: { label: 'ECMWF IFS', centre: 'ECMWF (Centro Europeo)', resolution: '0,25° (~25 km)', meta: 'ecmwf_ifs025', days: 7 },

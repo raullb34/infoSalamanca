@@ -9,7 +9,7 @@ const { findTown } = require('../../helpers/townIndex')
 const { classify } = require('./classify')
 
 const SITEMAP = 'https://salamanca.es/sitemap.xml'
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)' }
 const SITEMAP_TTL = 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 

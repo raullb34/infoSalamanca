@@ -5,7 +5,7 @@ const axios = require('axios')
 const cheerio = require('cheerio')
 const crypto = require('crypto')
 
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)', Accept: 'application/rss+xml, application/xml, text/xml' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)', Accept: 'application/rss+xml, application/xml, text/xml' }
 
 const stripHtml = (h) => String(h || '')
   .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')

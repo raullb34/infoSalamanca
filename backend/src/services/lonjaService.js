@@ -15,7 +15,7 @@ const SOURCE = {
   license: 'CC BY 4.0'
 }
 const REFRESH_MS = 12 * 60 * 60 * 1000
-const UA = 'infoSalamanca/1.0 (+https://infosalamanca.duckdns.org)'
+const UA = 'infoSalamanca/1.0 (+https://infosalamanca.info)'
 
 let state = null // { loadedAt, updated, series: Map(id → serie) }
 let loading = null

@@ -14,7 +14,7 @@ const LIST_PARAMS = { area: 'Cultura', cod_area: 6 }
 const MAX_PAGES = 10
 const LIST_TTL = 60 * 60 * 1000
 const DETAIL_TTL = 12 * 60 * 60 * 1000
-const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.duckdns.org)', Accept: 'text/html' }
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; infoSalamanca-bot/1.0; +https://infosalamanca.info)', Accept: 'text/html' }
 
 // Clase del <li> → categoría y temática como las de la Junta
 const CATEGORIES = {

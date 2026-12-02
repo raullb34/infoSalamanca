@@ -25,7 +25,7 @@ const assets = join(here, '..', 'public', 'assets')
 const mdDir = join(here, '..', '..', 'backend', 'src', 'SaLLMantino', 'ragger', 'script', 'municipios_md')
 const docsDir = join(here, '..', '..', 'docs')
 const DRY = process.argv.includes('--dry-run')
-const UA = 'infoSalamanca-emblems/1.0 (https://infosalamanca.duckdns.org)'
+const UA = 'infoSalamanca-emblems/1.0 (https://infosalamanca.info)'
 const KINDS = {
   bandera: { dir: 'flags', suffix: 'bandera', p: 'P41', cat: 'SVG flags of municipalities of the province of Salamanca', prefixes: ['bandera de', 'flag of'] },
   escudo: { dir: 'shields', suffix: 'shield', p: 'P94', cat: 'SVG coats of arms of municipalities of the province of Salamanca', prefixes: ['escudo de', 'coat of arms of'] }

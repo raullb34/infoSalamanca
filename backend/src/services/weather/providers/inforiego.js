@@ -10,7 +10,7 @@ const { readZip } = require('../zip');
 const { observation, dmsToDecimal, toNumber } = require('../normalize');
 
 const BASE = 'https://ftp.itacyl.es/Meteorologia/Datos_observacion_Red_InfoRiego';
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 const PROVINCE = '37'; // Salamanca. Para toda Castilla y León bastaría con quitar el filtro
 const INTERVAL_MIN = 30;
 

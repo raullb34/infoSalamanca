@@ -6,7 +6,7 @@
 //  4. Mantén pulsado el widget → Editar widget → Script: "Tiempo __NOMBRE__".
 // Se actualiza solo (iOS decide cuándo, más o menos cada media hora). Al tocarlo se abre el tiempo en infoSalamanca.
 const PUEBLO = '__SLUG__'
-const API = `https://infosalamanca.duckdns.org/api/v1/weather/municipalities/${PUEBLO}/widget`
+const API = `https://infosalamanca.info/api/v1/weather/municipalities/${PUEBLO}/widget`
 
 const fm = FileManager.local()
 const cachePath = fm.joinPath(fm.cacheDirectory(), `infosalamanca-tiempo-${PUEBLO}.json`)

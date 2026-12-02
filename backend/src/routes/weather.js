@@ -288,7 +288,7 @@ router.get('/municipalities/:id/widget', handler(async (req, res) => {
     const s = stations.find(x => latest[x.id]?.temperature && x.lastObservationAt && now - new Date(x.lastObservationAt).getTime() < RECENT_MS);
     if (s) medido = { temp: Math.round(latest[s.id].temperature.value * 10) / 10, estacion: s.name, distanciaKm: s.distanceKm, hora: latest[s.id].temperature.time || s.lastObservationAt };
   }
-  const base = (process.env.PUBLIC_URL || 'https://infosalamanca.duckdns.org').replace(/\/$/, '');
+  const base = (process.env.PUBLIC_URL || 'https://infosalamanca.info').replace(/\/$/, '');
   // Sin caché larga: el móvil se quedaba con una respuesta vieja. Con no-cache se revalida (ETag → 304 si no ha cambiado)
   res.set('Cache-Control', 'no-cache');
   res.json({

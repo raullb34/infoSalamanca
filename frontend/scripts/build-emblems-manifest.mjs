@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', 'public', 'assets')
 const mdDir = join(here, '..', '..', 'backend', 'src', 'SaLLMantino', 'ragger', 'script', 'municipios_md')
-const UA = { 'User-Agent': 'infoSalamanca-emblems/1.0 (https://infosalamanca.duckdns.org)' }
+const UA = { 'User-Agent': 'infoSalamanca-emblems/1.0 (https://infosalamanca.info)' }
 const IMAGE = /\.(png|svg|jpe?g|webp|gif)$/i
 const KINDS = { bandera: { dir: 'flags', prop: 'P41' }, escudo: { dir: 'shields', prop: 'P94' } }
 

@@ -12,7 +12,7 @@ const { nextFestival } = require('../rag/dates')
 
 const SELF = `http://127.0.0.1:${process.env.PORT || 4000}/api`
 const TZ = 'Europe/Madrid'
-const publicUrl = () => (process.env.PUBLIC_URL || 'https://infosalamanca.duckdns.org').replace(/\/$/, '')
+const publicUrl = () => (process.env.PUBLIC_URL || 'https://infosalamanca.info').replace(/\/$/, '')
 
 // Fechas de calendario (AAAA-MM-DD) en hora de Madrid
 // (con partes: el formato "en-CA" no da AAAA-MM-DD en todas las versiones de Node)

@@ -28,7 +28,7 @@ const federado = require('../services/cuaderno/federado')
 
 
 const COOKIE = 'is_cuaderno'
-const PUBLIC = () => (process.env.PUBLIC_URL || 'https://infosalamanca.duckdns.org').replace(/\/$/, '')
+const PUBLIC = () => (process.env.PUBLIC_URL || 'https://infosalamanca.info').replace(/\/$/, '')
 const SIGPAC_BASE = () => (process.env.SIGPAC_DATA_URL || `${PUBLIC()}/data/sigpac`).replace(/\/$/, '')
 
 // La cartografía SIGPAC publicada por el visor (oficial), en memoria una hora

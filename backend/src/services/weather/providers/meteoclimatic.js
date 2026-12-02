@@ -13,7 +13,7 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const { observation, toNumber } = require('../normalize');
 
-const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.duckdns.org)';
+const UA = 'infoSalamanca-bot/1.0 (+https://infosalamanca.info)';
 const MAP_URL = 'https://www.meteoclimatic.net/mapinfo/ESCYL';
 const FEED_URL = 'https://www.meteoclimatic.net/feed/rss/ESCYL37';
 const PREFIX = 'ESCYL37'; // estaciones de la provincia de Salamanca
