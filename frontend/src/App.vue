@@ -27,6 +27,7 @@
       :postersCount="upcomingPosters.length"
       @openList="openLeftPanel"
       @openPosters="postersOpen = true"
+      @openQuiz="quizOpen = true"
       @selectCategory="category => handleSaLLMantinoFilters({ category, filters: [] })"
       @filterClick="handleFilterClick"
     />
@@ -124,6 +125,8 @@
 
     <!-- Próximos carteles de la provincia (botón «🎨 Carteles»; enlace directo ?carteles) -->
     <PostersGallery v-if="postersOpen" :posters="upcomingPosters" @close="postersOpen = false" @selectTown="handleMunicipioSelected" />
+    <!-- Juego de escudos y banderas (botón «🛡️ Juego»; enlace directo ?juego) -->
+    <EmblemQuiz v-if="quizOpen" @close="quizOpen = false" @selectTown="handleMunicipioSelected" />
 
     <!-- Cartografía agrícola (SIGPAC) del pueblo, a pantalla completa -->
     <CartografiaAgricola v-if="cartografia" :ine="cartografia.ine" :name="cartografia.name" :abrir-parte-id="cartografia.parte || null" @close="cartografia = null" />
@@ -210,6 +213,7 @@ import LonjaViewer from './components/LonjaViewer.vue'
 // La cartografía (con Leaflet) solo se descarga al abrirla
 const CartografiaAgricola = defineAsyncComponent(() => import('./components/CartografiaAgricola.vue'))
 const PostersGallery = defineAsyncComponent(() => import('./components/PostersGallery.vue'))
+const EmblemQuiz = defineAsyncComponent(() => import('./components/EmblemQuiz.vue'))
 import { loadPoblacion } from './utils/poblacion'
 import MapControls from './components/MapControls.vue'
 import { weatherApi, TEMP_BINS } from './utils/weather'
@@ -240,6 +244,7 @@ export default {
     LonjaViewer,
     CartografiaAgricola,
     PostersGallery,
+    EmblemQuiz,
     ThemeToggle,
     NotificationToast,
     MapViewSwitch,
@@ -1202,6 +1207,7 @@ export default {
     // Próximos carteles (galería): se cargan al entrar; ?carteles abre la galería directamente
     const upcomingPosters = ref([])
     const postersOpen = ref(false)
+    const quizOpen = ref(new URLSearchParams(window.location.search).has('juego'))
     onMounted(async () => {
       upcomingPosters.value = await apiService.getUpcomingPosters()
       if (new URLSearchParams(window.location.search).has('carteles') && upcomingPosters.value.length) postersOpen.value = true
@@ -1425,7 +1431,8 @@ export default {
       showLonja,
       cartografia,
       upcomingPosters,
-      postersOpen
+      postersOpen,
+      quizOpen
     }
   }
 }

@@ -7,6 +7,11 @@
         Carteles
         <span class="chip-badge" :aria-label="`${postersCount} carteles de próximos eventos`">{{ postersCount }}</span>
       </button>
+      <!-- Juego: ¿de qué pueblo es este escudo / esta bandera? -->
+      <button type="button" class="chip chip-carteles" @click="$emit('openQuiz')">
+        <span class="chip-icon" aria-hidden="true">🛡️</span>
+        Juego
+      </button>
       <button
         v-for="cat in categories"
         :key="cat.id"
@@ -134,7 +139,7 @@ export default {
     resultCount: { type: Number, default: 0 },
     postersCount: { type: Number, default: 0 }
   },
-  emits: ['selectCategory', 'filterClick', 'openList', 'openPosters'],
+  emits: ['selectCategory', 'filterClick', 'openList', 'openPosters', 'openQuiz'],
   setup(props, { emit }) {
     const current = computed(() => CATEGORIES.find(c => c.id === props.activeCategory))
     const currentFilters = computed(() => current.value?.filters || [])
