@@ -216,6 +216,9 @@
           </div>
         </div>
 
+        <!-- Memoria: fotos libres del pueblo, las antiguas primero (Commons) -->
+        <TownMemory v-if="townName?.id" :ine="String(townName.id).split('_')[0]" :nombre="townName.name" />
+
         <!-- Cómo ha cambiado: población desde 1842 (INE) y fotos aéreas antes/ahora (IGN) -->
         <div id="evolution-container" v-if="townName?.id">
           <h3 @click="evolutionExpanded = !evolutionExpanded" class="collapsible-header">
@@ -265,6 +268,7 @@ import WavingFlag from './WavingFlag.vue'
 import FestivalPoster from './FestivalPoster.vue'
 import ContributeButton from './ContributeButton.vue'
 import AdSlot from './AdSlot.vue'
+import TownMemory from './TownMemory.vue'
 import TownHistory from './TownHistory.vue'
 import TownEvolution from './TownEvolution.vue'
 import WeatherCard from './weather/WeatherCard.vue'
@@ -281,6 +285,7 @@ export default {
     FestivalPoster,
     ContributeButton,
     AdSlot,
+    TownMemory,
     TownHistory,
     TownEvolution,
     WeatherCard

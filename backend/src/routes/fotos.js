@@ -168,4 +168,24 @@ router.get('/lugar', async (req, res) => {
   }
 });
 
+// GET /api/fotos/memoria?ine=37046&nombre=Béjar
+// Fotos libres del pueblo, las antiguas primero (services/memoria.js). Solo se guarda en caché lo que sale bien:
+// si Commons está saturado, la próxima visita lo vuelve a intentar.
+const { memoria } = require('../services/memoria');
+router.get('/memoria', async (req, res) => {
+  const ine = String(req.query.ine || '');
+  const nombre = String(req.query.nombre || '').slice(0, 100);
+  if (!/^37\d{3}$/.test(ine)) return res.status(400).json({ error: 'Código INE no válido' });
+  const key = `memoria:${ine}`;
+  if (cache.has(key)) return res.json(cache.get(key));
+  try {
+    const out = { fotos: await memoria(ine, nombre) };
+    cache.set(key, out);
+    res.set('Cache-Control', 'public, max-age=3600').json(out);
+  } catch (err) {
+    console.warn(`Memoria de ${ine}:`, err.message);
+    res.status(503).json({ fotos: [], error: 'No se han podido cargar las fotos ahora' });
+  }
+});
+
 module.exports = router;

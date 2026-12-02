@@ -77,6 +77,8 @@ services:
       ADSENSE_CLIENT: ${ADSENSE_CLIENT:-}
       ADSENSE_SLOT_FICHA: ${ADSENSE_SLOT_FICHA:-}
       ADSENSE_SLOT_CARTELES: ${ADSENSE_SLOT_CARTELES:-}
+      # Memoria de cada pueblo: fotos de Commons siempre; con esta clave (gratis en pro.europeana.eu), también Europeana
+      EUROPEANA_KEY: ${EUROPEANA_KEY:-}
       WHATSAPP_CHANNEL_URL: ${WHATSAPP_CHANNEL_URL:-}
       # Ilustración semanal del cartel con IA (opcional; sin clave se usa la de serie)
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
