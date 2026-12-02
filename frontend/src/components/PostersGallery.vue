@@ -252,7 +252,7 @@ export default {
 }
 .pg::backdrop { background: rgba(0, 0, 0, 0.55); }
 .pg-head {
-  position: sticky; top: 0; z-index: 1;
+  position: sticky; top: 0; z-index: 50; /* por encima de los montones del calendario (1, y 20 al desplegarse) */
   display: flex; align-items: center; gap: 10px;
   padding: 14px 16px;
   background: var(--bg-primary);
