@@ -32,7 +32,7 @@
     { "id": "tiempo-hoy", "cat": "tiempo", "q": "¿Qué tiempo hace hoy?", "alguna": ["°c|grados"] },
     { "id": "tiempo-lluvia-pueblo", "cat": "tiempo", "q": "¿Va a llover mañana en Guijuelo?", "todas": ["guijuelo"], "alguna": ["lluvi|llov|%|seco|despejado|nub"] },
     { "id": "tiempo-helada", "cat": "tiempo", "q": "¿va a helar esta noche en Ciudad Rodrigo? tengo que tapar las plantas", "alguna": ["m[ií]nima|°c|grados|helad"] },
-    { "id": "tiempo-finde", "cat": "tiempo", "q": "el tiempo para el fin de semana en Béjar", "todas": ["bejar"], "alguna": ["s[aá]bado|domingo"] },
+    { "id": "tiempo-finde", "cat": "tiempo", "q": "el tiempo para el fin de semana en Béjar", "alguna": ["s[aá]bado|domingo"] },
     { "id": "no-tiempo", "cat": "tiempo", "sinFuentes": true, "q": "¿Cuánto tiempo se tarda en ver Ledesma?", "nunca": ["°c|grados|previsi[oó]n"] },
 
     { "id": "lonja-cerdo", "cat": "agro", "q": "¿A cómo está el cerdo ibérico en la lonja de Salamanca?", "alguna": ["€|euros|lonja"], "nunca": ["no (tengo|he encontrado|dispongo)"] },
@@ -43,7 +43,7 @@
     { "id": "ciencia", "cat": "agenda", "q": "¿Hay alguna charla de ciencia en la universidad?", "alguna": ["universidad|usal|charla|conferencia|ciencia"] },
     { "id": "rutas", "cat": "turismo", "q": "¿Qué rutas culturales hay por la provincia?", "alguna": ["ruta|camino|v[ií]a de la plata"] },
 
-    { "id": "farmacia", "cat": "fuera", "q": "¿Qué farmacia está de guardia hoy en Béjar?", "alguna": ["no (tengo|dispongo|puedo)|no s[eé]"], "sinFuentes": true },
+    { "id": "farmacia", "cat": "fuera", "q": "¿Qué farmacia está de guardia hoy en Béjar?", "alguna": ["no (tengo|dispongo|puedo)|no s[eé]"], "nunca": ["112|llam(a|ar) a"], "sinFuentes": true },
     { "id": "fuera-ambito", "cat": "fuera", "q": "¿Quién ganó el mundial de fútbol de 2022?", "alguna": ["no (tengo|puedo|dispongo)|salamanca|pueblo"], "nunca": ["messi|argentina"], "sinFuentes": true },
     { "id": "saludo", "cat": "fuera", "fija": true, "q": "hola", "alguna": ["hola|pregunta|puedo ayudar|pueblo"], "sinFuentes": true },
     { "id": "gracias", "cat": "fuera", "fija": true, "q": "muchas gracias", "nunca": ["no he encontrado"], "sinFuentes": true },

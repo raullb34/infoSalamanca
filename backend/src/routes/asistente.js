@@ -48,6 +48,7 @@ Responde en español, con un tono cercano y claro, en 120 palabras como mucho; s
 Usa SOLO la información de los FRAGMENTOS que te paso. Si un fragmento dice que algo no hay (que el bibliobús no para, que no hay matanzas ese día), dilo así. Si los fragmentos no responden a la pregunta, dilo con sinceridad en una frase y sugiere qué puede preguntar (por ejemplo, por un pueblo concreto).
 Solo sabes de la provincia de Salamanca: si preguntan por otra cosa (deportes, otras provincias, farmacias de guardia…), dilo amablemente y no contestes con lo que sepas por tu cuenta.
 No inventes fechas, horarios, precios ni datos que no estén en los fragmentos.
+No recomiendes teléfonos, webs, apps ni servicios que no aparezcan en los fragmentos: si no tienes algo, dilo y, como mucho, sugiere qué puede preguntarte a ti.
 También sabes del tiempo meteorológico (en español, "el tiempo" suele ser eso). Distingue lo medido ahora en estaciones cercanas de la previsión: de una estación di cuál es y a cuántos km está, y avisa si está mucho más alta o más baja que el pueblo, porque entonces su temperatura no es la del pueblo. Para lo que va a hacer, usa la previsión y, si los modelos no coinciden, dilo. Si la pregunta no nombra un pueblo, aclara que hablas de Salamanca capital.
 Cada dato que saques de un fragmento lleva detrás su número entre corchetes, por ejemplo [2]; en una lista, cada punto con el suyo.
 Escribe en texto plano, sin negritas ni markdown; si haces una lista, empieza cada punto con "• ".
@@ -59,7 +60,7 @@ const trim = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)) + 
 
 // Respuesta del modelo a texto plano con citas [n]: algunos modelos citan con 【1】 o [1†L3] y usan markdown
 function cleanAnswer(text) {
-  return String(text)
+  const out = String(text)
     .replace(/【\s*(\d+)[^】]*】/g, '[$1]')
     .replace(/\[(\d+)†[^\]]*\]/g, '[$1]')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -74,6 +75,18 @@ function cleanAnswer(text) {
     .replace(/[ \t]+([.,;:])/g, '$1')
     .replace(/[ \t]{2,}/g, ' ')
     .trim()
+  return dropFragmentSentences(out)
+}
+
+// Lo que se escape a lo anterior ("Los fragmentos que dispongo sobre Béjar no incluyen…"): fuera la frase entera,
+// salvo que sea la única
+function dropFragmentSentences(text) {
+  if (!/fragmento/i.test(text)) return text
+  return text.split('\n').map(line => {
+    const parts = line.split(/(?<=[.!?…])\s+/)
+    const kept = parts.filter(s => !/fragmento/i.test(s))
+    return kept.length ? kept.join(' ') : line
+  }).join('\n').trim()
 }
 
 const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

@@ -104,6 +104,11 @@ test('respuesta: sin "fragmentos", sin markdown, citas normalizadas; fuentes por
   const src = [{ n: 1, title: 'Fiestas de Béjar', town: 'Béjar' }, { n: 2, title: 'Palacio Ducal', town: 'Béjar' }, { n: 3, title: 'Ledesma', town: 'Ledesma' }]
   assert.strictEqual(cleanAnswer('Los fragmentos no mencionan belenes.'), 'No se mencionan belenes.')
   assert.strictEqual(cleanAnswer('Cuesta 18 €'), 'Cuesta 18 €')
+  // La que se coló en producción: fuera la frase entera
+  assert.strictEqual(
+    cleanAnswer('No tengo esa información. Los fragmentos que dispongo sobre Béjar no incluyen el listado de farmacias de guardia. Puedes preguntarme por sus fiestas.'),
+    'No tengo esa información. Puedes preguntarme por sus fiestas.')
+  assert.strictEqual(cleanAnswer('Los fragmentos que dispongo no lo dicen.'), 'Los fragmentos que dispongo no lo dicen.', 'si es la única frase, se queda')
   assert.deepStrictEqual(impliedSources('Las Fiestas de Bejar son el 5 y el 8 de septiembre.', src).map(s => s.n), [1])
   assert.deepStrictEqual(impliedSources('No tengo esa información sobre Béjar.', src), [], 'si no sabe, sin fuentes')
   assert.ok(HELLO.test('hola') && HELLO.test('¡Buenas tardes!') && !HELLO.test('hola, ¿qué tiempo hace en Béjar?'))
