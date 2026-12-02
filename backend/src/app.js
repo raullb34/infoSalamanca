@@ -60,6 +60,7 @@ app.use('/api/aportaciones', require('./routes/aportaciones')); // «¿es tu pue
 app.use('/api/l', require('./routes/shortLinks')); // enlaces cortos del canal de WhatsApp
 app.use('/api/cuaderno', require('./routes/cuaderno')); // «Mi explotación» y cuaderno de campo (área privada, con cuenta)
 app.use('/api/admin', require('./routes/admin')); // panel de administración (/admin)
+app.use('/api', require('./routes/sitio')); // /api/sitio: responsable, contacto y anuncios (del .env)
 app.use('/api/v1/weather', require('./routes/weather')); // El tiempo en Salamanca (docs/meteorologia)
 app.use('/api', require('./routes/asistente')); // /api/chat y /api/search
 

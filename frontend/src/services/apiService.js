@@ -231,6 +231,13 @@ apiService.getTownPosters = async function(townId) {
   }
 }
 
+// Datos públicos de la web (responsable, contacto, anuncios): se piden una vez por visita
+let sitioPromise = null
+apiService.getSitio = function() {
+  sitioPromise ||= api.get('/sitio').then(r => r.data || {}).catch(() => ({}))
+  return sitioPromise
+}
+
 // Carteles aprobados de eventos que aún no han pasado (toda la provincia, o un pueblo con su INE)
 apiService.getUpcomingPosters = async function(ine = null) {
   try {

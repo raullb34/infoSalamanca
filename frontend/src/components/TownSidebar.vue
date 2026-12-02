@@ -234,6 +234,8 @@
           </div>
         </div>
 
+        <!-- Un anuncio al final de la ficha (si el servidor tiene AdSense configurado) -->
+        <AdSlot v-if="townName?.id" hueco="ficha" />
       </div>
     </div>
   </div>
@@ -262,6 +264,7 @@ import { useTownStore } from '@/store/townStore'
 import WavingFlag from './WavingFlag.vue'
 import FestivalPoster from './FestivalPoster.vue'
 import ContributeButton from './ContributeButton.vue'
+import AdSlot from './AdSlot.vue'
 import TownHistory from './TownHistory.vue'
 import TownEvolution from './TownEvolution.vue'
 import WeatherCard from './weather/WeatherCard.vue'
@@ -277,6 +280,7 @@ export default {
     WavingFlag,
     FestivalPoster,
     ContributeButton,
+    AdSlot,
     TownHistory,
     TownEvolution,
     WeatherCard

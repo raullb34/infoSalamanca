@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad · infoSalamanca</title>
+<meta name="description" content="Qué datos guarda infoSalamanca, para qué, cuánto tiempo y cómo borrarlos.">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { --bg: #fbfaf7; --fg: #1f2421; --muted: #5d6660; --line: #dfe3dc; --accent: #2e7d32; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161917; --fg: #e8ebe7; --muted: #a3aca5; --line: #2d332e; --accent: #7fc783; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  .back { display: inline-block; margin-bottom: 8px; text-decoration: none; font-weight: 600; }
+  .pendiente { color: #b45309; font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">‹ infoSalamanca</a>
+  <h1>Privacidad</h1>
+  <p class="muted">Última revisión: 2 de diciembre de 2026</p>
+
+  <p>infoSalamanca es una web sobre los pueblos de la provincia de Salamanca. Para mirar el mapa y las fichas no
+  hace falta darnos ningún dato. Esto es lo poco que guardamos cuando sí nos lo das, y lo que hacen los servicios de
+  otros que usa la web.</p>
+
+  <h2>Quién es el responsable</h2>
+  <p>Responsable: <span id="responsable" class="pendiente">cargando…</span><br>
+  Contacto: <span id="contacto" class="pendiente">cargando…</span></p>
+
+  <h2>Lo que guardamos y para qué</h2>
+  <ul>
+    <li><strong>Agenda por correo.</strong> Si te apuntas, tu correo, la fecha y el texto que aceptaste. Hay que
+    confirmar desde el propio correo, y cada envío lleva un enlace para darte de baja con un clic. Solo lo usamos
+    para mandarte la agenda.</li>
+    <li><strong>Aportaciones</strong> («¿Es tu pueblo?», «¿Es tu negocio?»). Lo que escribes, el pueblo, el enlace si
+    pones uno y, si quieres, tu correo para poder contestarte. Lo revisamos a mano antes de publicar nada.</li>
+    <li><strong>Mi explotación y cuaderno de campo.</strong> Tu cuenta (correo y nombre, o los que te dé Google o
+    Facebook si entras con ellos, o la huella de tu dispositivo) y los datos que metes: parcelas, labores,
+    tratamientos. Son privados: solo los ves tú. La sesión es una cookie técnica que dura 30 días.</li>
+    <li><strong>Asistente (la rana).</strong> No guardamos tus preguntas. Para responder, la pregunta se envía a
+    Groq, el servicio de inteligencia artificial que redacta la respuesta. La misma pregunta, sin conversación
+    previa, se recuerda una hora en la memoria del servidor para no repetir el trabajo.</li>
+    <li><strong>Registros del servidor.</strong> Como cualquier web, el servidor anota durante un tiempo la
+    dirección IP y la página pedida, para la seguridad y para limitar abusos.</li>
+    <li><strong>En tu navegador.</strong> Algunas preferencias (modo claro u oscuro, la vista de los carteles) se
+    guardan en tu propio navegador y nunca nos llegan.</li>
+  </ul>
+  <p>No vendemos ni cedemos estos datos a nadie.</p>
+
+  <h2>Publicidad</h2>
+  <p>Para pagar el dominio y el servidor, la web muestra algún anuncio de <strong>Google AdSense</strong>, siempre
+  marcado como «Publicidad». Google y sus socios pueden usar cookies para mostrar anuncios según tus visitas a esta y
+  a otras webs. La primera vez que entras, Google te pregunta si das tu consentimiento; si no lo das, los anuncios
+  que veas no estarán personalizados. Puedes cambiar tu elección cuando quieras desde el aviso de privacidad de la
+  página, y ver cómo usa Google los datos en
+  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">cómo usa Google la información de los sitios que usan sus servicios</a>
+  y en la <a href="https://adssettings.google.com" target="_blank" rel="noopener">configuración de anuncios de Google</a>.</p>
+
+  <h2>Contenido de otros</h2>
+  <p>Las publicaciones de Facebook o Instagram de algunas fiestas solo se cargan si pulsas para verlas; hasta
+  entonces esas redes no reciben nada. Los mapas, las fotos y los datos públicos (INE, AEMET, IGN, Wikipedia…) se
+  muestran con su fuente.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir ver, corregir o borrar tus datos, o dejar de recibir la agenda, escribiendo al contacto de arriba.
+  Eso incluye borrar tu cuenta de Mi explotación con todo lo que hayas metido. Si crees que no hemos tratado bien tus
+  datos, puedes reclamar ante la
+  <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+</main>
+<script>
+  // Responsable y contacto: los da el servidor (NEWSLETTER_RESPONSABLE y NEWSLETTER_CONTACTO del .env)
+  fetch('/api/sitio').then(r => r.json()).then(d => {
+    for (const k of ['responsable', 'contacto']) {
+      const el = document.getElementById(k)
+      if (d[k]) { el.textContent = d[k]; el.className = '' }
+      else el.textContent = 'pendiente de completar'
+    }
+  }).catch(() => {
+    for (const k of ['responsable', 'contacto']) document.getElementById(k).textContent = 'no se ha podido cargar'
+  })
+</script>
+</body>
+</html>

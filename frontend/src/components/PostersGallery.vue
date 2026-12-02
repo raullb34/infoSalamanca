@@ -100,6 +100,7 @@
           </button>
         </li>
       </ul>
+      <AdSlot hueco="carteles" />
       </div>
     </template>
   </dialog>
@@ -107,6 +108,7 @@
 
 <script>
 import { ref, computed, nextTick, onMounted } from 'vue'
+import AdSlot from './AdSlot.vue'
 
 const hoyISO = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
 const dia = (iso) => new Date(`${iso}T12:00:00`)
@@ -114,6 +116,7 @@ const fmt = (iso, opts) => dia(iso).toLocaleDateString('es-ES', opts)
 
 export default {
   name: 'PostersGallery',
+  components: { AdSlot },
   props: {
     posters: { type: Array, default: () => [] } // GET /api/posters/proximos
   },

@@ -229,6 +229,9 @@
       :town-name="town.name"
     />
 
+    <!-- Un anuncio al final de la ficha (si el servidor tiene AdSense configurado) -->
+    <AdSlot hueco="ficha" />
+
     <CineDialog v-if="selectedCine" :cine="selectedCine" @close="selectedCine = null" />
     <TierraSaborShowcase v-if="selectedProducer" :producer="selectedProducer" @close="selectedProducer = null" />
   </section>
@@ -245,6 +248,7 @@ import { nextDay, dayLabel, cineSummary } from '@/utils/cines'
 import { niceCase } from '@/utils/tierraSabor'
 import FestivalPoster from '@/components/FestivalPoster.vue'
 import ContributeButton from '@/components/ContributeButton.vue'
+import AdSlot from '@/components/AdSlot.vue'
 import { daysUntilFestival, formatFestivalDays } from '@/utils/festivals'
 
 // Las fiestas van en su sección (por la categoría, no por el título: "Fiesta flamenca" es un taller)
@@ -267,7 +271,7 @@ const startOf = (ev) => parseDay(ev.fecha_inicio || ev.date || ev.fecha)
 
 export default {
   name: 'TownPanel',
-  components: { TierraSaborShowcase, ProducerAvatar, CineDialog, FestivalPoster, ContributeButton },
+  components: { TierraSaborShowcase, ProducerAvatar, CineDialog, FestivalPoster, ContributeButton, AdSlot },
   props: {
     town: { type: Object, required: true },
     events: { type: Array, default: () => [] },
