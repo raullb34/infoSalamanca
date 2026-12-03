@@ -51,7 +51,8 @@ export default {
         const r = await weatherApi.current(String(id).split('_')[0])
         if (props.town?.id !== id) return // ya se ha pulsado otro pueblo
         station.value = (r.observations || []).filter(o => o.recent && o.variables?.temperature).sort((a, b) => a.distanceKm - b.distanceKm)[0] || null
-        now.value = (r.forecastNow || []).find(m => m.model === 'ecmwf_ifs025') || (r.forecastNow || [])[0] || null
+        // ICON-EU (~7 km), el mismo modelo que los iconos del mapa; si falta, el europeo
+        now.value = ['icon_eu', 'ecmwf_ifs025'].map(id => (r.forecastNow || []).find(m => m.model === id)).find(Boolean) || (r.forecastNow || [])[0] || null
         nearName.value = station.value ? stationName(station.value.name).replace(/,.*$/, '') : ''
       } catch { /* sin datos: la tarjeta sigue abriendo el diálogo */ }
       if (props.town?.id === id) loading.value = false

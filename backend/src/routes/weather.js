@@ -7,6 +7,7 @@ const { SOURCES } = require('../services/weather/sources');
 const { VARIABLES, distanceKm, toUtc } = require('../services/weather/normalize');
 const { MUNICIPIOS, findMunicipio, forecastFor } = require('../services/weather/forecast');
 const openmeteo = require('../services/weather/providers/openmeteo');
+const weatherNow = require('../services/weather/now');
 const scheduler = require('../services/weather/scheduler');
 const requireAdmin = require('../middleware/requireAdmin');
 const { rateLimit } = require('../middleware/rateLimit');
@@ -138,9 +139,53 @@ router.get('/stations/:id/history', validStation, handler(async (req, res) => {
   });
 }));
 
+// ---------- El tiempo ahora en todos los municipios (capa del mapa) ----------
+// Una respuesta para los 362: cielo y temperatura del modelo (services/weather/now.js) y, aparte, la temperatura
+// MEDIDA solo donde hay una estación dentro del propio municipio con dato de la última hora y media
+// (una estación del pueblo de al lado no se presenta como medida en este).
+const OBS_FRESH_MS = 90 * 60e3;
+async function observedByTown() {
+  if (!dbReady()) return {};
+  const since = new Date(Date.now() - OBS_FRESH_MS);
+  const stations = await WeatherStation.find({ status: { $ne: 'baja' }, lastObservationAt: { $gte: since }, 'municipality.ine': { $exists: true } }).lean();
+  if (!stations.length) return {};
+  const latest = await latestByStation(stations.map(s => s._id));
+  const out = {};
+  for (const s of stations) {
+    const t = latest[s._id]?.temperature;
+    if (!t || !['instant', 'mean'].includes(t.aggregation) || t.quality !== 'ok' || new Date(t.observedAt) < since) continue;
+    const m = findMunicipio(s.municipality.ine);
+    if (!m) continue;
+    const d = distanceKm(m.lat, m.lon, s.lat, s.lon);
+    // Varias en el mismo pueblo: la más cercana al pueblo
+    if (!out[m.ine] || d < out[m.ine].distanceKm) {
+      out[m.ine] = { t: Math.round(t.value * 10) / 10, station: s.name, network: s.network, at: t.observedAt, distanceKm: Math.round(d * 10) / 10 };
+    }
+  }
+  return out;
+}
+
+router.get('/now', handler(async (req, res) => {
+  let data;
+  try {
+    data = await weatherNow.current();
+  } catch (err) {
+    console.error('API tiempo (now):', err.message);
+    return res.status(503).json({ error: 'La predicción no está disponible ahora mismo' });
+  }
+  const observed = await observedByTown().catch(() => ({}));
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({
+    ...data,
+    municipalities: data.municipalities.map(m => (observed[m.id] ? { ...m, obs: observed[m.id] } : m)),
+    note: 'Cielo y temperatura: predicción del modelo para la hora actual. `obs`: temperatura medida en una estación del propio municipio.',
+    attribution: attributionOf(['openmeteo', ...Object.values(observed).map(o => o.network)])
+  });
+}, { needsDb: false }));
+
 // ---------- Municipios ----------
 router.get('/municipalities', handler(async (req, res) => {
-  res.json({ total: MUNICIPIOS.length, municipalities: MUNICIPIOS.map(({ ine, name, slug, lat, lon }) => ({ id: ine, name, slug, lat, lon })) });
+  res.json({ total: MUNICIPIOS.length, municipalities: MUNICIPIOS.map(({ ine, name, slug, lat, lon, poblacion }) => ({ id: ine, name, slug, lat, lon, poblacion })) });
 }, { needsDb: false }));
 
 async function nearbyStations(m) {

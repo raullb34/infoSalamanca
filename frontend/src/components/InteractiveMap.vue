@@ -19,7 +19,8 @@ import { mergeBibliobusRoutes, loadComarcas } from '@/utils/bibliobusRoutes'
 import { preloadEmblems } from '@/services/emblems'
 import { watch } from 'vue'
 import { useTheme } from '@/composables/useTheme'
-import { weatherApi, fitAffine, NETWORKS, tempBin, isRecent, fmtTemp, ago } from '@/utils/weather'
+import { weatherApi, fitAffine, NETWORKS, tempBin, isRecent, fmtTemp, ago, loadWeatherNow } from '@/utils/weather'
+import { createWeatherLayer } from '@/components/map/weatherLayer'
 
 export default {
   name: 'InteractiveMap',
@@ -58,9 +59,14 @@ export default {
     culturalRoute: {
       type: Object,
       default: null
+    },
+    // Capa «El tiempo en los pueblos»: un icono del tiempo por municipio (components/map/weatherLayer.js)
+    weatherLayer: {
+      type: Boolean,
+      default: false
     }
   },
-  emits: ['townSelected', 'townDeselected', 'stationSelected'],
+  emits: ['townSelected', 'townDeselected', 'stationSelected', 'weatherError'],
   setup(props, { emit }) {
     const townStore = useTownStore()
     const { theme } = useTheme()
@@ -118,6 +124,7 @@ export default {
     // Watcher para cambios de tema
     watch(() => theme.value, () => {
       updateMapColors()
+      wxLayer?.refreshTheme()
     })
 
     // Color "de reposo" de cada municipio: seleccionado > color del filtro activo > base del tema.
@@ -170,6 +177,7 @@ export default {
         selectedPueblo = null
         relatedTerritories.clear()
         repaintAll()
+        wxSelect(null)
         townStore.clearSelectedTown()
         emit('townDeselected')
       } else {
@@ -178,6 +186,7 @@ export default {
         territories.forEach(t => relatedTerritories.add(t))
         selectedPueblo = pueblo
         repaintAll()
+        wxSelect(baseCode)
 
         // Preparar datos del pueblo
         const townData = {
@@ -265,6 +274,7 @@ export default {
 
       if (props.weatherStations.length) dibujarEstaciones()
       if (props.culturalRoute) dibujarRutaCultural()
+      initWeatherLayer()
 
       // Si ya tenemos municipios a marcar al cargar, dibujarlos
       if ((props.libraryMunicipiosPhysical && props.libraryMunicipiosPhysical.length > 0) ||
@@ -282,6 +292,7 @@ export default {
         selectedPueblo = null
         relatedTerritories.clear()
         repaintAll()
+        wxSelect(null)
         townStore.clearSelectedTown()
       }
       // Aquí deberías repintar según la lógica de filtro recibida por props o store, no desde aquí
@@ -293,6 +304,7 @@ export default {
         selectedPueblo = null
         relatedTerritories.clear()
         repaintAll()
+        wxSelect(null)
         townStore.clearSelectedTown()
         emit('townDeselected')
       }
@@ -324,6 +336,7 @@ export default {
         relatedTerritories.clear()
         getRelatedTerritories(getBaseCode(municipio.id)).forEach(t => relatedTerritories.add(t))
         repaintAll()
+        wxSelect(getBaseCode(municipio.id))
         
         // Solo resalta: App.vue ya ha abierto la ficha y cargado los datos
         console.log(`Municipio ${municipioId} resaltado desde búsqueda`)
@@ -681,6 +694,114 @@ export default {
     watch(() => props.weatherStations, dibujarEstaciones)
     watch(() => theme.value, () => { if (props.weatherStations.length) dibujarEstaciones() })
 
+    // ---------- El tiempo en los pueblos ----------
+    // Una sola petición para los 362 (loadWeatherNow, con caché): se pide al encender la capa o al
+    // seleccionar el primer pueblo (su icono sale aunque la capa esté apagada).
+    let wxLayer = null
+    let wxSelected = null
+    let townInfo = null // INE → { name, poblacion }
+    const getTownInfo = () => {
+      townInfo ||= weatherApi.municipalities()
+        .then(({ municipalities }) => new Map(municipalities.map(m => [m.id, m])))
+        .catch(() => { townInfo = null; return new Map() })
+      return townInfo
+    }
+    let wxNames = new Map()
+    // Prioridad en la vista de provincia: población (si falta, tamaño del término)
+    const wxPriority = (ine) => {
+      const p = wxNames.get(ine)?.poblacion
+      if (Number.isFinite(p)) return p
+      const t = getRelatedTerritories(ine)[0]
+      if (!t) return 0
+      const bb = t.getBBox()
+      return bb.width * bb.height
+    }
+    const wxEnsureData = async () => {
+      const [data, info] = await Promise.all([loadWeatherNow(), getTownInfo()])
+      wxNames = info
+      return data
+    }
+    let wxData = null
+    const wxRefresh = async ({ notify = false } = {}) => {
+      if (!wxLayer) return
+      try {
+        const data = await wxEnsureData()
+        if (data !== wxData) { wxData = data; wxLayer.setData(data) }
+      } catch (e) {
+        if (notify) emit('weatherError', e)
+      }
+    }
+    const wxSelect = (ine) => {
+      wxSelected = ine
+      if (!wxLayer) return
+      if (ine && !wxData) wxRefresh().then(() => wxLayer?.setSelected(wxSelected))
+      else wxLayer.setSelected(ine)
+    }
+    const initWeatherLayer = () => {
+      if (wxLayer || !svgDoc) return
+      wxLayer = createWeatherLayer({
+        svgDoc,
+        svgRoot: svgDoc.querySelector('svg'),
+        panZoom,
+        centerOf: (ine) => calcularCentroMunicipio(ine),
+        nameOf: (ine) => wxNames.get(ine)?.name || formatPuebloName(getRelatedTerritories(ine)[0]?.getAttribute('inkscape:label') || ''),
+        priorityOf: wxPriority,
+        isDark: () => theme.value === 'dark',
+        // Controles fijos que tapan el mapa: ahí no se ponen iconos
+        uiRects: () => {
+          const o = svgObject.value?.getBoundingClientRect()
+          if (!o) return []
+          return [...document.querySelectorAll('.category-bar .chip, .category-bar .filter-tray, .map-controls, .dfab-btn, .asistente-fab, .census-slider')]
+            .map(el => el.getBoundingClientRect())
+            .filter(r => r.width && r.height)
+            .map(r => ({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }))
+        },
+        // Pulsar un icono es como pulsar el pueblo
+        onSelect: (ine) => {
+          const piece = getRelatedTerritories(ine)[0]
+          if (piece) handlePuebloClick(piece)
+        }
+      })
+      if (wxSelected) wxSelect(wxSelected)
+      if (props.weatherLayer) wxSetEnabled(true)
+    }
+    const wxSetEnabled = async (on) => {
+      if (!wxLayer) return
+      if (on) {
+        await wxRefresh({ notify: true })
+        if (props.weatherLayer && wxData) wxLayer.setEnabled(true)
+      } else {
+        wxLayer.setEnabled(false)
+      }
+    }
+    watch(() => props.weatherLayer, wxSetEnabled)
+    // Datos de hace más de 10 minutos: al volver a la pestaña, se recargan
+    const onWxVisible = async () => {
+      if (!document.hidden && wxData) await wxRefresh() // si han pasado 10 minutos, datos nuevos
+    }
+
+    // ---------- Vista del mapa (para el recorrido de bienvenida) ----------
+    const getView = () => panZoom?.getView() || null
+    const setView = (view, opts) => panZoom?.setView(view, opts)
+    // Pequeña aproximación: un acercamiento suave al centro de la provincia y vuelta
+    const approach = async () => {
+      if (!panZoom || !svgDoc) return
+      const box = svgDoc.querySelector('svg').viewBox.baseVal
+      const from = panZoom.getView()
+      await panZoom.fitTo({ x: box.x + box.width * 0.3, y: box.y + box.height * 0.28, width: box.width * 0.4, height: box.height * 0.44 }, { padding: 1.4, maxZoom: 1.6, ms: 1100 })
+      await new Promise(r => setTimeout(r, 350))
+      await panZoom.setView(from, { ms: 900 })
+    }
+    // Encuadra un pueblo (con sus enclaves)
+    const focusTown = (ine, { maxZoom = 3 } = {}) => {
+      const pieces = getRelatedTerritories(String(ine))
+      if (!pieces.length || !panZoom) return
+      const bbs = pieces.map(p => p.getBBox())
+      const x = Math.min(...bbs.map(b => b.x)), y = Math.min(...bbs.map(b => b.y))
+      const box = { x, y, width: Math.max(...bbs.map(b => b.x + b.width)) - x, height: Math.max(...bbs.map(b => b.y + b.height)) - y }
+      return panZoom.fitTo(box, { padding: 5, maxZoom, ms: 900 })
+    }
+
     // ---------- Ruta cultural ----------
     // Como un plano de ruta: trazo grueso con borde oscuro de parada en parada, un círculo numerado en cada una
     // (el mismo número que en la lista del panel) y su nombre al lado. Las paradas van por sus coordenadas
@@ -782,12 +903,15 @@ export default {
       window.addEventListener('themeChanged', handleThemeChange)
       window.addEventListener('highlightMunicipio', handleHighlightMunicipio)
       window.addEventListener('highlightRoute', handleListRoute)
+      document.addEventListener('visibilitychange', onWxVisible)
     })
 
     onUnmounted(() => {
       window.removeEventListener('themeChanged', handleThemeChange)
       window.removeEventListener('highlightMunicipio', handleHighlightMunicipio)
       window.removeEventListener('highlightRoute', handleListRoute)
+      document.removeEventListener('visibilitychange', onWxVisible)
+      wxLayer?.destroy()
     })
 
     // Redibujar marcadores cuando cambie la lista
@@ -823,7 +947,11 @@ export default {
       zoomOut,
       resetView,
       handleMapLoad,
-      deselectTown
+      deselectTown,
+      getView,
+      setView,
+      approach,
+      focusTown
     }
   }
 }

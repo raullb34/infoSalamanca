@@ -75,8 +75,10 @@
       :bibliobusRoutes="filterResults.bibliobusRoutes"
       :showTooltips="showTooltips"
       :weatherStations="mapStations"
+      :weatherLayer="eventFilters['Tiempo en los pueblos']"
       :culturalRoute="mapCulturalRoute"
       @stationSelected="st => (weatherStation = st)"
+      @weatherError="handleWeatherLayerError"
       @townSelected="handleTownSelected"
       @townDeselected="handleTownDeselected"
     />
@@ -94,7 +96,7 @@
       :selectedId="townSidebar.isOpen ? townSidebar.townName.id : null"
       @townSelected="handleMunicipioSelected"
     />
-    <MapControls @zoomIn="mapZoom('zoomIn')" @zoomOut="mapZoom('zoomOut')" @reset="mapZoom('resetView')" />
+    <MapControls @zoomIn="mapZoom('zoomIn')" @zoomOut="mapZoom('zoomOut')" @reset="mapZoom('resetView')" @startTour="id => startTour(id, { force: true })" />
 
     <!-- Tooltip -->
     <Tooltip 
@@ -176,6 +178,9 @@
     <!-- La agenda de la semana: canal de WhatsApp y newsletter (botón encima de la rana) -->
     <DifusionFab />
 
+    <!-- Recorrido de bienvenida (primera visita) y tutoriales de contexto: src/tour -->
+    <ProductTour />
+
     <!-- Asistente SaLLMantino (/api/chat); se puede desactivar con VITE_CHAT_ENABLED=false -->
     <AsistenteChat
       v-if="chatEnabled"
@@ -216,6 +221,9 @@ const PostersGallery = defineAsyncComponent(() => import('./components/PostersGa
 const EmblemQuiz = defineAsyncComponent(() => import('./components/EmblemQuiz.vue'))
 import { loadPoblacion } from './utils/poblacion'
 import MapControls from './components/MapControls.vue'
+import ProductTour from './components/tour/ProductTour.vue'
+import { provideTourContext, startTour, tourDone, tourActive } from './tour/tour'
+import './tour/tours'
 import { weatherApi, TEMP_BINS } from './utils/weather'
 import { scienceEvents } from './utils/ciencia'
 import { foodTypeFilter, matchesFoodTypes } from './utils/tierraSaborList'
@@ -231,6 +239,7 @@ const StationDialog = defineAsyncComponent(() => import('./components/weather/St
 export default {
   name: 'App',
   components: {
+    ProductTour,
     InteractiveMap,
     TownSidebar,
     FilterSidebar,
@@ -338,6 +347,7 @@ export default {
       'Línea del tiempo': false,
       'Población por censo': false,
       'Lonja': false,
+      'Tiempo en los pueblos': false,
       'Estaciones meteorológicas': false,
       'Eventos de ciencia': false,
       'Noticias de ciencia': false,
@@ -351,7 +361,7 @@ export default {
       turismo: ['Tierra de Sabor', 'Rutas culturales'],
       ambiente: ['Incendios', 'Cotos', 'Tratamiento de Residuos'],
       historia: [],
-      tiempo: ['Estaciones meteorológicas'],
+      tiempo: ['Tiempo en los pueblos', 'Estaciones meteorológicas'],
       ciencia: ['Eventos de ciencia', 'Noticias de ciencia'],
       sociedad: []
     }
@@ -524,6 +534,13 @@ export default {
         for (const e of scienceEventList.value) if (e.cod_ine) out[String(e.cod_ine)] = FILTER_COLORS.ciencia
         legend.push({ color: FILTER_COLORS.ciencia, label: 'Con eventos de ciencia' })
       }
+      if (eventFilters['Tiempo en los pueblos']) {
+        // Los iconos se explican solos; la leyenda dice de dónde sale cada dato
+        legend.push(
+          { color: 'transparent', label: 'Cielo y temperatura previstos para ahora (modelo ICON-EU, Open-Meteo)' },
+          { color: '#4caf50', label: 'Temperatura medida en una estación del propio pueblo' }
+        )
+      }
       if (eventFilters['Estaciones meteorológicas']) {
         // Escala divergente fija de temperatura (la misma en el mapa y en los diálogos)
         legend.push(...TEMP_BINS.map(b => ({ color: b.color, label: b.label })), { color: 'transparent', label: '○ sin datos recientes' })
@@ -639,6 +656,12 @@ export default {
         } else {
           activeFilter.value = null
         }
+      } else if (filterName === 'Tiempo en los pueblos') {
+        // La capa la pinta el mapa (InteractiveMap → components/map/weatherLayer.js) con una sola petición
+        const wasActive = eventFilters['Tiempo en los pueblos']
+        clearAllFilters()
+        activeFilter.value = null
+        if (!wasActive) eventFilters['Tiempo en los pueblos'] = true
       } else if (filterName === 'Estaciones meteorológicas') {
         const wasActive = eventFilters['Estaciones meteorológicas']
         clearAllFilters()
@@ -1239,7 +1262,7 @@ export default {
       [
         () => filterResults.teatro, () => filterResults.tierraSabor, () => filterResults.fiestasPatronales,
         tierraSaborActivo, foodTypeFilter, kidsOnly, () => filterResults.exposicion, () => filterResults.actividades, () => eventFilters['Exposición'], () => eventFilters['Actividades'], () => eventFilters['Teatro'], () => eventFilters['Fiestas Patronales'],
-        () => eventFilters['Bibliotecas y Bibliobuses'], () => filterResults.pantallas, () => eventFilters['Pantallas'], () => eventFilters['Estaciones meteorológicas'], () => eventFilters['Eventos de ciencia'], scienceEventList, () => eventFilters['Rutas culturales'], () => culturalRoutes.selectedId,
+        () => eventFilters['Bibliotecas y Bibliobuses'], () => filterResults.pantallas, () => eventFilters['Pantallas'], () => eventFilters['Estaciones meteorológicas'], () => eventFilters['Tiempo en los pueblos'], () => eventFilters['Eventos de ciencia'], scienceEventList, () => eventFilters['Rutas culturales'], () => culturalRoutes.selectedId,
         libraryMunicipiosPhysical, libraryMunicipiosMobile,
         () => eventFilters['Población por censo'], censusYear, poblacion
       ],
@@ -1333,6 +1356,77 @@ export default {
         if (m) setTimeout(() => handleMunicipioSelected({ id: m.id, name: m.name }), 600) // tras cargar el mapa
       } catch { /* sin la lista: se queda en el mapa */ }
     })
+    // ---------- Recorridos guiados (src/tour): lo que pueden hacer sus pasos ----------
+    const WEATHER_LAYER = 'Tiempo en los pueblos'
+    const NOT_MAP_FILTERS = ['Línea del tiempo', 'Lonja']
+    const activeMapFilter = () => Object.keys(eventFilters).find(k => eventFilters[k] && !NOT_MAP_FILTERS.includes(k)) || null
+    const pause = (ms) => new Promise(r => setTimeout(r, ms))
+    let tourLeftPanel = false // el panel izquierdo al empezar: si lo abre la ficha del pueblo, se vuelve a cerrar
+    provideTourContext({
+      getState: () => ({
+        leftPanel: (tourLeftPanel = leftPanelOpen.value),
+        category: activeCategory.value,
+        filter: activeMapFilter(),
+        town: townSidebar.isOpen ? { id: townSidebar.townName.id, name: townSidebar.townName.name } : null,
+        view: interactiveMapRef.value?.getView?.() || null,
+        mapMode: mapMode.value
+      }),
+      // Pone el mapa como lo necesita un paso: categoría, capa del tiempo, pueblo abierto y vista
+      async demo({ category, weather, town, view } = {}) {
+        if (mapMode.value !== '2d') setMapMode('2d', { remember: false })
+        if (category !== undefined && activeCategory.value !== category) handleSaLLMantinoFilters({ category, filters: [] })
+        if (weather !== undefined && Boolean(eventFilters[WEATHER_LAYER]) !== weather) await handleFilterClick(WEATHER_LAYER)
+        if (town && (!townSidebar.isOpen || String(townSidebar.townName?.id) !== town.id)) handleMunicipioSelected(town)
+        else if (town === null && townSidebar.isOpen) handleCloseTownSidebar()
+        if (town === null && leftPanelOpen.value && !tourLeftPanel) toggleLeftPanel()
+        if (view === 'initial') {
+          await pause(60)
+          interactiveMapRef.value?.setView?.(null, { ms: 600 })
+        }
+      },
+      // Deja todo como estaba antes del recorrido
+      async restoreState(s) {
+        if (!s) return
+        if (activeCategory.value !== s.category) handleSaLLMantinoFilters({ category: s.category, filters: [] })
+        const now = activeMapFilter()
+        if (now !== s.filter) {
+          if (now) await handleFilterClick(now) // lo apaga
+          if (s.filter) await handleFilterClick(s.filter)
+        }
+        if (s.town) handleMunicipioSelected(s.town)
+        else if (townSidebar.isOpen) handleCloseTownSidebar()
+        if (Boolean(s.leftPanel) !== leftPanelOpen.value) toggleLeftPanel()
+        if (s.mapMode === '3d') setMapMode('3d', { remember: false })
+        await pause(380) // la ficha se cierra y el mapa recupera su tamaño
+        interactiveMapRef.value?.setView?.(s.view, { ms: 600 })
+      },
+      map: () => interactiveMapRef.value,
+      hasNewsletter: () => Boolean(document.querySelector('.dfab-btn')),
+      openNewsletter: () => window.dispatchEvent(new CustomEvent('openDifusion'))
+    })
+    // Primera visita: el recorrido de bienvenida, cuando el mapa ya está. No a quien llega por un enlace
+    // directo (?pueblo=…, ?carteles…) ni a los buscadores.
+    onMounted(() => {
+      const q = new URLSearchParams(window.location.search)
+      const deepLink = ['pueblo', 'tiempo', 'carteles', 'juego', 'explotacion'].some(k => q.has(k))
+      const bot = /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)
+      if (deepLink || bot || tourDone('welcome')) return
+      const tryStart = (n = 0) => {
+        if (interactiveMapRef.value?.getView?.()) startTour('welcome')
+        else if (n < 30) setTimeout(() => tryStart(n + 1), 300)
+      }
+      setTimeout(tryStart, 900)
+    })
+    // La primera vez que se enciende la capa del tiempo: qué significan los iconos
+    watch(() => eventFilters[WEATHER_LAYER], (on) => {
+      if (!on || tourActive() || !tourDone('welcome') || tourDone('tiempo-capa')) return
+      setTimeout(() => { if (eventFilters[WEATHER_LAYER] && !tourActive()) startTour('tiempo-capa') }, 1600)
+    })
+
+    const handleWeatherLayerError = () => {
+      eventFilters['Tiempo en los pueblos'] = false
+      Object.assign(notification, { visible: true, type: 'error', title: 'El tiempo', message: 'No se ha podido cargar el tiempo de los pueblos. Prueba dentro de un rato.' })
+    }
     const closeWeather = () => {
       weatherTown.value = null
       const u = new URL(window.location.href)
@@ -1359,6 +1453,8 @@ export default {
     })
 
     return {
+      startTour,
+      handleWeatherLayerError,
       weatherTown,
       weatherStation,
       closeWeather,

@@ -19,8 +19,31 @@ export const weatherApi = {
   current: (id) => get(`/municipalities/${encodeURIComponent(id)}/current`),
   forecast: (id, hours = 168) => get(`/municipalities/${encodeURIComponent(id)}/forecast`, { hours }),
   compare: (municipality, time) => get('/models/compare', { municipality, time }),
-  sources: () => get('/sources')
+  sources: () => get('/sources'),
+  now: () => get('/now')
 }
+
+// El tiempo ahora en los 362 pueblos (capa del mapa y pueblo seleccionado): UNA petición compartida,
+// guardada 10 minutos. Si falla, la siguiente llamada vuelve a intentarlo.
+let nowCache = null // { at, promise }
+export function loadWeatherNow() {
+  if (!nowCache || Date.now() - nowCache.at > 10 * 60e3) {
+    const promise = weatherApi.now().then(data => {
+      data.byId = new Map((data.municipalities || []).map(m => [m.id, m]))
+      return data
+    })
+    nowCache = { at: Date.now(), promise }
+    promise.catch(() => { if (nowCache?.promise === promise) nowCache = null })
+  }
+  return nowCache.promise
+}
+
+// Estados visuales comunes (los normaliza el servidor desde WMO, AEMET…) → texto
+export const SKY_STATES = {
+  despejado: 'Despejado', intervalos: 'Intervalos nubosos', nuboso: 'Nuboso', niebla: 'Niebla',
+  lluvia: 'Lluvia', tormenta: 'Tormenta', nieve: 'Nieve'
+}
+export const skyStateLabel = (state) => SKY_STATES[state] || 'Sin datos'
 
 // ---------- Redes ----------
 export const NETWORKS = {

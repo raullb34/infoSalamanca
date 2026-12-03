@@ -24,6 +24,7 @@ export function enableSvgPanZoom(svg) {
   svg.appendChild(strokeStyle)
 
   const pointers = new Map()
+  const listeners = new Set() // avisos de cambio de vista (capa del tiempo)
   let gesture = null
   let suppressClick = false
   let lastTap = 0
@@ -48,7 +49,10 @@ export function enableSvgPanZoom(svg) {
       ` #library-markers image { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(${k}); }` +
       // Paradas de la ruta cultural, en píxeles de pantalla (dibujadas en su origen; ver InteractiveMap):
       // se escalan por las unidades del mapa que caben en un píxel, igual en el móvil que en el escritorio
-      ` #cultural-route .cr-mark { transform: scale(${unitsPerPixel(w, h)}); }`
+      ` #cultural-route .cr-mark { transform: scale(${unitsPerPixel(w, h)}); }` +
+      // Iconos del tiempo, igual: tamaño fijo en pantalla
+      ` #wx-layer .wx-mark { transform: scale(${unitsPerPixel(w, h)}); }`
+    listeners.forEach(fn => fn())
   }
 
   // Mapa pantalla → SVG: svgX = originX_svg + (clientX - e) / a
@@ -88,6 +92,7 @@ export function enableSvgPanZoom(svg) {
     // Gesto nuevo: olvidar el bloqueo de un pellizco anterior (tras un pellizco no siempre llega click)
     if (pointers.size === 0) suppressClick = false
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+    animId++ // tocar el mapa para cualquier transición en curso
     startGesture()
   })
 
@@ -145,6 +150,24 @@ export function enableSvgPanZoom(svg) {
     zoomAround(snap, toSvg(snap, ev.clientX, ev.clientY), ev.clientX, ev.clientY, k)
   }, { passive: false })
 
+  // Transición suave entre vistas (sin ella si se pide reducir movimiento)
+  let animId = 0 // una transición nueva corta la anterior
+  const animateTo = (to, ms = 450) => new Promise(resolve => {
+    const id = ++animId
+    const from = { x: vb.x, y: vb.y, w: vb.width }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduce || !ms) { setView(to.x, to.y, to.w); return resolve() }
+    const t0 = performance.now()
+    const step = (now) => {
+      if (id !== animId) return resolve()
+      const t = Math.min(1, (now - t0) / ms)
+      const e = t < 1 ? 1 - Math.pow(1 - t, 3) : 1 // ease-out
+      setView(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e, from.w + (to.w - from.w) * e)
+      if (t < 1) requestAnimationFrame(step); else resolve()
+    }
+    requestAnimationFrame(step)
+  })
+
   // Zoom desde los botones: alrededor del centro de la vista actual (k < 1 acerca)
   const api = {
     zoomBy(k) {
@@ -156,28 +179,31 @@ export function enableSvgPanZoom(svg) {
       setView(base.x, base.y, base.w)
     },
     // Encuadra un rectángulo del SVG (p. ej. una ruta del bibliobús) con margen y una transición corta
-    fitTo({ x, y, width, height }, { padding = 2, maxZoom = 2.5 } = {}) {
+    fitTo({ x, y, width, height }, { padding = 2, maxZoom = 2.5, ms = 450 } = {}) {
       const aspect = base.h / base.w
       // En una pantalla más alta que el mapa (móvil en vertical) se ve más alto que el viewBox: se cuenta con ello
       const el = svg.getBoundingClientRect()
       const visibleAspect = el.width && el.height ? Math.max(aspect, el.height / el.width) : aspect
       let w = Math.max(width, height / visibleAspect) * padding
       w = Math.min(base.w, Math.max(base.w / maxZoom, w))
-      const h = w * aspect
-      const to = { x: x + width / 2 - w / 2, y: y + height / 2 - h / 2, w }
-      const from = { x: vb.x, y: vb.y, w: vb.width }
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      if (reduce) return setView(to.x, to.y, to.w)
-      const t0 = performance.now()
-      const step = (now) => {
-        const t = Math.min(1, (now - t0) / 450)
-        const e = 1 - Math.pow(1 - t, 3) // ease-out
-        setView(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e, from.w + (to.w - from.w) * e)
-        if (t < 1) requestAnimationFrame(step)
-      }
-      requestAnimationFrame(step)
+      return animateTo({ x: x + width / 2 - w / 2, y: y + height / 2 - (w * aspect) / 2, w }, ms)
+    },
+    // Vista actual (para guardarla y volver a ella) y nivel de zoom (1 = provincia entera)
+    getView() {
+      return { x: vb.x, y: vb.y, w: vb.width, zoom: base.w / vb.width }
+    },
+    setView(view, { ms = 450 } = {}) {
+      return animateTo(view || { x: base.x, y: base.y, w: base.w }, ms)
+    },
+    // fn() tras cada cambio de vista (zoom, desplazamiento, cambio de tamaño); devuelve cómo quitarlo
+    onChange(fn) {
+      listeners.add(fn)
+      return () => listeners.delete(fn)
     }
   }
+  // Escalas de las marcas desde el principio, y al cambiar el tamaño del mapa (ficha abierta, giro del móvil)
+  setView(vb.x, vb.y, vb.width)
+  svg.ownerDocument.defaultView?.addEventListener('resize', () => setView(vb.x, vb.y, vb.width))
   svg.__panZoom = api
   return api
 }

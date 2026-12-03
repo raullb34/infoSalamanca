@@ -113,6 +113,7 @@ const CATEGORIES = [
     label: 'Tiempo',
     icon: '🌦️',
     filters: [
+      { name: 'Tiempo en los pueblos', label: 'El tiempo en los pueblos', emoji: '⛅' },
       { name: 'Estaciones meteorológicas', label: 'Estaciones meteorológicas', emoji: '🌡️' }
     ]
   },

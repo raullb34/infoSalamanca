@@ -65,10 +65,20 @@ export default {
       info.value = await newsletterInfo()
       // El aviso sale una vez, cuando ya se ha echado un vistazo al mapa
       if (info.value && (info.value.activa || info.value.canalWhatsapp) && !store.get()) {
-        hintTimer = setTimeout(() => { hint.value = true }, 15000)
+        // Durante el recorrido de bienvenida no: se espera a que termine (y si llegó a enseñarla, ya no hace falta)
+        const showHint = () => {
+          if (store.get()) return
+          if (document.documentElement.dataset.tour) hintTimer = setTimeout(showHint, 8000)
+          else hint.value = true
+        }
+        hintTimer = setTimeout(showHint, 15000)
       }
+      window.addEventListener('openDifusion', openPanel)
     })
-    onBeforeUnmount(() => clearTimeout(hintTimer))
+    onBeforeUnmount(() => {
+      clearTimeout(hintTimer)
+      window.removeEventListener('openDifusion', openPanel)
+    })
 
     const dismissHint = () => { hint.value = false; store.set() }
     async function openPanel() {
@@ -87,7 +97,7 @@ export default {
 .dfab-btn {
   position: fixed;
   right: 17px;
-  bottom: 236px; /* encima de la rana (164 px + 60 + margen) */
+  bottom: 276px; /* encima de la rana (204 px + 60 + margen) */
   z-index: 950;
   display: grid;
   place-items: center;
@@ -149,7 +159,7 @@ export default {
 .dfab-hint {
   position: fixed;
   right: 82px;
-  bottom: 240px;
+  bottom: 280px;
   z-index: 951;
   display: flex;
   align-items: flex-start;
