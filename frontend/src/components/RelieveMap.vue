@@ -26,8 +26,9 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { preloadEmblems } from '@/services/emblems'
 import { mergeBibliobusRoutes, loadComarcas } from '@/utils/bibliobusRoutes'
 import { createOverlays } from './relieve/overlays'
+import { createWeatherFx } from './relieve/weatherFx'
 import { routes3d } from '@/utils/rutasCulturales'
-import { weatherApi, fitAffine, NETWORKS, tempBin, isRecent, fmtTemp, ago, stationName } from '@/utils/weather'
+import { weatherApi, fitAffine, NETWORKS, tempBin, isRecent, fmtTemp, ago, stationName, loadWeatherNow } from '@/utils/weather'
 
 const ALT_LO = 500
 const ALT_HI = 1250
@@ -52,7 +53,9 @@ export default {
     // Estaciones meteorológicas (GET /api/v1/weather/stations?latest=true), como en el 2D
     weatherStations: { type: Array, default: () => [] },
     // Ruta cultural abierta: sus tramos como arcos, igual que las rutas del bibliobús
-    culturalRoute: { type: Object, default: null }
+    culturalRoute: { type: Object, default: null },
+    // «El tiempo en los pueblos»: nubes, lluvia, nieve, niebla… sobre cada pueblo (relieve/weatherFx.js)
+    weatherLayer: { type: Boolean, default: false }
   },
   emits: ['townSelected', 'stationSelected'],
   setup(props, { emit }) {
@@ -62,7 +65,7 @@ export default {
     const error = ref('')
     const hover = ref(null)
 
-    let THREE, renderer, scene, camera, raycaster, resizeObserver, overlays
+    let THREE, renderer, scene, camera, raycaster, resizeObserver, overlays, fx
     const comarcas = ref({})
     loadComarcas().then(data => { comarcas.value = data })
     const routes = computed(() => [...mergeBibliobusRoutes(props.bibliobusRoutes || [], comarcas.value), ...routes3d(props.culturalRoute)])
@@ -98,9 +101,10 @@ export default {
         if (t >= 1) tweens.splice(i, 1)
       }
       overlays?.update()
+      const fxBusy = fx?.update(now) // lluvia, nieve, nubes: se sigue pintando mientras se vean
       applyCam()
       renderer.render(scene, camera)
-      if (tweens.length) requestRender()
+      if (tweens.length || fxBusy) requestRender()
     }
 
     function applyCam() {
@@ -191,9 +195,14 @@ export default {
       const cx0 = (minx + maxx) / 2, cy0 = (miny + maxy) / 2
       for (const m of munis) {
         let sx = 0, sy = 0, n = 0
-        for (const r of m.rings) for (let i = 0; i < r.length; i += 2) { sx += r[i]; sy += r[i + 1]; n++ }
+        let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity
+        for (const r of m.rings) for (let i = 0; i < r.length; i += 2) {
+          sx += r[i]; sy += r[i + 1]; n++
+          x1 = Math.min(x1, r[i]); x2 = Math.max(x2, r[i]); y1 = Math.min(y1, r[i + 1]); y2 = Math.max(y2, r[i + 1])
+        }
         m.cx = sx / n - cx0
         m.cz = sy / n - cy0
+        m.rad = Math.min(x2 - x1, y2 - y1) / 2 // radio aproximado del término (para repartir el tiempo encima)
       }
       // Altitud de las piezas sin datos: media de los 4 vecinos más cercanos
       const withAlt = munis.filter(m => m.alt)
@@ -260,6 +269,16 @@ export default {
       overlays.setPins(props.highlights, props.pinIcon)
       overlays.setRoutes(routes.value)
       drawStations()
+      fx = createWeatherFx({
+        THREE, scene, byId,
+        topOf: m => hAlt(m),
+        radiusOf: m => m.rad,
+        mobile: narrow,
+        reduceMotion: () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      })
+      fx.setTheme(isDark())
+      fx.setViewport(renderer.domElement.height, camera.fov)
+      syncWeather()
       focusCultural() // si se entra en el 3D con una ruta cultural abierta
       requestRender()
     }
@@ -303,6 +322,7 @@ export default {
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
+      fx?.setViewport(renderer.domElement.height, camera.fov)
       requestRender()
     }
 
@@ -478,7 +498,22 @@ export default {
       resizeObserver.observe(container.value)
     })
 
-    const onThemeChanged = () => { applyColors(0.3); if (props.weatherStations.length) drawStations() }
+    const onThemeChanged = () => { applyColors(0.3); fx?.setTheme(isDark()); if (props.weatherStations.length) drawStations() }
+
+    // ---------- El tiempo en los pueblos ----------
+    // Los mismos datos que el 2D (una petición con caché). Capa encendida: todos los pueblos; apagada: solo el
+    // seleccionado
+    async function syncWeather() {
+      if (!fx) return
+      const want = props.weatherLayer || Boolean(props.selectedId)
+      if (want) {
+        try { fx.setData(await loadWeatherNow()) } catch { /* sin datos: sin efectos (el 2D ya avisa) */ }
+      }
+      if (!fx) return
+      fx.setEnabled(props.weatherLayer)
+      fx.setSelected(props.selectedId)
+      requestRender()
+    }
 
     // Ruta abierta en la lista del panel: se resalta y, al abrirla, la cámara va a ella
     const onListRoute = (event) => {
@@ -494,6 +529,8 @@ export default {
       window.removeEventListener('highlightRoute', onListRoute)
       cancelAnimationFrame(raf)
       overlays?.destroy()
+      fx?.dispose()
+      fx = null
       resizeObserver?.disconnect()
       for (const mesh of meshes) {
         mesh.geometry.dispose()
@@ -515,6 +552,7 @@ export default {
     watch(() => props.pinIcon, () => overlays?.setPins(props.highlights, props.pinIcon))
     watch(routes, (list) => overlays?.setRoutes(list))
     watch(() => props.weatherStations, drawStations)
+    watch(() => [props.weatherLayer, props.selectedId], syncWeather)
     // Al pasar al 3D con una ruta cultural abierta, la cámara va a ella (tras dibujarla)
     const focusCultural = () => {
       if (!props.culturalRoute || !props.active) return

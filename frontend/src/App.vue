@@ -91,6 +91,7 @@
       :pinIcon="activePinIcon"
       :bibliobusRoutes="filterResults.bibliobusRoutes"
       :weatherStations="mapStations"
+      :weatherLayer="eventFilters['Tiempo en los pueblos']"
       :culturalRoute="mapCulturalRoute"
       @stationSelected="st => (weatherStation = st)"
       :selectedId="townSidebar.isOpen ? townSidebar.townName.id : null"
