@@ -63,6 +63,14 @@
                   <span v-else class="pc-nothumb" aria-hidden="true">🎨</span>
                   <span class="pc-cap" aria-hidden="true">{{ p.evento.titulo }}</span>
                 </button>
+                <!-- Más de MAXF: una última tarjeta lleva a la lista del día, donde están todos -->
+                <button v-if="c.posters.length > MAXF" type="button" class="pc-photo pc-more"
+                        :style="{ '--i': MAXF, '--r': '2deg', zIndex: 0 }"
+                        :aria-label="`Ver los ${c.posters.length} carteles del ${fmt(c.iso, { weekday: 'long', day: 'numeric', month: 'long' })}`"
+                        @click="toggleDia(c.iso, true)">
+                  <span class="pc-more-n">+{{ c.posters.length - MAXF }}</span>
+                  <span class="pc-cap">Ver todos</span>
+                </button>
                 <span v-if="c.posters.length > 1" class="pc-count" aria-hidden="true">{{ c.posters.length }}</span>
               </div>
             </template>
@@ -204,15 +212,16 @@ export default {
     const delDia = computed(() => (diaSel.value && porDia.value[diaSel.value]) || [])
     // Hacia dónde se abre el abanico: desde la izquierda en las primeras columnas, hacia la izquierda en las últimas
     const centro = (c) => {
-      const k = Math.min(c.posters.length, MAXF) - 1
+      const k = Math.min(c.posters.length, MAXF + 1) - 1 // con más de MAXF, la tarjeta «+N» también va en el abanico
       return c.col <= 1 ? 0 : c.col >= 5 ? k : k / 2
     }
     // Una inclinación pequeña y fija para cada cartel
     const rot = (p) => ([...String(p._id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7) - 3
-    // En el móvil la lista del día queda debajo del calendario, fuera de la vista: se baja hasta ella
-    async function toggleDia(iso) {
-      diaSel.value = diaSel.value === iso ? null : iso
-      if (!diaSel.value || !window.matchMedia('(max-width: 640px)').matches) return
+    // La lista del día queda debajo del calendario, a menudo fuera de la vista: se baja hasta ella
+    // (en el móvil siempre; en el ordenador, al pulsar «+N», que es cuando hace falta ver el resto)
+    async function toggleDia(iso, abrir = false) {
+      diaSel.value = abrir || diaSel.value !== iso ? iso : null
+      if (!diaSel.value || !(abrir || window.matchMedia('(max-width: 640px)').matches)) return
       await nextTick()
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       dlg.value?.querySelector('.pc-dia')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
@@ -365,6 +374,10 @@ export default {
 .pc-cap {
   display: block; padding: 2px 1px 3px; font-size: 9.5px; font-weight: 600; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pc-more-n {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1.2; border-radius: 1px;
+  background: var(--primary-color); color: #fff; font-size: 17px; font-weight: 800;
 }
 .pc-photo:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 .pc-clip {
