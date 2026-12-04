@@ -158,6 +158,23 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   el pie de cada página dice que es un registro propio, no una comunicación a la Administración.
 - Pruebas: `pdf.test.js` (60 partes → 4 páginas, secciones, pie numerado) y la descarga en `api.test.js`.
 
+## Incremento 8: app «Mi campo» (/campo/)
+
+- App instalable aparte (`frontend/campo/index.html`, `src/campo/`, manifiesto y service worker en `public/campo/`),
+  como la del tiempo; misma cuenta y misma API que «Mi explotación». Plan y legislación: `PLAN-APP-CAMPO.md`.
+- Mis tierras (Aldeaseca, 37022): alta por polígono y parcela del SIGPAC, alias, y por campaña las partes de cada
+  tierra con cultivo, superficie, secano/regadío (concesión de agua), seguro (sí/no/pensando, línea, fecha límite),
+  ecorrégimen, siembra directa y espacio de biodiversidad (`services/cuaderno/planes.js`, colección `planes`).
+- Comprobación sin euros (`services/cuaderno/reglas/pac.js`, función pura con fuente de cada regla): rotación,
+  mejorantes y leguminosas por secano/regadío, siembra directa, espacios de biodiversidad y BCAM 7, con las
+  modificaciones de Castilla y León para 2027 (rotación 25 %, barbecho tras leguminosa cuenta). Las campañas pasadas
+  son el historial; cada tierra dice qué se puede sembrar para que rote.
+- Varios teléfonos con la misma cuenta: «Mis dispositivos» (nombre del teléfono, último uso, cerrar su sesión);
+  versión por línea y 409 con lo que hay ahora si dos teléfonos cambian lo mismo.
+- Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).
+- Pruebas: `reglas-pac.test.js` (12 casos) y `planes.test.js` (dos teléfonos, conflicto, permisos, cerrar sesión);
+  en el navegador a 390 px con datos inventados.
+
 ## Pendiente (relación precisa)
 
 - **Fase 1**: favoritos/alias en la interfaz (la API ya los guarda), capas, ver en el mapa las zonas dibujadas de los
@@ -176,3 +193,6 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   costes, meteorología, GeoJSON/KML/GPX.
 - Verificación del correo de la cuenta y recuperación de contraseña (necesitan el correo configurado).
 - Copia y restauración de la base y adjuntos: sin probar todavía.
+- «Mi campo»: cola de escrituras sin conexión, PDF del plan, dar de alta los cultivos del cuaderno desde el plan,
+  confirmar la comarca agraria de Aldeaseca (hoy «pendiente»), si un recinto puede ir a dos ecorregímenes, y el
+  catálogo oficial de productos de la PAC.

@@ -1335,16 +1335,17 @@ export default {
       if (slug) weatherTown.value = { id: slug, slug, name: '' }
     })
     // ?explotacion=…&parte=… (enlace de cada fila del cuaderno exportado): abre la cartografía de su pueblo con ese parte.
+    // Sin parte (enlace desde la app «Mi campo»), abre la cartografía de su pueblo.
     // Si no hay sesión o no es tuyo, el servidor no lo da y se queda en el mapa.
     onMounted(async () => {
       const q = new URLSearchParams(window.location.search)
       const expl = q.get('explotacion')
       const parte = q.get('parte')
-      if (!expl || !parte) return
+      if (!expl) return
       try {
         const res = await fetch(`/api/cuaderno/explotaciones/${encodeURIComponent(expl)}/recintos`, { credentials: 'same-origin' })
         const recintos = res.ok ? await res.json() : []
-        if (recintos[0]) cartografia.value = { ine: recintos[0].ine, name: recintos[0].municipio, parte }
+        if (recintos[0]) cartografia.value = { ine: recintos[0].ine, name: recintos[0].municipio, parte: parte || null }
       } catch { /* sin red: se queda en el mapa */ }
     })
     // ?pueblo=37046 abre la ficha de ese pueblo (enlaces del canal de WhatsApp y la newsletter)

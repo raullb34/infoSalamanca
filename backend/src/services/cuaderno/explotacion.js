@@ -576,7 +576,7 @@ function createService(store, { fuenteSigpac, now = () => new Date() } = {}) {
   return {
     crearExplotacion, listarExplotaciones, ponerMiembro, quitarMiembro, guardarRecinto, listarRecintos, editarRecinto, crearFinca, listarFincas,
     crearCultivo, listarCultivos, crearOperacion, rectificarOperacion, registrarEvaluacion, listarOperaciones, obtenerOperacion, cuaderno,
-    ROLES, PERMISOS
+    explotacionDe, ROLES, PERMISOS
   }
 }
 

@@ -1,0 +1,683 @@
+<template>
+  <div class="cp">
+    <header class="cp-head">
+      <button v-if="vista === 'tierra'" type="button" class="cp-back" @click="vista = 'tierras'">‹ Mis tierras</button>
+      <h1 v-else class="cp-title"><img src="/icons/campo-192.png" alt="" width="28" height="28"> Mi campo</h1>
+      <span v-if="red.sinConexion" class="cp-offline" role="status">Sin conexión: datos guardados en el teléfono</span>
+    </header>
+
+    <main class="cp-main">
+      <p v-if="error" class="cp-error" role="alert">{{ error }} <button type="button" class="cp-link" @click="error = ''">Cerrar</button></p>
+
+      <!-- Entrar -->
+      <section v-if="sesion.comprobada && !sesion.usuario" class="cp-card">
+        <p class="cp-lead">Tus tierras, lo que va en cada una en la PAC y si cumples la rotación y las mejorantes. Entra con tu cuenta de infoSalamanca: la misma en todos tus teléfonos.</p>
+        <CuentaEntrar @entrado="alEntrar" />
+      </section>
+
+      <p v-else-if="!sesion.comprobada || cargando" class="cp-muted">Cargando…</p>
+
+      <!-- Sin explotación todavía -->
+      <section v-else-if="!explotacionId" class="cp-card">
+        <h2>Empieza por tu explotación</h2>
+        <p>Es donde se guardan tus tierras y tus planes. Solo la ves tú (y quien tú añadas).</p>
+        <label class="cp-field">Nombre<input v-model="nuevaExplotacion" type="text" maxlength="120"></label>
+        <button type="button" class="cp-btn" :disabled="ocupado" @click="crearExplotacion">Crear mi explotación</button>
+      </section>
+
+      <template v-else>
+        <!-- Campaña -->
+        <nav v-if="vista !== 'cuenta'" class="cp-camps" aria-label="Campaña">
+          <button v-for="c in campañasVisibles" :key="c" type="button" :aria-pressed="c === campaña" @click="cambiarCampaña(c)">
+            <strong>{{ c }}</strong><span>{{ c === campañaPac ? 'lo que voy a hacer' : c < campañaPac ? 'lo que hubo' : 'más adelante' }}</span>
+          </button>
+        </nav>
+
+        <!-- ───────── Mis tierras ───────── -->
+        <template v-if="vista === 'tierras'">
+          <button v-if="resumen" type="button" class="cp-estado" :class="resumen.clase" @click="vista = 'campana'">
+            <span class="cp-estado-ico" aria-hidden="true">{{ resumen.ico }}</span>
+            <span><strong>{{ resumen.titulo }}</strong><br>{{ resumen.texto }}</span>
+            <span aria-hidden="true">›</span>
+          </button>
+
+          <p v-if="!recintos.length" class="cp-muted">Todavía no has guardado ninguna tierra. Añade la primera con su polígono y su parcela.</p>
+          <ul class="cp-list">
+            <li v-for="r in recintosOrdenados" :key="r._id">
+              <button type="button" class="cp-tierra" @click="abrirTierra(r._id)">
+                <span class="cp-tierra-top">
+                  <strong>{{ nombreTierra(r) }}</strong>
+                  <span class="cp-ha">{{ haTxt(r.superficieOficial.valor) }}</span>
+                </span>
+                <span class="cp-sub">Pol. {{ r.ref.pol }} · Parc. {{ r.ref.par }}<template v-if="r.ref.rec > 1"> · Rec. {{ r.ref.rec }}</template> · {{ r.regadio?.coeficiente > 0 ? `regadío ${r.regadio.coeficiente} %` : 'secano' }}</span>
+                <span v-if="(lineasDe(r._id)).length" class="cp-chips">
+                  <span v-for="l in lineasDe(r._id)" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
+                    {{ nombreCultivo(l.cultivo) || 'Sin decidir' }} · {{ haTxt(l.superficie) }}<template v-if="l.regimen === 'regadio'"> · 💧</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
+                  </span>
+                </span>
+                <span v-else class="cp-chip vacio">Sin decidir</span>
+                <span v-if="anteriorDe(r._id).length" class="cp-antes">{{ campaña - 1 }}: {{ anteriorDe(r._id).map(l => nombreCultivo(l.cultivo)).join(' + ') }}</span>
+              </button>
+            </li>
+          </ul>
+
+          <!-- Añadir tierra (Aldeaseca de momento: hay que tener su SIGPAC publicado) -->
+          <section class="cp-card">
+            <h2>Añadir una tierra</h2>
+            <p class="cp-muted">Con el polígono y la parcela de la PAC o del SIGPAC. De momento, en Aldeaseca de la Frontera.</p>
+            <div class="cp-row">
+              <label class="cp-field">Polígono<input v-model.trim="busca.pol" inputmode="numeric" pattern="[0-9]*" maxlength="4"></label>
+              <label class="cp-field">Parcela<input v-model.trim="busca.par" inputmode="numeric" pattern="[0-9]*" maxlength="6" @keyup.enter="buscarRecintos"></label>
+              <button type="button" class="cp-btn" :disabled="!busca.pol || !busca.par" @click="buscarRecintos">Buscar</button>
+            </div>
+            <p v-if="busca.hecho && !busca.resultados.length" class="cp-muted">No hay ninguna parcela {{ busca.pol }}/{{ busca.par }} en el SIGPAC de Aldeaseca.</p>
+            <ul v-if="busca.resultados.length" class="cp-res">
+              <li v-for="f in busca.resultados" :key="f.rec">
+                <span>Recinto {{ f.rec }} · {{ USOS[f.uso] || f.uso }} · {{ haTxt(f.sup) }}<template v-if="f.reg > 0"> · regadío {{ f.reg }} %</template></span>
+                <button v-if="yaGuardado(f)" type="button" class="cp-link" @click="abrirTierra(yaGuardado(f)._id)">Ya la tienes</button>
+                <button v-else type="button" class="cp-btn sec" :disabled="ocupado" @click="guardarRecinto(f)">Guardar</button>
+              </li>
+            </ul>
+            <label v-if="busca.resultados.length" class="cp-field">Nombre (como la llamas tú)<input v-model="busca.alias" type="text" maxlength="80" placeholder="p. ej. Camino del Monte"></label>
+          </section>
+        </template>
+
+        <!-- ───────── Una tierra ───────── -->
+        <template v-else-if="vista === 'tierra' && tierra">
+          <section class="cp-card">
+            <div class="cp-tierra-head">
+              <svg class="cp-silueta" viewBox="0 0 100 100" aria-hidden="true"><path :d="silueta(tierra.geometria)" /></svg>
+              <div>
+                <label class="cp-field cp-alias">Nombre
+                  <input v-model="aliasEdit" type="text" maxlength="80" :placeholder="`Parcela ${tierra.ref.par}`" @change="guardarAlias">
+                </label>
+                <p class="cp-sub">{{ tierra.municipio }} · Pol. {{ tierra.ref.pol }} · Parc. {{ tierra.ref.par }} · Rec. {{ tierra.ref.rec }}<br>
+                  {{ haTxt(tierra.superficieOficial.valor) }} · {{ USOS[tierra.uso?.codigo] || tierra.uso?.codigo }} · {{ tierra.regadio?.coeficiente > 0 ? `coeficiente de regadío ${tierra.regadio.coeficiente} %` : 'sin coeficiente de regadío' }} (SIGPAC {{ tierra.campaña }})</p>
+              </div>
+            </div>
+            <p v-if="anteriorDe(tierra._id).length" class="cp-antes-box">
+              <strong>En {{ campaña - 1 }}:</strong> {{ anteriorDe(tierra._id).map(l => `${nombreCultivo(l.cultivo)} (${haTxt(l.superficie)})`).join(', ') }}
+            </p>
+            <p v-else-if="campaña === campañaPac" class="cp-antes-box falta">
+              No sé qué hubo en {{ campaña - 1 }}. Apúntalo en la pestaña <button type="button" class="cp-link" @click="cambiarCampaña(campaña - 1)">{{ campaña - 1 }}</button>: sin eso no se puede comprobar la rotación.
+            </p>
+          </section>
+
+          <h2 class="cp-h2">{{ campaña === campañaPac ? `Qué va en ${campaña}` : `Qué hubo en ${campaña}` }}</h2>
+          <article v-for="d in borradoresDe(tierra._id)" :key="d.id" class="cp-card cp-linea" :class="{ sucio: d.sucio }">
+            <label class="cp-field">Cultivo
+              <select v-model="d.cultivo" @change="d.sucio = true">
+                <option :value="null">Sin decidir</option>
+                <optgroup v-for="g in gruposCultivo" :key="g.nombre" :label="g.nombre">
+                  <option v-for="c in g.cultivos" :key="c.id" :value="c.id">{{ c.nombre }}{{ c.sinonimos.length && c.id === 'veza' ? ' (arritas)' : '' }}</option>
+                </optgroup>
+              </select>
+            </label>
+            <div class="cp-row">
+              <label class="cp-field">Hectáreas<input v-model="d.superficieHa" inputmode="decimal" @input="d.sucio = true"></label>
+              <button v-if="d.superficieHa !== haNum(libreEn(tierra, d.id))" type="button" class="cp-link" @click="d.superficieHa = haNum(libreEn(tierra, d.id)); d.sucio = true">Toda la que queda ({{ haTxt(libreEn(tierra, d.id)) }})</button>
+            </div>
+
+            <fieldset class="cp-seg">
+              <legend>Riego</legend>
+              <button type="button" :aria-pressed="d.regimen === 'secano'" @click="d.regimen = 'secano'; d.sucio = true">Secano</button>
+              <button type="button" :aria-pressed="d.regimen === 'regadio'" @click="d.regimen = 'regadio'; d.sucio = true">💧 Regadío</button>
+            </fieldset>
+            <p v-if="d.sucio && d.regimen === 'regadio' && !(tierra.regadio?.coeficiente > 0)" class="cp-aviso">En el SIGPAC esta tierra no tiene coeficiente de regadío: solo se puede declarar en regadío si se regó en alguna de las tres campañas anteriores y tienes concesión de agua o instalación de riego.</p>
+            <label v-if="d.regimen === 'regadio'" class="cp-check"><input v-model="d.concesionAgua" type="checkbox" @change="d.sucio = true"> Tengo concesión de agua o instalación de riego</label>
+
+            <fieldset class="cp-seg">
+              <legend>Seguro</legend>
+              <button v-for="s in SEGUROS" :key="s.v" type="button" :aria-pressed="d.seguro.decision === s.v" @click="d.seguro.decision = s.v; d.sucio = true">{{ s.t }}</button>
+            </fieldset>
+            <template v-if="d.seguro.decision === 'si' || d.seguro.decision === 'pensando'">
+              <div class="cp-row">
+                <label class="cp-field">Línea o módulo<input v-model="d.seguro.linea" type="text" maxlength="120" placeholder="p. ej. herbáceos, módulo 2" @input="d.sucio = true"></label>
+                <label class="cp-field">Fecha límite<input v-model="d.seguro.fechaLimite" type="date" @change="d.sucio = true"></label>
+              </div>
+            </template>
+
+            <template v-if="campaña === campañaPac">
+              <label class="cp-check"><input v-model="d.acogida" type="checkbox" @change="d.sucio = true"> Va al ecorrégimen ({{ practicaDe(d) }})</label>
+              <label v-if="practicaTipo(d) === 'siembra_directa'" class="cp-check"><input v-model="d.siembraDirecta" type="checkbox" @change="d.sucio = true"> Aquí hago siembra directa</label>
+              <label v-if="plan?.ecorregimenes?.biodiversidad" class="cp-field">Espacio de biodiversidad
+                <select v-model="d.espacio" @change="d.sucio = true">
+                  <option :value="null">No</option><option value="barbecho">Barbecho con cubierta</option><option value="margen">Margen o franja</option><option value="no_cosechado">Zona de no cosechado</option><option value="lindes">Lindes, setos…</option>
+                </select>
+              </label>
+            </template>
+
+            <ul v-if="consejosDe(d).length" class="cp-consejos">
+              <li v-for="(c, i) in consejosDe(d)" :key="i" :class="{ aviso: /Tercer año|coeficiente|no cuenta|Sin concesión/.test(c), falta: /^Falta/.test(c) }">{{ c }}</li>
+            </ul>
+
+            <div v-if="d.conflicto" class="cp-conflicto" role="alert">
+              <p><strong>Se ha cambiado desde otro dispositivo.</strong> Ahora pone: {{ nombreCultivo(d.conflicto.cultivo) || 'sin decidir' }}, {{ haTxt(d.conflicto.superficie) }}, {{ d.conflicto.regimen }}.</p>
+              <button type="button" class="cp-btn sec" @click="usarActual(d)">Quedarme con lo de ahora</button>
+              <button type="button" class="cp-btn" @click="guardarLinea(d, d.conflicto.version)">Guardar lo mío</button>
+            </div>
+            <div class="cp-acciones">
+              <button type="button" class="cp-btn" :disabled="ocupado || !d.sucio" @click="guardarLinea(d)">{{ d.sucio ? 'Guardar' : 'Guardado ✔' }}</button>
+              <button v-if="d.version" type="button" class="cp-link peligro" @click="borrarLinea(d)">Quitar</button>
+              <button v-else type="button" class="cp-link" @click="descartar(d)">Descartar</button>
+            </div>
+          </article>
+          <button v-if="libreEn(tierra) > 100" type="button" class="cp-btn sec ancho" @click="nuevaLinea(tierra)">＋ {{ borradoresDe(tierra._id).length ? 'Otro cultivo en esta tierra' : 'Apuntar el cultivo' }} ({{ haTxt(libreEn(tierra)) }} libres)</button>
+        </template>
+
+        <!-- ───────── Cómo va la campaña ───────── -->
+        <template v-else-if="vista === 'campana'">
+          <section v-if="campaña !== campañaPac" class="cp-card">
+            <p>En {{ campaña }} solo se apunta lo que hubo (sirve para comprobar la rotación de {{ campaña + 1 }}).</p>
+            <button type="button" class="cp-btn" @click="cambiarCampaña(campañaPac)">Ver la campaña {{ campañaPac }}</button>
+          </section>
+          <template v-else-if="ev">
+            <section class="cp-card">
+              <h2>Ecorregímenes que vas a pedir</h2>
+              <p class="cp-muted">Uno por tipo de tierra. El pago no cambia entre rotación y siembra directa; cambia lo que tienes que cumplir.</p>
+              <div v-for="(t, k) in ev.tipos" :key="k" class="cp-eco">
+                <strong>{{ t.nombre }} · {{ haTxt(t.superficie) }}</strong>
+                <fieldset class="cp-seg">
+                  <legend class="vh">{{ t.nombre }}</legend>
+                  <button v-for="p in PRACTICAS" :key="String(p.v)" type="button" :aria-pressed="(plan.ecorregimenes?.[k] || null) === p.v" @click="ponerPractica(k, p.v)">{{ p.t }}</button>
+                </fieldset>
+              </div>
+              <label class="cp-check"><input type="checkbox" :checked="Boolean(plan.ecorregimenes?.biodiversidad)" @change="ponerBiodiversidad($event.target.checked)"> También espacios de biodiversidad (7 % en secano, 4 % en regadío)</label>
+            </section>
+
+            <section v-for="(t, k) in ev.tipos" v-show="t.comprobaciones.length" :key="`c-${k}`" class="cp-card">
+              <h2>{{ t.nombre }}: {{ PRACTICAS.find(p => p.v === t.practica)?.t }}</h2>
+              <p class="cp-muted">{{ haTxt(t.superficieAcogida) }} en el ecorrégimen.</p>
+              <div v-for="c in t.comprobaciones" :key="c.id" class="cp-comp" :class="c.estado">
+                <span class="cp-comp-ico" aria-hidden="true">{{ ICONO[c.estado] }}</span>
+                <div>
+                  <strong>{{ c.titulo }}</strong>
+                  <p>{{ c.texto }}</p>
+                  <p v-if="c.nota" class="cp-nota">{{ c.nota }}</p>
+                  <div v-if="c.candidatos?.length" class="cp-cand">
+                    <span>Podría ir en:</span>
+                    <button v-for="x in c.candidatos" :key="x.lineaId" type="button" class="cp-link" @click="abrirTierra(x.recintoId)">
+                      {{ nombreTierraId(x.recintoId) }} ({{ haTxt(x.superficie) }}, ahora {{ x.ahora.toLowerCase() }}<template v-if="x.antes.length">, antes {{ x.antes.join(' y ').toLowerCase() }}</template>)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section v-for="(b, i) in ev.biodiversidad || []" :key="`b-${i}`" class="cp-card">
+              <h2>Espacios de biodiversidad</h2>
+              <div class="cp-comp" :class="b.estado">
+                <span class="cp-comp-ico" aria-hidden="true">{{ ICONO[b.estado] }}</span>
+                <div><p>{{ b.texto }}</p><p class="cp-nota">{{ b.nota }}</p></div>
+              </div>
+            </section>
+
+            <section class="cp-card">
+              <h2>Condicionalidad: rotación o diversificación (BCAM 7)</h2>
+              <p class="cp-muted">Obliga aunque no pidas ningún ecorrégimen. Basta con cumplir una de las dos.</p>
+              <div class="cp-comp" :class="ev.bcam7.estado">
+                <span class="cp-comp-ico" aria-hidden="true">{{ ICONO[ev.bcam7.estado] }}</span>
+                <div>
+                  <p><strong>{{ ev.bcam7.texto }}</strong></p>
+                  <p v-if="ev.bcam7.diversificacion"><em>Diversificación:</em> {{ ev.bcam7.diversificacion.texto }}</p>
+                  <p v-if="ev.bcam7.rotacion"><em>Rotación:</em> {{ ev.bcam7.rotacion.texto }}</p>
+                  <p v-if="ev.bcam7.controles" class="cp-nota">{{ ev.bcam7.controles }}</p>
+                </div>
+              </div>
+            </section>
+
+            <section v-if="ev.sinDecidir.length || ev.avisos.length || recintosSinPlan.length" class="cp-card">
+              <h2>Pendiente</h2>
+              <ul class="cp-consejos">
+                <li v-for="r in recintosSinPlan" :key="r._id"><button type="button" class="cp-link" @click="abrirTierra(r._id)">{{ nombreTierra(r) }}</button>: sin decidir qué va.</li>
+                <li v-for="l in ev.sinDecidir" :key="l.id"><button type="button" class="cp-link" @click="abrirTierra(l.recintoId)">{{ nombreTierraId(l.recintoId) }}</button>: hay una parte sin cultivo.</li>
+                <li v-for="(a, i) in ev.avisos" :key="i">{{ a }}</li>
+              </ul>
+            </section>
+
+            <section class="cp-card cp-fuentes">
+              <h2>Con qué reglas se ha comprobado</h2>
+              <ul><li v-for="f in ev.reglas.fuentes" :key="f.id"><a :href="f.url" target="_blank" rel="noopener">{{ f.texto }}</a></li></ul>
+              <p class="cp-nota">Es una ayuda para preparar la solicitud: la PAC la presentas tú o tu entidad en la aplicación de la Junta, y lo que cuenta es lo que diga la Administración.</p>
+              <button type="button" class="cp-btn sec" @click="imprimir">🖨️ Imprimir o guardar en PDF</button>
+            </section>
+          </template>
+        </template>
+
+        <!-- ───────── Mi cuenta ───────── -->
+        <template v-else-if="vista === 'cuenta'">
+          <section class="cp-card">
+            <h2>{{ sesion.usuario.nombre || 'Mi cuenta' }}</h2>
+            <p v-if="sesion.usuario.codigo" class="cp-muted">Tu código de persona: <strong>{{ codigoBonito(sesion.usuario.codigo) }}</strong></p>
+            <label v-if="explotaciones.length > 1" class="cp-field">Explotación
+              <select v-model="explotacionId" @change="cargarTodo">
+                <option v-for="e in explotaciones" :key="e._id" :value="e._id">{{ e.nombre }}</option>
+              </select>
+            </label>
+          </section>
+          <section class="cp-card">
+            <h2>Mis dispositivos</h2>
+            <p class="cp-muted">Puedes usar la misma cuenta en todos tus teléfonos. Si pierdes uno, cierra aquí su sesión.</p>
+            <ul class="cp-res">
+              <li v-for="s in sesiones" :key="s.id">
+                <span><strong>{{ s.dispositivo }}</strong><template v-if="s.esta"> (este)</template><br><small>Último uso: {{ fecha(s.usada) }}</small></span>
+                <button v-if="!s.esta" type="button" class="cp-link peligro" @click="cerrarSesion(s)">Cerrar la sesión</button>
+              </li>
+            </ul>
+          </section>
+          <section class="cp-card">
+            <h2>Cuaderno de campo</h2>
+            <p class="cp-muted">Los partes de abonado, tratamientos, siembra, riego y cosecha están en el mapa, en «Mi explotación».</p>
+            <a class="cp-btn sec" :href="`/?explotacion=${explotacionId}`">Abrir el cuaderno en el mapa</a>
+          </section>
+          <button type="button" class="cp-btn sec ancho" @click="salir">Salir de esta cuenta en este teléfono</button>
+        </template>
+      </template>
+    </main>
+
+    <nav v-if="sesion.usuario && explotacionId" class="cp-tabs" aria-label="Secciones">
+      <button type="button" :aria-current="vista === 'tierras' || vista === 'tierra' ? 'page' : null" @click="vista = 'tierras'"><span aria-hidden="true">🌾</span>Mis tierras</button>
+      <button type="button" :aria-current="vista === 'campana' ? 'page' : null" @click="vista = 'campana'"><span aria-hidden="true">{{ resumen?.ico || '✔' }}</span>Campaña</button>
+      <button type="button" :aria-current="vista === 'cuenta' ? 'page' : null" @click="abrirCuenta"><span aria-hidden="true">👤</span>Cuenta</button>
+    </nav>
+
+    <!-- Para imprimir: el plan de la campaña en una tabla -->
+    <section v-if="plan && ev" class="cp-print">
+      <h1>Plan PAC {{ campaña }} · {{ explotacionNombre }}</h1>
+      <table>
+        <thead><tr><th>Tierra</th><th>Pol./Parc./Rec.</th><th>{{ campaña - 1 }}</th><th>Cultivo {{ campaña }}</th><th>Ha</th><th>Riego</th><th>Ecorrégimen</th><th>Seguro</th></tr></thead>
+        <tbody>
+          <tr v-for="l in lineasOrdenadas" :key="l.id">
+            <td>{{ nombreTierraId(l.recintoId) }}</td><td>{{ refCorta(l.recintoId) }}</td>
+            <td>{{ anteriorDe(l.recintoId).map(x => nombreCultivo(x.cultivo)).join(' + ') }}</td>
+            <td>{{ nombreCultivo(l.cultivo) || '—' }}</td><td>{{ haNum(l.superficie) }}</td>
+            <td>{{ l.regimen === 'regadio' ? 'Regadío' : 'Secano' }}</td><td>{{ l.acogida ? practicaDe(l) : 'No' }}</td>
+            <td>{{ { si: 'Sí', no: 'No', pensando: 'Pendiente' }[l.seguro?.decision] || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <template v-for="(t, k) in ev.tipos" :key="`p-${k}`">
+        <h2 v-if="t.comprobaciones.length">{{ t.nombre }}</h2>
+        <p v-for="c in t.comprobaciones" :key="c.id">{{ ICONO[c.estado] }} {{ c.titulo }}: {{ c.texto }}</p>
+      </template>
+      <h2>BCAM 7</h2><p>{{ ev.bcam7.texto }} {{ ev.bcam7.diversificacion?.texto }}</p>
+      <p class="cp-nota">Hecho con infoSalamanca · Mi campo, {{ fecha(new Date().toISOString()) }}. Reglas: {{ ev.reglas.fuentes.map(f => f.texto).join('; ') }}. Es una ayuda para preparar la solicitud, no la solicitud.</p>
+    </section>
+  </div>
+</template>
+
+<script>
+import { ref, reactive, computed, onMounted } from 'vue'
+import { api, sesion, comprobarSesion, red } from '@/utils/cuaderno'
+import CuentaEntrar from '@/components/CuentaEntrar.vue'
+
+const HA = 10000
+const ICONO = { ok: '✔', falla: '✖', faltan_datos: '?', info: 'ℹ' }
+const USOS = { TA: 'tierra arable', IM: 'improductivo', PS: 'pastizal', PR: 'pasto arbustivo', PA: 'pasto arbolado', FO: 'forestal', CA: 'viales', ED: 'edificaciones', ZU: 'zona urbana', AG: 'agua', TH: 'huerta', FY: 'frutales', OV: 'olivar', VI: 'viñedo' }
+const SEGUROS = [{ v: 'si', t: '🛡️ Sí' }, { v: 'no', t: 'No' }, { v: 'pensando', t: 'Lo estoy pensando' }]
+const PRACTICAS = [{ v: null, t: 'Ninguno' }, { v: 'rotacion', t: 'Rotación con mejorantes' }, { v: 'siembra_directa', t: 'Siembra directa' }]
+// La solicitud única de un año es la de la campaña agrícola que se siembra en otoño del anterior: desde septiembre, la siguiente
+const campañaActual = () => { const d = new Date(); return d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear() }
+const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
+
+export default {
+  name: 'CampoApp',
+  components: { CuentaEntrar },
+  setup() {
+    const vista = ref('tierras')
+    const error = ref('')
+    const cargando = ref(false)
+    const ocupado = ref(false)
+    const explotaciones = ref([])
+    const explotacionId = ref(null)
+    const nuevaExplotacion = ref('Mi explotación')
+    const recintos = ref([])
+    const catalogo = ref([])
+    const campañaPac = campañaActual()
+    const campaña = ref(campañaPac)
+    const datos = ref(null) // GET plan de la campaña: { plan, evaluacion, avisosLinea }
+    const anterior = ref(null) // plan de la campaña anterior (para enseñar qué hubo)
+    const borradores = reactive({}) // id de línea → borrador editable
+    const tierraId = ref(null)
+    const aliasEdit = ref('')
+    const sesiones = ref([])
+    const busca = reactive({ pol: '501', par: '', resultados: [], hecho: false, alias: '' })
+
+    const run = async (fn) => {
+      ocupado.value = true
+      try { return await fn() } catch (e) { error.value = e.status === 0 ? 'Sin conexión: no se ha guardado. Inténtalo cuando tengas cobertura.' : e.message; return undefined } finally { ocupado.value = false }
+    }
+
+    // ---------- Datos ----------
+    const plan = computed(() => datos.value?.plan || null)
+    const ev = computed(() => datos.value?.evaluacion || null)
+    const explotacionNombre = computed(() => explotaciones.value.find(e => e._id === explotacionId.value)?.nombre || '')
+    const porId = computed(() => new Map(recintos.value.map(r => [r._id, r])))
+    const tierra = computed(() => porId.value.get(tierraId.value) || null)
+    const campañasVisibles = computed(() => [campañaPac - 2, campañaPac - 1, campañaPac])
+
+    async function cargarPlanes() {
+      const [p, a] = await Promise.all([api.plan(explotacionId.value, campaña.value), api.plan(explotacionId.value, campaña.value - 1).catch(() => null)])
+      datos.value = p
+      anterior.value = a?.plan || null
+      // Borradores: se rehacen los que no se están editando
+      const vivos = new Set(p.plan.lineas.map(l => l.id))
+      for (const id of Object.keys(borradores)) if (!borradores[id].sucio && !vivos.has(id)) delete borradores[id]
+      for (const l of p.plan.lineas) if (!borradores[l.id]?.sucio) borradores[l.id] = aBorrador(l)
+    }
+    async function cargarTodo() {
+      cargando.value = true
+      try {
+        const [rs, cat] = await Promise.all([api.recintos(explotacionId.value), catalogo.value.length ? catalogo.value : api.catalogoCultivos()])
+        recintos.value = rs
+        catalogo.value = cat
+        await cargarPlanes()
+      } catch (e) { error.value = e.message } finally { cargando.value = false }
+    }
+    async function cargarExplotaciones() {
+      explotaciones.value = await api.explotaciones()
+      const guardada = localStorage.getItem('campo-explotacion')
+      explotacionId.value = explotaciones.value.find(e => e._id === guardada)?._id || explotaciones.value[0]?._id || null
+      if (explotacionId.value) await cargarTodo()
+    }
+    async function alEntrar(usuario) {
+      sesion.usuario = usuario
+      await run(cargarExplotaciones)
+    }
+    const crearExplotacion = () => run(async () => {
+      const e = await api.crearExplotacion({ nombre: nuevaExplotacion.value })
+      explotaciones.value = [e]
+      explotacionId.value = e._id
+      await cargarTodo()
+    })
+    async function cambiarCampaña(c) {
+      campaña.value = c
+      for (const id of Object.keys(borradores)) delete borradores[id]
+      await run(cargarPlanes)
+    }
+
+    // ---------- Tierras ----------
+    const nombreTierra = (r) => r.alias || `Parcela ${r.ref.par}${r.ref.rec > 1 ? ` (rec. ${r.ref.rec})` : ''}`
+    const nombreTierraId = (id) => (porId.value.get(id) ? nombreTierra(porId.value.get(id)) : 'Tierra')
+    const refCorta = (id) => { const r = porId.value.get(id); return r ? `${r.ref.pol}/${r.ref.par}/${r.ref.rec}` : '' }
+    const recintosOrdenados = computed(() => [...recintos.value].sort((a, b) => nombreTierra(a).localeCompare(nombreTierra(b), 'es')))
+    const lineasDe = (rid) => (plan.value?.lineas || []).filter(l => l.recintoId === rid)
+    const anteriorDe = (rid) => (anterior.value?.lineas || []).filter(l => l.recintoId === rid)
+    const lineasOrdenadas = computed(() => [...(plan.value?.lineas || [])].sort((a, b) => nombreTierraId(a.recintoId).localeCompare(nombreTierraId(b.recintoId), 'es')))
+    const recintosSinPlan = computed(() => recintos.value.filter(r => r.uso?.codigo === 'TA' && !lineasDe(r._id).length))
+    function abrirTierra(id) {
+      tierraId.value = id
+      aliasEdit.value = porId.value.get(id)?.alias || ''
+      vista.value = 'tierra'
+      if (!borradoresDe(id).length) nuevaLinea(porId.value.get(id))
+      window.scrollTo(0, 0)
+    }
+    const guardarAlias = () => run(async () => {
+      const r = await api.editarRecinto(explotacionId.value, tierraId.value, { alias: aliasEdit.value.trim() || null })
+      recintos.value = recintos.value.map(x => (x._id === r._id ? r : x))
+    })
+
+    // Buscar en el SIGPAC publicado de Aldeaseca
+    let sigpac = null
+    async function buscarRecintos() {
+      await run(async () => {
+        sigpac ||= await (await fetch('/data/sigpac/37022.json')).json()
+        busca.resultados = sigpac.features.map(f => f.properties).filter(p => p.pol === Number(busca.pol) && p.par === Number(busca.par)).sort((a, b) => a.rec - b.rec)
+        busca.hecho = true
+      })
+    }
+    const yaGuardado = (f) => recintos.value.find(r => r.ref.pol === f.pol && r.ref.par === f.par && r.ref.rec === f.rec)
+    const guardarRecinto = (f) => run(async () => {
+      const r = await api.guardarRecinto(explotacionId.value, { ine: '37022', ref: { agr: f.agr, zona: f.zona, pol: f.pol, par: f.par, rec: f.rec }, alias: busca.alias.trim() || null })
+      recintos.value = [...recintos.value.filter(x => x._id !== r._id), r]
+      Object.assign(busca, { par: '', resultados: [], hecho: false, alias: '' })
+      abrirTierra(r._id)
+    })
+
+    // ---------- Líneas del plan (cada cultivo en una tierra) ----------
+    const haNum = (m2) => (Math.round(m2 / 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })
+    const haTxt = (m2) => `${(m2 / HA).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`
+    const parseHa = (s) => Number(String(s || '').replace(/\./g, '').replace(',', '.'))
+    function aBorrador(l) {
+      return { ...structuredClone(l), superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
+    }
+    const borradoresDe = (rid) => Object.values(borradores).filter(d => d.recintoId === rid).sort((a, b) => (a.version ? 0 : 1) - (b.version ? 0 : 1))
+    // Superficie libre en la tierra (sin contar la línea `excepto`)
+    function libreEn(r, excepto = null) {
+      if (!r) return 0
+      const usado = borradoresDe(r._id).filter(d => d.id !== excepto).reduce((s, d) => s + (parseHa(d.superficieHa) * HA || 0), 0)
+      return Math.max(0, r.superficieOficial.valor - usado)
+    }
+    function nuevaLinea(r) {
+      if (!r) return
+      const id = nuevoId()
+      const previa = anteriorDe(r._id)[0]
+      borradores[id] = { id, recintoId: r._id, superficieHa: haNum(libreEn(r)), cultivo: null, regimen: previa?.regimen || 'secano', concesionAgua: null, acogida: true, siembraDirecta: false, espacio: null, seguro: { decision: null, linea: null, fechaLimite: null, notas: null }, sucio: true, conflicto: null }
+    }
+    function descartar(d) { delete borradores[d.id] }
+    async function guardarLinea(d, versionForzada) {
+      const superficie = Math.round(parseHa(d.superficieHa) * HA)
+      if (!(superficie > 0)) { error.value = 'Pon las hectáreas (por ejemplo 3,90).'; return }
+      await run(async () => {
+        try {
+          const body = { recintoId: d.recintoId, superficie, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
+          const version = versionForzada ?? d.version
+          const r = await api.guardarLineaPlan(explotacionId.value, campaña.value, d.id, version ? { ...body, version } : body)
+          borradores[d.id] = aBorrador(r.linea)
+          await cargarPlanes()
+        } catch (e) {
+          if (e.status === 409 && e.data?.conflicto?.actual) { d.conflicto = e.data.conflicto.actual; return }
+          throw e
+        }
+      })
+    }
+    function usarActual(d) { borradores[d.id] = aBorrador(d.conflicto) }
+    const borrarLinea = (d) => run(async () => {
+      if (!confirm(`¿Quitar ${nombreCultivo(d.cultivo) || 'esta parte'} de esta tierra?`)) return
+      await api.borrarLineaPlan(explotacionId.value, campaña.value, d.id, d.version)
+      delete borradores[d.id]
+      await cargarPlanes()
+    })
+
+    // ---------- Catálogo ----------
+    const nombreCultivo = (id) => catalogo.value.find(c => c.id === id)?.nombre || null
+    const gruposCultivo = computed(() => {
+      const g = [
+        { nombre: 'Cereales y otros', cultivos: [] }, { nombre: 'Leguminosas (mejorantes)', cultivos: [] },
+        { nombre: 'Otras mejorantes', cultivos: [] }, { nombre: 'Barbecho y forraje', cultivos: [] }
+      ]
+      for (const c of catalogo.value) g[c.tipo !== 'cultivo' ? 3 : c.leguminosa ? 1 : c.mejorante ? 2 : 0].cultivos.push(c)
+      return g
+    })
+
+    // ---------- Evaluación ----------
+    const tipoDeLinea = (d) => ev.value?.lineas?.[d.id]?.tipo || (d.regimen === 'regadio' ? 'regadio' : 'secano')
+    const practicaTipo = (d) => plan.value?.ecorregimenes?.[tipoDeLinea(d)] || null
+    const practicaDe = (d) => (practicaTipo(d) ? PRACTICAS.find(p => p.v === practicaTipo(d)).t.toLowerCase() : `aún sin elegir para el ${tipoDeLinea(d) === 'regadio' ? 'regadío' : 'secano'}: en «Campaña»`)
+    function consejosDe(d) {
+      if (d.sucio && !d.version) return []
+      return [...(datos.value?.avisosLinea?.[d.id] || []), ...(ev.value?.lineas?.[d.id]?.consejos || [])]
+    }
+    function estadoLinea(l) {
+      const x = ev.value?.lineas?.[l.id]
+      if (!l.cultivo) return 'vacio'
+      if (x?.tresAnios || x?.rota === false || datos.value?.avisosLinea?.[l.id]) return 'mal'
+      return x?.rota ? 'bien' : ''
+    }
+    const resumen = computed(() => {
+      if (campaña.value !== campañaPac || !ev.value) return null
+      const comps = [...Object.values(ev.value.tipos).flatMap(t => t.comprobaciones), ...(ev.value.biodiversidad || []), ev.value.bcam7]
+      const fallan = comps.filter(c => c.estado === 'falla').length
+      const faltan = comps.filter(c => c.estado === 'faltan_datos').length + (recintosSinPlan.value.length ? 1 : 0)
+      if (!plan.value?.lineas.length) return { clase: 'info', ico: 'ℹ', titulo: `Campaña ${campañaPac}`, texto: 'Apunta qué va en cada tierra y te digo si cumples la rotación y las mejorantes.' }
+      if (fallan) return { clase: 'falla', ico: '✖', titulo: `${fallan} ${fallan === 1 ? 'cosa' : 'cosas'} por arreglar`, texto: 'Mira qué falta y en qué tierras podría ir.' }
+      if (faltan) return { clase: 'faltan_datos', ico: '?', titulo: 'Faltan datos', texto: 'Sin lo que hubo el año pasado, o con tierras sin decidir, no puedo comprobarlo todo.' }
+      return { clase: 'ok', ico: '✔', titulo: 'Todo en orden', texto: 'Con este plan se cumple lo que he podido comprobar.' }
+    })
+    const ponerPractica = (tipo, v) => run(async () => {
+      await api.guardarEcorregimenes(explotacionId.value, campaña.value, { ...(plan.value.ecorregimenes || {}), [tipo]: v })
+      await cargarPlanes()
+    })
+    const ponerBiodiversidad = (v) => run(async () => {
+      await api.guardarEcorregimenes(explotacionId.value, campaña.value, { ...(plan.value.ecorregimenes || {}), biodiversidad: v })
+      await cargarPlanes()
+    })
+
+    // ---------- Cuenta ----------
+    const codigoBonito = (c) => `${c.slice(0, 3)} ${c.slice(3)}`
+    const fecha = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    const abrirCuenta = () => { vista.value = 'cuenta'; run(async () => { sesiones.value = await api.sesiones() }) }
+    const cerrarSesion = (s) => run(async () => { await api.cerrarSesion(s.id); sesiones.value = await api.sesiones() })
+    const salir = () => run(async () => { await api.salir(); sesion.usuario = null; explotacionId.value = null; datos.value = null })
+
+    // Silueta del recinto (proyección local, sin mapa)
+    function silueta(g) {
+      if (!g) return ''
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
+      const pts = polys.flat(2)
+      if (!pts.length) return ''
+      const lat0 = pts.reduce((s, p) => s + p[1], 0) / pts.length
+      const k = Math.cos(lat0 * Math.PI / 180)
+      const xs = pts.map(p => p[0] * k), ys = pts.map(p => p[1])
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      const esc = 90 / Math.max(x1 - x0, y1 - y0)
+      const ox = 50 - (x1 - x0) * esc / 2, oy = 50 - (y1 - y0) * esc / 2
+      return polys.map(poly => poly.map(ring => ring.map((p, i) => `${i ? 'L' : 'M'}${(ox + (p[0] * k - x0) * esc).toFixed(1)},${(oy + (y1 - p[1]) * esc).toFixed(1)}`).join('') + 'Z').join('')).join('')
+    }
+    const imprimir = () => window.print()
+
+    onMounted(async () => {
+      if (!sesion.comprobada) await comprobarSesion()
+      if (sesion.usuario) await run(cargarExplotaciones)
+    })
+
+    return {
+      vista, error, cargando, ocupado, sesion, red, explotaciones, explotacionId, nuevaExplotacion, recintos, campaña, campañaPac, campañasVisibles, plan, ev, explotacionNombre,
+      tierra, aliasEdit, busca, sesiones, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
+      alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, buscarRecintos, yaGuardado, guardarRecinto,
+      haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, silueta, imprimir,
+      ICONO, USOS, SEGUROS, PRACTICAS
+    }
+  }
+}
+</script>
+
+<style>
+/* Variables que usan los componentes compartidos (CuentaEntrar) */
+:root {
+  --primary-color: #2e7d32; --primary-hover: #1b5e20; --bg-primary: #ffffff; --bg-secondary: #f1f4ef; --text-primary: #1d2b1f;
+  --text-secondary: #55635a; --border-primary: #d5ddd3; --ok: #2e7d32; --falla: #c62828; --duda: #b26a00;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg-primary: #17201a; --bg-secondary: #0f1612; --text-primary: #e8efe9; --text-secondary: #a9b8ad; --border-primary: #2f3d33; --primary-color: #66bb6a; --ok: #81c784; --falla: #ef9a9a; --duda: #ffcc80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); font: 17px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+</style>
+
+<style scoped>
+.cp { min-height: 100dvh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.cp-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--primary-color); color: #fff; }
+.cp-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
+.cp-title img { border-radius: 7px; }
+.cp-back { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; padding: 6px 0; cursor: pointer; }
+.cp-offline { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); font-size: 13px; }
+.cp-main { max-width: 680px; margin: 0 auto; padding: 12px 12px 24px; display: flex; flex-direction: column; gap: 12px; }
+.cp-card { background: var(--bg-primary); border: 1px solid var(--border-primary); border-radius: 16px; padding: 16px; }
+.cp-card h2, .cp-h2 { margin: 0 0 8px; font-size: 18px; }
+.cp-h2 { margin: 8px 4px 0; }
+.cp-lead { margin-top: 0; }
+.cp-muted { color: var(--text-secondary); margin: 0 0 10px; font-size: 15px; }
+.cp-error { margin: 0; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--falla) 14%, var(--bg-primary)); color: var(--text-primary); }
+.cp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.cp-btn.sec { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-primary); }
+.cp-btn.ancho { width: 100%; }
+.cp-btn:disabled { opacity: 0.55; cursor: default; }
+.cp-link { border: 0; background: none; padding: 4px 2px; color: var(--primary-color); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; text-align: left; }
+.cp-link.peligro { color: var(--falla); }
+.cp-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--text-secondary); flex: 1; }
+.cp-field input, .cp-field select { min-height: 50px; padding: 0 12px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 17px; }
+.cp-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.cp-row .cp-btn, .cp-row .cp-link { margin-bottom: 12px; }
+.cp-check { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-bottom: 6px; font-size: 16px; }
+.cp-check input { width: 24px; height: 24px; accent-color: var(--primary-color); }
+.cp-seg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0 0 12px; }
+.cp-seg legend { width: 100%; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.cp-seg button { flex: 1 1 auto; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; cursor: pointer; }
+.cp-seg button[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; font-weight: 700; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.cp-camps { display: flex; gap: 6px; }
+.cp-camps button { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.cp-camps strong { font-size: 17px; color: var(--text-primary); }
+.cp-camps button[aria-pressed="true"] { border-color: var(--primary-color); box-shadow: inset 0 0 0 2px var(--primary-color); }
+
+.cp-estado { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--border-primary); border-radius: 16px; background: var(--bg-primary); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cp-estado-ico { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 800; background: var(--text-secondary); }
+.cp-estado > span:nth-child(2) { flex: 1; }
+.cp-estado.ok .cp-estado-ico { background: var(--ok); }
+.cp-estado.falla .cp-estado-ico { background: var(--falla); }
+.cp-estado.faltan_datos .cp-estado-ico { background: var(--duda); }
+
+.cp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-tierra { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 14px; border: 1px solid var(--border-primary); border-radius: 16px; background: var(--bg-primary); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cp-tierra-top { display: flex; justify-content: space-between; gap: 10px; font-size: 18px; }
+.cp-ha { font-weight: 700; white-space: nowrap; }
+.cp-sub { color: var(--text-secondary); font-size: 14px; margin: 0; }
+.cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-chip { padding: 4px 10px; border-radius: 999px; background: var(--bg-secondary); border: 1px solid var(--border-primary); font-size: 14px; font-weight: 600; }
+.cp-chip.bien { border-color: var(--ok); }
+.cp-chip.mal { border-color: var(--falla); color: var(--falla); }
+.cp-chip.vacio { color: var(--text-secondary); border-style: dashed; align-self: flex-start; }
+.cp-antes { color: var(--text-secondary); font-size: 13px; }
+
+.cp-res { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-res li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-primary); }
+
+.cp-tierra-head { display: flex; gap: 14px; align-items: flex-start; }
+.cp-silueta { flex: 0 0 84px; width: 84px; height: 84px; }
+.cp-silueta path { fill: color-mix(in srgb, var(--primary-color) 25%, transparent); stroke: var(--primary-color); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cp-alias { margin-bottom: 6px; }
+.cp-antes-box { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg-secondary); font-size: 15px; }
+.cp-antes-box.falta { background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); }
+
+.cp-linea.sucio { border-color: var(--primary-color); }
+.cp-aviso { margin: -4px 0 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); font-size: 14px; }
+.cp-consejos { margin: 4px 0 10px; padding-left: 20px; font-size: 15px; color: var(--text-secondary); }
+.cp-consejos li { margin-bottom: 4px; }
+.cp-consejos li.aviso { color: var(--falla); font-weight: 600; }
+.cp-consejos li.falta { color: var(--duda); }
+.cp-conflicto { padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-conflicto p { margin: 0 0 4px; width: 100%; }
+.cp-acciones { display: flex; align-items: center; gap: 14px; }
+
+.cp-eco { padding: 10px 0; border-top: 1px solid var(--border-primary); }
+.cp-eco strong { display: block; margin-bottom: 6px; }
+.cp-comp { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-primary); }
+.cp-comp p { margin: 2px 0; }
+.cp-comp-ico { flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 800; background: var(--text-secondary); }
+.cp-comp.ok .cp-comp-ico { background: var(--ok); }
+.cp-comp.falla .cp-comp-ico { background: var(--falla); }
+.cp-comp.faltan_datos .cp-comp-ico { background: var(--duda); }
+.cp-nota { color: var(--text-secondary); font-size: 14px; }
+.cp-cand { display: flex; flex-direction: column; align-items: flex-start; margin-top: 6px; font-size: 15px; }
+.cp-fuentes ul { padding-left: 20px; font-size: 14px; }
+.cp-fuentes a { color: var(--primary-color); }
+
+.cp-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: var(--bg-primary); border-top: 1px solid var(--border-primary); padding-bottom: env(safe-area-inset-bottom); }
+.cp-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 62px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cp-tabs button span { font-size: 22px; }
+.cp-tabs button[aria-current="page"] { color: var(--primary-color); }
+
+.cp-print { display: none; }
+@media print {
+  .cp-head, .cp-main, .cp-tabs { display: none !important; }
+  .cp-print { display: block; color: #000; font-size: 11pt; }
+  .cp-print table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+  .cp-print th, .cp-print td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; }
+  .cp-print h1 { font-size: 16pt; } .cp-print h2 { font-size: 12pt; margin: 10pt 0 4pt; }
+  :global(body) { background: #fff; }
+}
+</style>

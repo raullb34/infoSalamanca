@@ -22,6 +22,8 @@ const { rateLimit } = require('../middleware/rateLimit')
 const { mongoStore } = require('../services/cuaderno/store')
 const cuentas = require('../services/cuaderno/cuentas')
 const explotacion = require('../services/cuaderno/explotacion')
+const planes = require('../services/cuaderno/planes')
+const pac = require('../services/cuaderno/reglas/pac')
 const { exportarCsv } = require('../services/cuaderno/exportar')
 const { exportarPdf } = require('../services/cuaderno/pdf')
 const federado = require('../services/cuaderno/federado')
@@ -44,6 +46,13 @@ async function fuenteSigpac(ine) {
     if (err.response?.status === 404) return null
     throw Object.assign(new Error('No se ha podido leer la cartografía SIGPAC'), { status: 502 })
   }
+}
+
+// Nombre corto del dispositivo a partir del navegador («Android · Chrome», «iPhone · Safari»), para «Mis dispositivos»
+function dispositivoDe(ua = '') {
+  const so = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : null
+  const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : null
+  return [so, nav].filter(Boolean).join(' · ') || null
 }
 
 const tokenOf = (req) => (String(req.headers.cookie || '').split(/;\s*/).find(c => c.startsWith(`${COOKIE}=`)) || '').slice(COOKIE.length + 1) || null
@@ -78,7 +87,11 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
     if (services) return services
     const st = store || mongoStore()
     if (st.ensureIndexes) await st.ensureIndexes().catch(err => console.warn('⚠️ Cuaderno, índices:', err.message))
-    services = { cuentas: cuentas.createService(st, { webauthn: webauthn || webauthnDeEntorno(), verificar: verificar || verificarDeEntorno() }), ex: explotacion.createService(st, { fuenteSigpac: fuente }) }
+    const ex = explotacion.createService(st, { fuenteSigpac: fuente })
+    services = {
+      cuentas: cuentas.createService(st, { webauthn: webauthn || webauthnDeEntorno(), verificar: verificar || verificarDeEntorno() }),
+      ex, planes: planes.createService(st, { explotacionDe: ex.explotacionDe })
+    }
     return services
   }
 
@@ -107,8 +120,9 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
 
   // ---------- Cuenta ----------
   const authLimit = rateLimit({ perMinute: 10, perDay: 100 })
-  const conSesion = (req, res, { token, usuario }) => {
+  const conSesion = async (req, res, { token, usuario }) => {
     setCookie(req, res, token, req.svc.cuentas.SESSION_DAYS * 86400)
+    await req.svc.cuentas.etiquetarSesion(token, dispositivoDe(req.get('user-agent')))
     return { usuario }
   }
   // Con sesión: devuelve también cómo puede entrar (para «Entrar la próxima vez con la huella»)
@@ -139,20 +153,23 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
   }))
   router.post('/cuenta/registro', authLimit, h(async (req, res) => {
     await req.svc.cuentas.registrar(req.body || {})
-    const { token, usuario } = await req.svc.cuentas.entrar(req.body || {})
-    setCookie(req, res, token, req.svc.cuentas.SESSION_DAYS * 86400)
-    return { usuario }
+    return conSesion(req, res, await req.svc.cuentas.entrar(req.body || {}))
   }))
   router.post('/cuenta/entrar', authLimit, h(async (req, res) => {
-    const { token, usuario } = await req.svc.cuentas.entrar(req.body || {})
-    setCookie(req, res, token, req.svc.cuentas.SESSION_DAYS * 86400)
-    return { usuario }
+    return conSesion(req, res, await req.svc.cuentas.entrar(req.body || {}))
   }))
   router.post('/cuenta/salir', h(async (req, res) => {
     await req.svc.cuentas.salir(tokenOf(req))
     setCookie(req, res, '', 0)
     return { ok: true }
   }))
+
+  // Mis dispositivos: las sesiones abiertas de esta cuenta (cada teléfono u ordenador la suya)
+  router.get('/cuenta/sesiones', h(req => req.svc.cuentas.listarSesiones(req.user, tokenOf(req))))
+  router.delete('/cuenta/sesiones/:sid', h(req => req.svc.cuentas.cerrarSesion(req.user, req.params.sid)))
+
+  // Catálogo de cultivos para el plan (público: no hay nada privado)
+  router.get('/catalogo/cultivos', h(async () => pac.CULTIVOS.map(c => ({ id: c.id, nombre: c.nombre, sinonimos: c.sinonimos, mejorante: c.mejorante, leguminosa: c.leguminosa, plurianual: c.plurianual, tipo: c.tipo, espacio: c.espacio || null }))))
 
   // ---------- Explotación ----------
   const E = '/explotaciones/:id'
@@ -172,6 +189,12 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
   router.get(`${E}/operaciones/:opId`, h(req => req.svc.ex.obtenerOperacion(req.user, req.params.id, req.params.opId)))
   router.post(`${E}/operaciones/:opId/rectificar`, h(req => req.svc.ex.rectificarOperacion(req.user, req.params.id, req.params.opId, req.body || {})))
   router.post(`${E}/operaciones/:opId/evaluacion`, h(req => req.svc.ex.registrarEvaluacion(req.user, req.params.id, req.params.opId, req.body || {})))
+  // Plan PAC por campaña (y las pasadas, como historial)
+  router.get(`${E}/planes`, h(req => req.svc.planes.campañas(req.user, req.params.id)))
+  router.get(`${E}/planes/:campana`, h(req => req.svc.planes.obtener(req.user, req.params.id, req.params.campana)))
+  router.put(`${E}/planes/:campana/ecorregimenes`, h(req => req.svc.planes.guardarEcorregimenes(req.user, req.params.id, req.params.campana, req.body || {})))
+  router.put(`${E}/planes/:campana/lineas/:lineaId`, h(req => req.svc.planes.guardarLinea(req.user, req.params.id, req.params.campana, req.params.lineaId, req.body || {})))
+  router.delete(`${E}/planes/:campana/lineas/:lineaId`, h(req => req.svc.planes.borrarLinea(req.user, req.params.id, req.params.campana, req.params.lineaId, { version: req.query.version })))
   router.get(`${E}/cuaderno`, h(req => req.svc.ex.cuaderno(req.user, req.params.id, { campaña: req.query.campaña || req.query.campana })))
   router.get(`${E}/cuaderno.pdf`, h(async (req, res) => {
     const c = await req.svc.ex.cuaderno(req.user, req.params.id, { campaña: req.query.campaña || req.query.campana })

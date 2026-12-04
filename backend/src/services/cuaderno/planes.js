@@ -1,0 +1,169 @@
+// Plan PAC de cada campaña: qué va en cada tierra (cultivo, secano o regadío, ecorrégimen, seguro) y su evaluación
+// con las reglas (reglas/pac.js). Las campañas pasadas se guardan igual, como «declarado»: son el historial que hace
+// falta para comprobar la rotación.
+//
+// Un documento por explotación y campaña (colección `planes`), con una línea por cada parte de una tierra: una tierra
+// (recinto) puede llevar varios cultivos, cada uno con sus hectáreas, y a veces solo se trabaja una parte.
+//
+// Varios teléfonos a la vez: cada línea lleva su `version`. Un cambio hecho sobre una versión vieja no pisa al otro:
+// se responde 409 con la línea tal como está ahora, para elegir. El documento lleva además su propia versión para que
+// dos cambios de líneas distintas a la vez no se pierdan (se reintenta).
+const { newId } = require('./store')
+const pac = require('./reglas/pac')
+
+const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra })
+const TOLERANCIA = 1.005
+const ESPACIOS = ['barbecho', 'margen', 'no_cosechado', 'lindes']
+const PRACTICAS = ['rotacion', 'siembra_directa']
+const SEGURO = ['si', 'no', 'pensando']
+const texto = (x, n) => (x === undefined || x === null || x === '' ? null : String(x).trim().slice(0, n) || null)
+
+/**
+ * @param explotacionDe  (actor, explId, accion) → { explotacion, roles }  (permisos de explotacion.js)
+ */
+function createService(store, { explotacionDe, now = () => new Date() }) {
+  const campañaValida = (c) => {
+    const n = Number(c)
+    if (!Number.isInteger(n) || n < 2015 || n > 2100) throw fail(400, 'Campaña no válida')
+    return n
+  }
+
+  async function leer(explId, campaña) {
+    const [p] = await store.find('planes', { explotacionId: explId, campaña })
+    return p || null
+  }
+  // Lee el plan (o lo crea vacío la primera vez que se escribe)
+  async function leerOCrear(explId, campaña, actor) {
+    const p = await leer(explId, campaña)
+    if (p) return p
+    try {
+      return await store.insert('planes', { explotacionId: explId, campaña, ecorregimenes: {}, lineas: [], version: 1, creado: now().toISOString(), actualizadoPor: actor.id })
+    } catch (err) {
+      if (err.code === 11000) return leer(explId, campaña) // otro teléfono lo creó a la vez
+      throw err
+    }
+  }
+
+  // Aplica un cambio al documento con control de versión (si otro lo cambió entre medias, se vuelve a leer y aplicar)
+  async function cambiar(explId, campaña, actor, fn) {
+    for (let i = 0; i < 5; i++) {
+      const p = await leerOCrear(explId, campaña, actor)
+      const patch = await fn(structuredClone(p))
+      const r = await store.update('planes', p._id, { ...patch, version: p.version + 1, actualizado: now().toISOString(), actualizadoPor: actor.id }, { version: p.version })
+      if (r) return r
+    }
+    throw fail(409, 'El plan está cambiando desde otro dispositivo: vuelve a intentarlo')
+  }
+
+  async function recintosDe(explId) {
+    return new Map((await store.find('recintos', { explotacionId: explId })).map(r => [r._id, r]))
+  }
+
+  // ---------- Lectura con evaluación ----------
+  async function obtener(actor, explId, campañaIn) {
+    const { explotacion } = await explotacionDe(actor, explId)
+    const campaña = campañaValida(campañaIn)
+    const recintos = await recintosDe(explId)
+    const plan = (await leer(explId, campaña)) || { explotacionId: explId, campaña, ecorregimenes: {}, lineas: [], version: 0 }
+    const previas = {}
+    for (const c of [campaña - 1, campaña - 2]) previas[c] = (await leer(explId, c))?.lineas || []
+    const ine = [...recintos.values()][0]?.ine || null
+    const evaluacion = pac.evaluar({ ...plan, ine }, previas)
+    // Avisos que dependen del recinto (no de la regla): regadío sin coeficiente en el SIGPAC
+    const avisosLinea = {}
+    for (const l of plan.lineas) {
+      const r = recintos.get(l.recintoId)
+      const a = []
+      if (l.regimen === 'regadio' && r && !(r.regadio?.coeficiente > 0)) {
+        a.push(`En el SIGPAC ${r.campaña} esta tierra no tiene coeficiente de regadío. Para declararla en regadío tiene que haberse regado en alguna de las tres campañas anteriores y tener concesión de agua o instalación de riego (RD 1048/2022, art. 32.2).`)
+      }
+      if (l.regimen === 'regadio' && l.concesionAgua === false) a.push('Sin concesión de agua ni instalación de riego no se puede declarar en regadío.')
+      if (a.length) avisosLinea[l.id] = a
+    }
+    return { plan, evaluacion, avisosLinea, explotacion: { id: explotacion._id, nombre: explotacion.nombre }, campañas: await campañas(explId) }
+  }
+
+  async function campañas(explId) {
+    return (await store.find('planes', { explotacionId: explId })).map(p => p.campaña).sort((a, b) => b - a)
+  }
+
+  // ---------- Una línea: una parte de una tierra con su cultivo ----------
+  function validarLinea(d, recinto, otras) {
+    const superficie = Number(d.superficie)
+    if (!(superficie > 0)) throw fail(400, 'Indica las hectáreas de esta parte')
+    const disponible = recinto.superficieOficial.valor
+    const usadas = otras.filter(o => o.recintoId === recinto._id).reduce((s, o) => s + o.superficie, 0)
+    if (superficie + usadas > disponible * TOLERANCIA) {
+      throw fail(400, `Entre todas las partes suman ${((superficie + usadas) / 10000).toFixed(2)} ha y la tierra tiene ${(disponible / 10000).toFixed(2)} ha`)
+    }
+    let cultivo = null
+    if (d.cultivo) {
+      const c = pac.cultivo(d.cultivo)
+      if (!c) throw fail(400, `No conozco el cultivo «${String(d.cultivo).slice(0, 40)}»`)
+      cultivo = c.id
+    }
+    const seguro = d.seguro && typeof d.seguro === 'object' ? {
+      decision: SEGURO.includes(d.seguro.decision) ? d.seguro.decision : null,
+      linea: texto(d.seguro.linea, 120), notas: texto(d.seguro.notas, 500),
+      fechaLimite: /^\d{4}-\d{2}-\d{2}$/.test(String(d.seguro.fechaLimite || '')) ? d.seguro.fechaLimite : null
+    } : { decision: null, linea: null, notas: null, fechaLimite: null }
+    return {
+      recintoId: recinto._id, superficie: Math.round(superficie), cultivo, variedad: texto(d.variedad, 80),
+      regimen: d.regimen === 'regadio' ? 'regadio' : 'secano',
+      concesionAgua: d.regimen === 'regadio' && typeof d.concesionAgua === 'boolean' ? d.concesionAgua : null,
+      acogida: d.acogida !== false, siembraDirecta: Boolean(d.siembraDirecta),
+      espacio: ESPACIOS.includes(d.espacio) ? d.espacio : null,
+      seguro, notas: texto(d.notas, 1000)
+    }
+  }
+
+  // Crea o cambia una línea. `version` es la de la línea que vio este teléfono (sin ella, la línea es nueva).
+  async function guardarLinea(actor, explId, campañaIn, lineaId, d = {}) {
+    await explotacionDe(actor, explId, 'editar')
+    const campaña = campañaValida(campañaIn)
+    const recinto = await store.get('recintos', d.recintoId)
+    if (!recinto || recinto.explotacionId !== explId) throw fail(404, 'Esa tierra no está en tu explotación')
+    let guardada
+    const plan = await cambiar(explId, campaña, actor, (p) => {
+      const i = p.lineas.findIndex(l => l.id === lineaId)
+      const actual = i >= 0 ? p.lineas[i] : null
+      if (actual && d.version !== undefined && Number(d.version) !== actual.version) {
+        throw fail(409, 'Esta parte se ha cambiado desde otro dispositivo', { conflicto: { actual, tuya: d } })
+      }
+      const otras = p.lineas.filter(l => l.id !== lineaId)
+      guardada = { id: lineaId || newId(), ...validarLinea(d, recinto, otras), version: (actual?.version || 0) + 1, actualizado: now().toISOString(), actualizadoPor: actor.id }
+      if (i >= 0) p.lineas[i] = guardada
+      else p.lineas.push(guardada)
+      return { lineas: p.lineas }
+    })
+    return { linea: guardada, version: plan.version }
+  }
+
+  async function borrarLinea(actor, explId, campañaIn, lineaId, { version } = {}) {
+    await explotacionDe(actor, explId, 'editar')
+    const campaña = campañaValida(campañaIn)
+    if (!(await leer(explId, campaña))) throw fail(404, 'No hay plan de esa campaña')
+    await cambiar(explId, campaña, actor, (p) => {
+      const actual = p.lineas.find(l => l.id === lineaId)
+      if (!actual) throw fail(404, 'Esa parte ya no existe')
+      if (version !== undefined && Number(version) !== actual.version) throw fail(409, 'Esta parte se ha cambiado desde otro dispositivo', { conflicto: { actual } })
+      return { lineas: p.lineas.filter(l => l.id !== lineaId) }
+    })
+    return { ok: true }
+  }
+
+  // A qué ecorrégimen se acoge cada tipo de tierra (una práctica por tipo) y si se piden espacios de biodiversidad
+  async function guardarEcorregimenes(actor, explId, campañaIn, d = {}) {
+    await explotacionDe(actor, explId, 'editar')
+    const campaña = campañaValida(campañaIn)
+    const e = {}
+    for (const t of ['secano', 'secano_humedo', 'regadio']) e[t] = PRACTICAS.includes(d[t]) ? d[t] : null
+    e.biodiversidad = Boolean(d.biodiversidad)
+    const p = await cambiar(explId, campaña, actor, () => ({ ecorregimenes: e }))
+    return { ecorregimenes: p.ecorregimenes, version: p.version }
+  }
+
+  return { obtener, guardarLinea, borrarLinea, guardarEcorregimenes, campañas: async (actor, explId) => (await explotacionDe(actor, explId), campañas(explId)) }
+}
+
+module.exports = { createService }

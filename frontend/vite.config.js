@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
       assetsDir: 'assets',
       sourcemap: false,
       rollupOptions: {
+        // Dos páginas: el visor (/) y la app «Mi campo» (/campo/)
+        input: { main: 'index.html', campo: 'campo/index.html' },
         output: {
           manualChunks: undefined,
         },

@@ -232,7 +232,30 @@ function createService(store, { now = () => new Date(), webauthn = null, verific
     if (!token) return null
     const [s] = await store.find('sesiones', { hash: sha(token) })
     if (!s || new Date(s.caduca) < now()) return null
+    // Última vez que se usó (para «Mis dispositivos»), como mucho una escritura por hora
+    if (!s.usada || now() - new Date(s.usada) > 3600e3) await store.update('sesiones', s._id, { usada: now().toISOString() })
     return publicUser(await store.get('usuarios', s.userId))
+  }
+
+  // ---------- Mis dispositivos: cada teléfono u ordenador tiene su propia sesión ----------
+  async function etiquetarSesion(token, dispositivo) {
+    const [s] = token ? await store.find('sesiones', { hash: sha(token) }) : []
+    if (s) await store.update('sesiones', s._id, { dispositivo: String(dispositivo || '').slice(0, 80) || null, usada: now().toISOString() })
+  }
+  async function listarSesiones(actual, token) {
+    if (!actual) throw fail(401, 'Entra con tu cuenta')
+    const esta = token ? sha(token) : null
+    return (await store.find('sesiones', { userId: actual.id }))
+      .filter(s => new Date(s.caduca) >= now())
+      .map(s => ({ id: s._id, dispositivo: s.dispositivo || 'Dispositivo sin nombre', creada: s.creada, usada: s.usada || s.creada, esta: s.hash === esta }))
+      .sort((a, b) => (b.esta - a.esta) || String(b.usada).localeCompare(String(a.usada)))
+  }
+  async function cerrarSesion(actual, id) {
+    if (!actual) throw fail(401, 'Entra con tu cuenta')
+    const s = await store.get('sesiones', id)
+    if (!s || s.userId !== actual.id) throw fail(404, 'Sesión no encontrada')
+    await store.remove('sesiones', id)
+    return { ok: true }
   }
 
   // Cómo puede entrar esta persona (para la pantalla de la cuenta). Asigna el código a las cuentas antiguas.
@@ -256,7 +279,7 @@ function createService(store, { now = () => new Date(), webauthn = null, verific
   return {
     registrar, entrar, entrarFederado, entrarConGoogle, entrarConFacebook,
     opcionesLlave, crearLlave, opcionesEntrarLlave, entrarConLlave, quitarLlave,
-    usuarioDeSesion, perfil, salir, SESSION_DAYS
+    usuarioDeSesion, perfil, salir, etiquetarSesion, listarSesiones, cerrarSesion, SESSION_DAYS
   }
 }
 

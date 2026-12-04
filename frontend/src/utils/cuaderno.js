@@ -12,6 +12,9 @@ export class CuadernoError extends Error {
   constructor(message, status, data) { super(message); this.status = status; this.data = data }
 }
 
+// ¿Lo último que se ha leído viene de lo guardado en el teléfono porque no hay red? (lo marca el service worker de /campo/)
+export const red = reactive({ sinConexion: false })
+
 async function call(path, { method = 'GET', body } = {}) {
   let res
   try {
@@ -22,8 +25,11 @@ async function call(path, { method = 'GET', body } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body)
     })
   } catch {
+    red.sinConexion = true
     throw new CuadernoError('Sin conexión', 0)
   }
+  if (method === 'GET') red.sinConexion = res.headers.get('x-offline') === '1'
+  else red.sinConexion = false
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new CuadernoError(data.error || `Error ${res.status}`, res.status, data)
   return data
@@ -59,6 +65,15 @@ export const api = {
   rectificar: (e, id, d) => call(`/explotaciones/${e}/operaciones/${id}/rectificar`, { method: 'POST', body: d }),
   evaluar: (e, id, d) => call(`/explotaciones/${e}/operaciones/${id}/evaluacion`, { method: 'POST', body: d }),
   cuaderno: (e, campaña) => call(`/explotaciones/${e}/cuaderno?campaña=${campaña}`),
+  // Mis dispositivos
+  sesiones: () => call('/cuenta/sesiones'),
+  cerrarSesion: (id) => call(`/cuenta/sesiones/${id}`, { method: 'DELETE' }),
+  // Plan PAC por campaña (las pasadas son el historial)
+  catalogoCultivos: () => call('/catalogo/cultivos'),
+  plan: (e, campaña) => call(`/explotaciones/${e}/planes/${campaña}`),
+  guardarLineaPlan: (e, campaña, id, d) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}`, { method: 'PUT', body: d }),
+  borrarLineaPlan: (e, campaña, id, version) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}?version=${version}`, { method: 'DELETE' }),
+  guardarEcorregimenes: (e, campaña, d) => call(`/explotaciones/${e}/planes/${campaña}/ecorregimenes`, { method: 'PUT', body: d }),
   csvUrl: (e, campaña) => `${BASE}/explotaciones/${e}/cuaderno.csv?campaña=${campaña}`,
   pdfUrl: (e, campaña) => `${BASE}/explotaciones/${e}/cuaderno.pdf?campaña=${campaña}`
 }

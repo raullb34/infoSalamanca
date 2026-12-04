@@ -35,6 +35,7 @@
           </select>
         </label>
         <p v-else class="mx-sub">{{ explotacion?.nombre }} · {{ (explotacion?.misRoles || []).join(', ') }}</p>
+        <p class="mx-hint">🌾 Tus tierras y lo que va en cada una en la PAC, en el teléfono: <a href="/campo/" target="_blank" rel="noopener">abrir «Mi campo»</a> (se puede instalar como una app).</p>
 
         <!-- Partes guardados en el teléfono que aún no han llegado al servidor -->
         <p v-if="enCola.length" class="mx-queue" role="status">

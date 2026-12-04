@@ -78,6 +78,8 @@ function mongoStore() {
       await c('sesiones').createIndex({ caduca: 1 }, { expireAfterSeconds: 0 })
       await c('explotaciones').createIndex({ 'miembros.userId': 1 })
       for (const n of ['recintos', 'fincas', 'cultivos', 'operaciones', 'productos']) await c(n).createIndex({ explotacionId: 1 })
+      await c('planes').createIndex({ explotacionId: 1, campaña: 1 }, { unique: true })
+      await c('sesiones').createIndex({ userId: 1 })
     }
   }
 }
