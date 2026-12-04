@@ -40,6 +40,9 @@ export async function startTour(id, { force = false } = {}) {
   const t = tours.get(id)
   if (!t || tourState.tour || (!force && tourDone(id))) return false
   tourState.tour = t
+  // Visto en cuanto sale (no al terminarlo): si se recarga o se cierra la pestaña a medias, no vuelve.
+  // Para repetirlo, el botón «?» del mapa (force)
+  markDone(id)
   document.documentElement.dataset.tour = id
   try { snap = await t.snapshot?.(ctx) } catch { snap = null }
   await go(0, 1)
