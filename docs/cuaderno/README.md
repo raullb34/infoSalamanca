@@ -195,6 +195,16 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   sí ocupan sitio en la tierra. Si se pone su código de persona (solo por código, nunca por correo), a esa persona
   le sale en «Mis tierras» (`GET /cuenta/partes-compartidas`) y puede añadirla a las suyas: se le crea la tierra si
   no la tiene y una línea con la misma superficie, dibujo y cultivo, con `origen` apuntando a la original.
+- Las normas cambian casi cada año: `reglas/pac.js` tiene una tabla `FLEX` por comunidad y campaña con lo que cambia
+  y su resolución. Castilla y León: 2025-2026 (Res. 18/2/2026: rotación 25 %, barbecho tras leguminosa, leguminosas
+  2,5 %, siembra directa 25 %) y 2026-2027 (Res. 28/9 y 5/10/2026: rotación 25 %, barbecho tras leguminosa, siembra
+  directa 25 %). 2023-2024 y 2024-2025 van con las reglas generales y la app lo avisa (sin comprobar si hubo cambios).
+  La rotación va sobre el total de cada tipo de tierra: una tierra que repite solo se marca si ese total no llega.
+- Propuesta de qué sembrar (`proponer` en `reglas/pac.js`, en `GET …/planes/:campaña` como `propuesta`): con las dos
+  campañas anteriores y lo ya decidido, dice qué tierras convienen para leguminosa, otra mejorante, volver a cereal o
+  cambiar (BCAM 7, o para llegar al mínimo de rotación) y cuáles pueden repetir. Es orientativa.
+- Herbicida y abono previstos por parte (`insumos: [{tipo, producto, dosis, unidad}]`, dosis por hectárea); en
+  «Campaña» se suma cuánto hace falta de cada producto. Es el plan, no el cuaderno de tratamientos.
 - Se ven las campañas desde la 2023-2024 (la primera de esta PAC). En pantalla la campaña se nombra por sus dos años («2026-2027» es la que se siembra en otoño de 2026; en los datos
   sigue siendo 2027). En el mapa, mis tierras llevan borde morado; si hay algo que revisar, su nombre sale en rojo con ⚠.
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).

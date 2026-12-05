@@ -112,6 +112,9 @@
           </section>
 
           <h2 class="cp-h2">{{ campaña === campañaPac ? `Qué va en ${camp(campaña)}` : `Qué hubo en ${camp(campaña)}` }}</h2>
+          <p v-if="campaña === campañaPac && propuestaDe(tierra._id) && !propuestaDe(tierra._id).decidida" class="cp-propuesta" :class="propuestaDe(tierra._id).propuesta">
+            🧭 <strong>{{ PROPUESTAS[propuestaDe(tierra._id).propuesta] }}.</strong> {{ propuestaDe(tierra._id).texto }}
+          </p>
           <p v-if="repetible" class="cp-antes-box">
             En {{ camp(campaña - 1) }} estaba dividida en {{ anteriorDe(tierra._id).length }} partes.
             <button type="button" class="cp-link" @click="repetirDivision">Dividirla igual este año</button>
@@ -174,10 +177,35 @@
                 </select>
               </label>
             </template>
+
+            <details class="cp-insumos" :open="d.insumos.length > 0 && d.sucio">
+              <summary>🧪 Herbicida y abono<small v-if="d.insumos.length"> · {{ d.insumos.length }} producto{{ d.insumos.length > 1 ? 's' : '' }}</small></summary>
+              <p class="cp-muted">Lo que piensas echar en esta parte, por hectárea. Te sumo cuánto hace falta en «Campaña».</p>
+              <div v-for="(x, j) in d.insumos" :key="x.id" class="cp-insumo">
+                <div class="cp-row">
+                  <label class="cp-field">Qué
+                    <select v-model="x.tipo" @change="d.sucio = true"><option value="herbicida">Herbicida</option><option value="abono">Abono</option><option value="otro">Otro</option></select>
+                  </label>
+                  <label class="cp-field ancho">Producto<input v-model="x.producto" type="text" maxlength="80" :placeholder="x.tipo === 'abono' ? 'p. ej. 8-15-15, urea…' : 'nombre del producto'" @input="d.sucio = true"></label>
+                </div>
+                <div class="cp-row">
+                  <label class="cp-field">Dosis<input v-model="x.dosis" inputmode="decimal" placeholder="p. ej. 300" @input="d.sucio = true"></label>
+                  <label class="cp-field">Por hectárea
+                    <select v-model="x.unidad" @change="d.sucio = true"><option v-for="u in UNIDADES" :key="u" :value="u">{{ u }}</option></select>
+                  </label>
+                  <button type="button" class="cp-link peligro" :aria-label="`Quitar ${x.producto || 'producto'}`" @click="d.insumos.splice(j, 1); d.sucio = true">Quitar</button>
+                </div>
+                <p v-if="totalInsumo(x, d)" class="cp-muted">En {{ d.superficieHa }} ha: <strong>{{ totalInsumo(x, d) }}</strong></p>
+              </div>
+              <div class="cp-row">
+                <button type="button" class="cp-btn sec" @click="añadirInsumo(d, 'herbicida')">＋ Herbicida</button>
+                <button type="button" class="cp-btn sec" @click="añadirInsumo(d, 'abono')">＋ Abono</button>
+              </div>
+            </details>
             </template>
 
             <ul v-if="consejosDe(d).length && !d.titular" class="cp-consejos">
-              <li v-for="(c, i) in consejosDe(d)" :key="i" :class="{ aviso: /Tercer año|coeficiente|no cuenta|Sin concesión/.test(c), falta: /^Falta/.test(c) }">{{ c }}</li>
+              <li v-for="(c, i) in consejosDe(d)" :key="i" :class="{ aviso: /Tercer año|coeficiente|no cuenta|Sin concesión|no llega a rotar/.test(c), falta: /^Falta/.test(c), bien: /^Repite, pero no pasa nada/.test(c) }">{{ c }}</li>
             </ul>
 
             <div v-if="d.conflicto" class="cp-conflicto" role="alert">
@@ -209,6 +237,33 @@
             <button type="button" class="cp-btn" @click="cambiarCampaña(campañaPac)">Ver la campaña {{ camp(campañaPac) }}</button>
           </section>
           <template v-else-if="ev">
+            <section v-if="ev.reglas.resumen" class="cp-card">
+              <h2>📋 Las normas de {{ camp(campaña) }}</h2>
+              <p class="cp-muted">Van sobre el total de la tierra de cada tipo (secano, regadío) que metes en el ecorrégimen, no tierra a tierra. Cambian casi cada año.</p>
+              <ul class="cp-consejos"><li v-for="(r, i) in ev.reglas.resumen" :key="i">{{ r }}</li></ul>
+              <p v-if="ev.reglas.aviso" class="cp-aviso">{{ ev.reglas.aviso }}</p>
+            </section>
+
+            <section v-if="propuesta" class="cp-card">
+              <h2>🧭 Qué sembrar para cumplir</h2>
+              <p class="cp-muted">Una propuesta a partir de lo que hubo en {{ camp(campaña - 1) }} y {{ camp(campaña - 2) }} y de lo que ya has decidido. Tú eliges el cultivo; esto solo te dice qué tierras te convienen para qué.</p>
+              <div v-for="(t, k) in propuesta.tipos" :key="k" class="cp-prop-tipo">
+                <h3>{{ t.nombre }} · {{ haTxt(t.superficie) }}</h3>
+                <p class="cp-sub">Hace falta que roten <strong>{{ haTxt(t.necesita.rotar) }}</strong><template v-if="t.necesita.mejorantes">, <strong>{{ haTxt(t.necesita.mejorantes) }}</strong> de mejorantes y, de eso, <strong>{{ haTxt(t.necesita.leguminosas) }}</strong> de leguminosas</template>.
+                  <template v-if="t.cumple"> Con esta propuesta se cumple.</template><template v-else> Con estas tierras no llega: revisa lo ya decidido.</template></p>
+                <button v-for="x in t.tierras" :key="x.recintoId" type="button" class="cp-prop" :class="x.propuesta" @click="abrirTierra(x.recintoId)">
+                  <span class="cp-prop-et">{{ PROPUESTAS[x.propuesta] }}</span>
+                  <strong>{{ nombreTierraId(x.recintoId) }}</strong> <small>{{ haTxt(x.superficie) }} · antes {{ x.antes }}</small>
+                  <span class="cp-prop-tx">{{ x.texto }}</span>
+                </button>
+              </div>
+              <p v-if="propuesta.sinHistoria.length" class="cp-nota">Sin datos de {{ camp(campaña - 1) }}: {{ propuesta.sinHistoria.map(nombreTierraId).join(', ') }}.</p>
+            </section>
+            <section v-else class="cp-card">
+              <h2>🧭 Qué sembrar para cumplir</h2>
+              <p>Apunta lo que hubo en <button type="button" class="cp-link" @click="cambiarCampaña(campaña - 1)">{{ camp(campaña - 1) }}</button> y te propongo qué sembrar en cada tierra para cumplir la rotación y las mejorantes.</p>
+            </section>
+
             <section class="cp-card">
               <h2>Ecorregímenes que vas a pedir</h2>
               <p class="cp-muted">Uno por tipo de tierra. El pago no cambia entre rotación y siembra directa; cambia lo que tienes que cumplir.</p>
@@ -261,6 +316,21 @@
                   <p v-if="ev.bcam7.controles" class="cp-nota">{{ ev.bcam7.controles }}</p>
                 </div>
               </div>
+            </section>
+
+            <section v-if="productos.length" class="cp-card">
+              <h2>🧪 Herbicida y abono que hace falta</h2>
+              <p class="cp-muted">Sumando la dosis por las hectáreas de cada parte.</p>
+              <table class="cp-tabla">
+                <thead><tr><th>Producto</th><th>Total</th><th>Dónde</th></tr></thead>
+                <tbody>
+                  <tr v-for="x in productos" :key="x.clave">
+                    <td>{{ x.producto }}<br><small>{{ TIPO_INSUMO[x.tipo] }}</small></td>
+                    <td><strong>{{ x.total }}</strong></td>
+                    <td><small>{{ x.donde.join(', ') }}</small></td>
+                  </tr>
+                </tbody>
+              </table>
             </section>
 
             <section v-if="ev.sinDecidir.length || ev.avisos.length || recintosSinPlan.length" class="cp-card">
@@ -373,6 +443,11 @@ const CampoDividir = defineAsyncComponent(() => import('./CampoDividir.vue'))
 const HA = 10000
 const ICONO = { ok: '✔', falla: '✖', faltan_datos: '?', info: 'ℹ' }
 const USOS = { TA: 'tierra arable', IM: 'improductivo', PS: 'pastizal', PR: 'pasto arbustivo', PA: 'pasto arbolado', FO: 'forestal', CA: 'viales', ED: 'edificaciones', ZU: 'zona urbana', AG: 'agua', TH: 'huerta', FY: 'frutales', OV: 'olivar', VI: 'viñedo' }
+const UNIDADES = ['kg/ha', 'l/ha', 'g/ha', 'cc/ha']
+const TIPO_INSUMO = { herbicida: 'Herbicida', abono: 'Abono', otro: 'Otro' }
+const PROPUESTAS = { cambiar: 'Cambiar de cultivo', leguminosa: 'Leguminosa', mejorante: 'Mejorante', cereal: 'Cereal', repetir: 'Puede repetir', decidida: 'Ya decidida' }
+// «1,5» o «1.5» son lo mismo; «1.500» con coma decimal aparte es mil quinientos
+const parseDosis = (s) => { const t = String(s ?? '').trim().replace(/\s/g, ''); return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) }
 const SEGUROS = [{ v: 'si', t: '🛡️ Sí' }, { v: 'no', t: 'No' }, { v: 'pensando', t: 'Lo estoy pensando' }]
 const PRACTICAS = [{ v: null, t: 'Ninguno' }, { v: 'rotacion', t: 'Rotación con mejorantes' }, { v: 'siembra_directa', t: 'Siembra directa' }]
 // La solicitud única de un año es la de la campaña agrícola que se siembra en otoño del anterior: desde septiembre, la siguiente
@@ -416,6 +491,35 @@ export default {
     // ---------- Datos ----------
     const plan = computed(() => datos.value?.plan || null)
     const ev = computed(() => datos.value?.evaluacion || null)
+    const propuesta = computed(() => datos.value?.propuesta || null)
+    const propuestaDe = (id) => { for (const t of Object.values(propuesta.value?.tipos || {})) { const x = t.tierras.find(y => y.recintoId === id); if (x) return x } return null }
+    // Herbicida y abono: la dosis por hectárea por las hectáreas de cada parte
+    const UD_TOTAL = { 'kg/ha': 'kg', 'l/ha': 'l', 'g/ha': 'g', 'cc/ha': 'cc' }
+    const fmtCant = (v, u) => `${v.toLocaleString('es-ES', { maximumFractionDigits: v < 10 ? 2 : 0 })} ${u}${u === 'kg' && v >= 1000 ? ` (${(v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} t)` : ''}`
+    function totalInsumo(x, d) {
+      const dosis = parseDosis(x.dosis)
+      const has = Number(String(d.superficieHa || '').replace(/\./g, '').replace(',', '.'))
+      return dosis > 0 && has > 0 ? fmtCant(dosis * has, UD_TOTAL[x.unidad] || '') : ''
+    }
+    function añadirInsumo(d, tipo) {
+      d.insumos.push({ id: nuevoId(), tipo, producto: '', dosis: '', unidad: tipo === 'herbicida' ? 'l/ha' : 'kg/ha', momento: null })
+      d.sucio = true
+    }
+    const productos = computed(() => {
+      const m = new Map()
+      for (const l of (plan.value?.lineas || []).filter(x => !x.titular)) {
+        for (const x of l.insumos || []) {
+          if (!(x.dosis > 0)) continue
+          const clave = `${x.tipo}|${(x.producto || '').toLowerCase()}|${x.unidad}`
+          if (!m.has(clave)) m.set(clave, { clave, tipo: x.tipo, producto: x.producto || TIPO_INSUMO[x.tipo], unidad: UD_TOTAL[x.unidad], cant: 0, donde: [] })
+          const y = m.get(clave)
+          y.cant += x.dosis * l.superficie / 10000
+          const n = nombreTierraId(l.recintoId)
+          if (!y.donde.includes(n)) y.donde.push(n)
+        }
+      }
+      return [...m.values()].map(y => ({ ...y, total: fmtCant(y.cant, y.unidad) })).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.producto.localeCompare(b.producto))
+    })
     const explotacionNombre = computed(() => explotaciones.value.find(e => e._id === explotacionId.value)?.nombre || '')
     const porId = computed(() => new Map(recintos.value.map(r => [r._id, r])))
     const tierra = computed(() => porId.value.get(tierraId.value) || null)
@@ -517,7 +621,7 @@ export default {
     const haTxt = (m2) => `${(m2 / HA).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`
     const parseHa = (s) => Number(String(s || '').replace(/\./g, '').replace(',', '.'))
     function aBorrador(l) {
-      return { ...structuredClone(l), titular: l.titular ? { ...l.titular, codigo: l.titular.codigo || '' } : null, geometria: l.geometria || null, superficieGuardada: l.superficie, superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
+      return { ...structuredClone(l), insumos: (l.insumos || []).map(x => ({ ...x, id: x.id || nuevoId(), dosis: x.dosis === null || x.dosis === undefined ? '' : String(x.dosis).replace('.', ',') })), titular: l.titular ? { ...l.titular, codigo: l.titular.codigo || '' } : null, geometria: l.geometria || null, superficieGuardada: l.superficie, superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
     }
     const borradoresDe = (rid) => Object.values(borradores).filter(d => d.recintoId === rid).sort((a, b) => (a.version ? 0 : 1) - (b.version ? 0 : 1))
     // Superficie libre en la tierra (sin contar la línea `excepto`)
@@ -530,7 +634,7 @@ export default {
       if (!r) return
       const id = nuevoId()
       const previa = anteriorDe(r._id)[0]
-      borradores[id] = { id, recintoId: r._id, titular: null, origen: null, superficieHa: haNum(libreEn(r)), cultivo: null, regimen: previa?.regimen || 'secano', concesionAgua: null, acogida: true, siembraDirecta: false, espacio: null, seguro: { decision: null, linea: null, fechaLimite: null, notas: null }, sucio: true, conflicto: null }
+      borradores[id] = { id, recintoId: r._id, titular: null, origen: null, insumos: [], superficieHa: haNum(libreEn(r)), cultivo: null, regimen: previa?.regimen || 'secano', concesionAgua: null, acogida: true, siembraDirecta: false, espacio: null, seguro: { decision: null, linea: null, fechaLimite: null, notas: null }, sucio: true, conflicto: null }
     }
     function descartar(d) { delete borradores[d.id] }
     async function guardarLinea(d, versionForzada) {
@@ -538,7 +642,7 @@ export default {
       if (!(superficie > 0)) { error.value = 'Pon las hectáreas (por ejemplo 3,90).'; return }
       await run(async () => {
         try {
-          const body = { recintoId: d.recintoId, superficie, titular: d.titular || null, origen: d.origen || null, geometria: d.geometria || null, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
+          const body = { recintoId: d.recintoId, superficie, insumos: d.titular ? [] : d.insumos.map(x => ({ ...x, dosis: x.dosis === '' ? null : parseDosis(x.dosis) })), titular: d.titular || null, origen: d.origen || null, geometria: d.geometria || null, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
           const version = versionForzada ?? d.version
           const r = await api.guardarLineaPlan(explotacionId.value, campaña.value, d.id, version ? { ...body, version } : body)
           borradores[d.id] = aBorrador(r.linea)
@@ -630,7 +734,7 @@ export default {
       if (l.titular) return 'ajena'
       const x = ev.value?.lineas?.[l.id]
       if (!l.cultivo) return 'vacio'
-      if (x?.tresAnios || x?.rota === false || datos.value?.avisosLinea?.[l.id]) return 'mal'
+      if (x?.tresAnios || x?.repiteFalla || datos.value?.avisosLinea?.[l.id]) return 'mal'
       return x?.rota ? 'bien' : ''
     }
     const resumen = computed(() => {
@@ -692,7 +796,7 @@ export default {
       tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, gruposTierras, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
-      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, pendientesCompartidas, añadirCompartida, COLOR_AJENA, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, propuesta, propuestaDe, PROPUESTAS, UNIDADES, TIPO_INSUMO, totalInsumo, añadirInsumo, productos, pendientesCompartidas, añadirCompartida, COLOR_AJENA, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
       ICONO, USOS, SEGUROS, PRACTICAS
     }
   }
@@ -789,6 +893,25 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-agua th:first-child, .cp-agua td:first-child { text-align: left; }
 .cp-agua tr.total td { font-weight: 700; }
 .cp-sw { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); vertical-align: -2px; }
+.cp-insumos { margin: 12px 0 4px; border: 1px solid var(--border-primary); border-radius: 12px; padding: 0 12px; }
+.cp-insumos summary { min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+.cp-insumos[open] { padding-bottom: 12px; }
+.cp-insumo { border-top: 1px dashed var(--border-primary); padding-top: 8px; margin-top: 8px; }
+.cp-field.ancho { flex: 2; }
+.cp-consejos li.bien { color: var(--text-secondary); }
+.cp-propuesta { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #e8f5e9; color: #1b5e20; }
+.cp-propuesta.cambiar { background: #fff3e0; color: #8a4b00; }
+.cp-prop-tipo h3 { margin: 14px 0 4px; font-size: 18px; }
+.cp-prop { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-primary); border-left-width: 6px; border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; cursor: pointer; }
+.cp-prop.cambiar { border-left-color: #ef6c00; }
+.cp-prop.leguminosa { border-left-color: #43a047; }
+.cp-prop.mejorante { border-left-color: #26c6da; }
+.cp-prop.cereal { border-left-color: #f9a825; }
+.cp-prop.repetir, .cp-prop.decidida { border-left-color: var(--border-primary); }
+.cp-prop-et { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-secondary); }
+.cp-prop-tx { display: block; margin-top: 2px; font-size: 15px; color: var(--text-secondary); }
+.cp-tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cp-tabla th, .cp-tabla td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border-primary); vertical-align: top; }
 .cp-chip.ajena { border-style: dashed; color: var(--text-secondary); }
 .cp-compartida { border-color: #1e88e5; }
 .cp-compartida p { margin: 0 0 10px; }

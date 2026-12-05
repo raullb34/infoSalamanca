@@ -5,14 +5,20 @@
 // Cada regla dice de dónde sale y en qué estado está. Textos leídos el 4/12/2026 (ver docs/cuaderno/PLAN-APP-CAMPO.md):
 //   - RD 1048/2022 consolidado (BOE, última actualización publicada el 08/07/2026): arts. 32–37 y 44, anexos XIII, XV, XVI.
 //   - RD 1049/2022 consolidado (BOE): anexo II, BCAM 7.
-//   - Resolución de 28/9/2026 de la DG de Política Agraria Comunitaria de Castilla y León (campaña agrícola 2026/2027):
-//     rotación al 25 % y el barbecho tras leguminosa computa.
+//   - Castilla y León, DG de Política Agraria Comunitaria (textos leídos el 5/12/2026):
+//     · Resolución de 18/2/2026 (campaña agrícola 2025/2026): rotación al 25 %, el barbecho tras leguminosa computa,
+//       mejorantes 10 % con leguminosas al 2,5 %, y en siembra directa rotación en el 25 %.
+//     · Resolución de 28/9/2026 (campaña agrícola 2026/2027): rotación al 25 % y el barbecho tras leguminosa computa.
+//     · Resolución de 5/10/2026 (campaña agrícola 2026/2027): en siembra directa, rotación en el 25 %.
+//   Las campañas 2023-2024 y 2024-2025 van con las reglas generales: no está comprobado si hubo flexibilizaciones.
 // Lo que no está comprobado lleva estado 'pendiente' y la app lo enseña así.
 
 const FUENTES = {
   rd1048: { id: 'rd1048', texto: 'RD 1048/2022 (consolidado BOE, act. 08/07/2026)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-23048', estado: 'verificada' },
   rd1049: { id: 'rd1049', texto: 'RD 1049/2022, anexo II (consolidado BOE)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-23049', estado: 'verificada' },
-  cyl2027: { id: 'cyl2027', texto: 'Resolución de 28/9/2026, DG de Política Agraria Comunitaria (CyL), campaña 2026/2027', url: 'https://www.ae.jcyl.es/verDocumentos/ver?loun=DNF3F9A8214CDF9GKG68L9', estado: 'verificada' }
+  cyl2026: { id: 'cyl2026', texto: 'Resolución de 18/2/2026, DG de Política Agraria Comunitaria (CyL), campaña 2025/2026', url: 'https://www.ae.jcyl.es/verDocumentos/ver?loun=0TW22IKECJTWQFGEVQ0QN9', estado: 'verificada' },
+  cyl2027: { id: 'cyl2027', texto: 'Resolución de 28/9/2026, DG de Política Agraria Comunitaria (CyL), campaña 2026/2027', url: 'https://pac.jcyl.es/web/jcyl/binarios/529/1018/Resolucion%20Flexibilidad%202027.pdf', estado: 'verificada' },
+  cyl2027sd: { id: 'cyl2027sd', texto: 'Resolución de 5/10/2026, DG de Política Agraria Comunitaria (CyL), siembra directa 2026/2027', url: 'https://pac.jcyl.es/web/jcyl/binarios/292/66/Resolucion%20Flexibilidad%20rotaci%C3%B3n%20SD.pdf', estado: 'verificada' }
 }
 
 // ---------- Catálogo de cultivos ----------
@@ -89,16 +95,31 @@ const COMARCA_DE = {
 // ---------- Parámetros por campaña ----------
 const NACIONAL = {
   rotacionMin: 0.5, barbechoTrasLeguminosa: false, mejorantesMin: 0.10, leguminosasMin: 0.05, leguminosasMinArido: 0.025,
-  siembraDirectaMin: 0.40, biodiversidad: { secano: 0.07, secano_humedo: 0.07, regadio: 0.04, mixta: 0.07 }, explotacionPequenaHa: 10,
+  siembraDirectaMin: 0.40, siembraDirectaRotacionMin: 1, biodiversidad: { secano: 0.07, secano_humedo: 0.07, regadio: 0.04, mixta: 0.07 }, explotacionPequenaHa: 10,
   bcam7: { rotacionMin: 0.33, aniosCambio: 3, exentaHa: 10, sinControlHa: 30 },
   fuentes: [FUENTES.rd1048, FUENTES.rd1049]
 }
+// Flexibilizaciones de cada comunidad, por campaña (año de la solicitud única). Las normas cambian casi cada año:
+// cada entrada dice qué cambia, en palabras de la app, y de qué resolución sale.
+const FLEX = {
+  CyL: {
+    2026: { cambia: { rotacionMin: 0.25, barbechoTrasLeguminosa: true, leguminosasMin: 0.025, siembraDirectaRotacionMin: 0.25 }, fuentes: ['cyl2026'],
+      resumen: ['Basta con que rote el 25 % (en vez del 50 %).', 'El barbecho después de una leguminosa cuenta como rotación.', 'Mejorantes: el 10 %, y de eso las leguminosas solo el 2,5 % (en vez del 5 %).', 'En siembra directa basta con que rote el 25 %.'] },
+    2027: { cambia: { rotacionMin: 0.25, barbechoTrasLeguminosa: true, siembraDirectaRotacionMin: 0.25 }, fuentes: ['cyl2027', 'cyl2027sd'],
+      resumen: ['Basta con que rote el 25 % (en vez del 50 %).', 'El barbecho después de una leguminosa cuenta como rotación.', 'Mejorantes: el 10 %, con un 5 % de leguminosas (no cambia).', 'En siembra directa basta con que rote el 25 % y se permite un pase vertical sin voltear.'] }
+  }
+}
 function reglasDe({ campaña, ccaa = 'CyL' } = {}) {
-  const r = { ...NACIONAL, campaña, ccaa, fuentes: [...NACIONAL.fuentes] }
-  // Castilla y León, campaña agrícola 2026/2027 (solicitud única de 2027)
-  if (ccaa === 'CyL' && campaña === 2027) {
-    Object.assign(r, { rotacionMin: 0.25, barbechoTrasLeguminosa: true })
-    r.fuentes.push(FUENTES.cyl2027)
+  const r = { ...NACIONAL, campaña, ccaa, fuentes: [...NACIONAL.fuentes], flexibilizacion: null, resumen: null, aviso: null }
+  const f = FLEX[ccaa]?.[campaña]
+  if (f) {
+    Object.assign(r, f.cambia)
+    r.flexibilizacion = f.fuentes[0]
+    r.resumen = f.resumen
+    r.fuentes.push(...f.fuentes.map(id => FUENTES[id]))
+  } else {
+    r.resumen = ['Rotación: el 50 % de la tierra acogida.', 'Mejorantes: el 10 %, con un 5 % de leguminosas (2,5 % en el secano de comarcas áridas).']
+    r.aviso = 'Para esta campaña uso las reglas generales del Real Decreto: no he comprobado si la Junta las cambió ese año.'
   }
   return r
 }
@@ -186,7 +207,7 @@ function evaluar(plan, previas = {}) {
         out.consejos.push(`Tercer año seguido de ${l.c.nombre.toLowerCase()}: la BCAM 7 (práctica de rotación) obliga a cambiar de cultivo al menos una vez cada 3 años.`)
         out.tresAnios = true
       }
-      if (l.c.mejorante) out.consejos.push(l.c.leguminosa ? 'Leguminosa: cuenta para las mejorantes y para las leguminosas.' : 'Mejorante: cuenta para el 10 % de especies mejorantes.')
+      if (l.c.mejorante) out.consejos.push(l.c.leguminosa ? 'Leguminosa: cuenta para las mejorantes y para las leguminosas.' : `Mejorante: cuenta para el ${pct(reglas.mejorantesMin)} de especies mejorantes.`)
     }
     lineas[l.id] = out
   }
@@ -216,20 +237,21 @@ function evaluar(plan, previas = {}) {
       const si = suma(base.filter(x => x.r.rota === true).map(x => x.l))
       const nose = suma(base.filter(x => x.r.rota === null).map(x => x.l))
       const valor = B ? si / B : 0
-      const c = { id, titulo, minimo, valor, fuente: minimo === reglas.rotacionMin && campaña === 2027 && reglas.ccaa === 'CyL' ? 'cyl2027' : 'rd1048' }
+      const c = { id, titulo, minimo, valor, superficie: B, rotaM2: si, fuente: reglas.flexibilizacion && minimo < 1 ? reglas.flexibilizacion : 'rd1048' }
       if (nose > 0 && valor < minimo) {
         c.estado = (si + nose) / B >= minimo ? 'faltan_datos' : 'falla'
         c.texto = `Rota ${pct(valor)} (hace falta ${pct(minimo)}). De ${fmtHa(nose)} no sé qué hubo la campaña pasada.`
       } else if (valor >= minimo) {
         c.estado = 'ok'
-        c.texto = `Rota ${pct(valor)} de ${fmtHa(B)} (hace falta ${pct(minimo)}).`
+        c.margenM2 = Math.max(0, si - minimo * B)
+        c.texto = `Rota ${pct(valor)} de ${fmtHa(B)} (hace falta ${pct(minimo)}).${minimo < 1 && c.margenM2 >= HA / 100 ? ` Aún podrías repetir cultivo en ${fmtHa(c.margenM2)} más y seguirías cumpliendo.` : ''}`
       } else {
         c.estado = 'falla'
         c.faltaM2 = minimo * B - si
         c.texto = `Rota ${pct(valor)} (hace falta ${pct(minimo)}): faltan ${fmtHa(c.faltaM2)} con un cultivo distinto al de la campaña pasada.`
         c.candidatos = cand(l => rotacion(l, reglas).rota === false, c.faltaM2)
       }
-      if (reglas.barbechoTrasLeguminosa) c.nota = 'El barbecho después de una leguminosa cuenta (flexibilización de Castilla y León para 2026/2027).'
+      if (reglas.barbechoTrasLeguminosa) c.nota = `El barbecho después de una leguminosa cuenta (flexibilización de Castilla y León para ${campaña - 1}/${campaña}).`
       return c
     }
 
@@ -255,7 +277,7 @@ function evaluar(plan, previas = {}) {
           cMej.texto = `${pct(mej / S)} con mejorantes (hace falta ${pct(reglas.mejorantesMin)}): faltan ${fmtHa(cMej.faltaM2)} de leguminosa, girasol, colza…`
           cMej.candidatos = cand(l => !l.c.mejorante, cMej.faltaM2)
         }
-        const cLeg = { id: 'leguminosas', titulo: 'Leguminosas', fuente: 'rd1048', minimo: legMin, valor: leg / S }
+        const cLeg = { id: 'leguminosas', titulo: 'Leguminosas', fuente: reglas.leguminosasMin !== NACIONAL.leguminosasMin ? reglas.flexibilizacion : 'rd1048', minimo: legMin, valor: leg / S }
         if (arido) cLeg.nota = `Comarca árida (anexo XVI): en secano basta con el ${pct(legMin)}.`
         if (leg / S >= legMin) { cLeg.estado = 'ok'; cLeg.texto = `${pct(leg / S)} con leguminosas, ${fmtHa(leg)} (hace falta ${pct(legMin)}).` } else {
           cLeg.estado = 'falla'
@@ -281,8 +303,8 @@ function evaluar(plan, previas = {}) {
       t.comprobaciones.push(c)
       // Donde se hace siembra directa también tiene que rotar cada tierra
       const noRotan = sd.filter(l => rotacion(l, reglas).rota === false)
-      const rs = rotar(sd, 1, 'rotacion_siembra_directa', 'Rotación en la siembra directa')
-      if (noRotan.length) { rs.estado = 'falla'; rs.texto = `En siembra directa cada tierra tiene que cambiar de cultivo: ${noRotan.map(l => l.nombre || l.c.nombre).join(', ')} repite.` }
+      const rs = rotar(sd, reglas.siembraDirectaRotacionMin, 'rotacion_siembra_directa', 'Rotación en la siembra directa')
+      if (noRotan.length && reglas.siembraDirectaRotacionMin >= 1) { rs.estado = 'falla'; rs.texto = `En siembra directa cada tierra tiene que cambiar de cultivo: ${noRotan.map(l => l.nombre || l.c.nombre).join(', ')} repite.` }
       if (sd.length) t.comprobaciones.push(rs)
     }
   }
@@ -312,7 +334,24 @@ function evaluar(plan, previas = {}) {
     })
   }
 
-  return { campaña, reglas: { fuentes: reglas.fuentes, rotacionMin: reglas.rotacionMin, barbechoTrasLeguminosa: reglas.barbechoTrasLeguminosa }, comarca, avisos,
+  // Una tierra que repite no es un problema si en su tipo de tierra rota lo suficiente: la norma va sobre el total
+  for (const l of decididas) {
+    const out = lineas[l.id]
+    if (out.rota !== false || out.plurianual) continue
+    const t = tipos[out.tipo]
+    const c = t?.comprobaciones.find(x => x.id === 'rotacion' || x.id === 'rotacion_siembra_directa')
+    if (!c) continue
+    if (c.estado === 'ok') {
+      out.repiteOk = true
+      out.consejos.push(`Repite, pero no pasa nada: la rotación va sobre el total. En ${t.nombre.toLowerCase()} rota el ${pct(c.valor)} y basta con el ${pct(c.minimo)}.`)
+    } else if (c.estado === 'falla') {
+      out.repiteFalla = true
+      out.consejos.push(`Repite, y en ${t.nombre.toLowerCase()} no llega a rotar el ${pct(c.minimo)}: esta tierra es de las que podrían cambiar.`)
+    }
+  }
+
+  return { campaña, reglas: { fuentes: reglas.fuentes, rotacionMin: reglas.rotacionMin, mejorantesMin: reglas.mejorantesMin, leguminosasMin: reglas.leguminosasMin,
+    barbechoTrasLeguminosa: reglas.barbechoTrasLeguminosa, siembraDirectaRotacionMin: reglas.siembraDirectaRotacionMin, resumen: reglas.resumen, aviso: reglas.aviso }, comarca, avisos,
     superficie: totalTierra, tipos, biodiversidad, bcam7: bcam7(decididas, reglas, { ant1, ant2, lineas, hayAnterior, rotacion }),
     lineas, sinDecidir: sinDecidir.map(l => ({ id: l.id, recintoId: l.recintoId, nombre: l.nombre, superficie: l.superficie })) }
 }
@@ -364,4 +403,113 @@ function bcam7(ls, reglas, { ant1, lineas, hayAnterior, rotacion }) {
     texto: estado === 'ok' ? `Se cumple con ${diversificacion.estado === 'ok' ? 'la diversificación' : 'la rotación'}.` : 'Ni la diversificación ni la rotación se cumplen con este plan.' }
 }
 
-module.exports = { evaluar, reglasDe, cultivo, claveBcam, CULTIVOS, COMARCA_DE, FUENTES, _test: { tipoDe } }
+// ---------- Propuesta: qué sembrar en cada tierra para cumplir ----------
+// A partir de lo que hubo en las dos campañas anteriores y de lo ya decidido en esta, reparte las tierras que faltan:
+// primero leguminosas (en tierras que vienen de cereal) hasta cubrir su porcentaje, luego otras mejorantes, luego las
+// que la BCAM 7 obliga a cambiar y las que vuelven a cereal, y solo si no llega se cambian más. El resto puede repetir.
+// Es orientativa: la norma va sobre el total de cada tipo de tierra, no tierra a tierra.
+const OTRO_CEREAL = { cebada: 'trigo', trigo_blando: 'cebada', trigo_duro: 'cebada', avena: 'cebada', centeno: 'cebada', triticale: 'cebada' }
+function proponer(plan, previas = {}) {
+  const campaña = Number(plan.campaña)
+  const reglas = reglasDe({ campaña, ccaa: plan.ccaa || 'CyL' })
+  const comarca = COMARCA_DE[plan.ine] || null
+  const prev1 = previas[campaña - 1] || []
+  if (!prev1.length) return null
+  const porRec = new Map()
+  for (const l of prev1) {
+    const c = cultivo(l.cultivo)
+    const sup = Number(l.superficie) || 0
+    if (!c || !sup) continue
+    if (!porRec.has(l.recintoId)) porRec.set(l.recintoId, { recintoId: l.recintoId, superficie: 0, antes: [], regimen: l.regimen })
+    const x = porRec.get(l.recintoId)
+    x.superficie += sup
+    x.antes.push({ c, sup })
+  }
+  const ant2 = new Map()
+  for (const l of previas[campaña - 2] || []) { const c = cultivo(l.cultivo); if (c) ant2.set(l.recintoId, [...(ant2.get(l.recintoId) || []), c]) }
+  const actuales = new Map()
+  for (const l of plan.lineas || []) { const c = cultivo(l.cultivo); if (c && Number(l.superficie) > 0) actuales.set(l.recintoId, [...(actuales.get(l.recintoId) || []), { ...l, c, superficie: Number(l.superficie) }]) }
+
+  const tierras = [...porRec.values()].map(x => {
+    x.principal = x.antes.sort((a, b) => b.sup - a.sup)[0].c
+    const k = claveBcam(x.principal)
+    const p2 = ant2.get(x.recintoId) || []
+    x.tresAnios = x.antes.every(a => claveBcam(a.c) === k) && p2.length > 0 && p2.every(c => claveBcam(c) === k) && !x.principal.plurianual
+    x.ya = actuales.get(x.recintoId) || null
+    x.tipo = tipoDe({ regimen: x.ya?.[0]?.regimen || x.regimen }, comarca)
+    return x
+  })
+  const prevKeys = (x) => new Set(x.antes.map(a => claveBcam(a.c)))
+  const rotaCon = (x, c) => (c.tipo === 'barbecho' && x.antes.every(a => a.c.leguminosa) ? reglas.barbechoTrasLeguminosa : !prevKeys(x).has(claveBcam(c)))
+  const nombres = (x) => [...new Set(x.antes.map(a => a.c.nombre.toLowerCase()))].join(' y ')
+
+  const tipos = {}
+  for (const tipo of Object.keys(TIPOS)) {
+    const ts = tierras.filter(x => x.tipo === tipo)
+    if (!ts.length) continue
+    const S = suma(ts)
+    const arido = tipo === 'secano' && comarca && COMARCAS_ARIDAS.has(comarca.codigo)
+    const pequena = ha(S) <= reglas.explotacionPequenaHa
+    const nec = { rotar: reglas.rotacionMin * S, mejorantes: pequena ? 0 : reglas.mejorantesMin * S, leguminosas: pequena ? 0 : (arido ? reglas.leguminosasMinArido : reglas.leguminosasMin) * S }
+    const tiene = { rotar: 0, mejorantes: 0, leguminosas: 0 }
+    const out = []
+    const poner = (x, propuesta, texto, cuenta = {}) => {
+      out.push({ recintoId: x.recintoId, superficie: x.superficie, antes: nombres(x), propuesta, texto, decidida: propuesta === 'decidida' })
+      for (const k of Object.keys(cuenta)) tiene[k] += cuenta[k] ? x.superficie : 0
+    }
+    // Lo ya decidido cuenta tal cual
+    const libres = []
+    for (const x of ts) {
+      if (!x.ya) { libres.push(x); continue }
+      for (const l of x.ya) {
+        if (rotaCon(x, l.c)) tiene.rotar += l.superficie
+        if (l.c.mejorante) tiene.mejorantes += l.superficie
+        if (l.c.leguminosa) tiene.leguminosas += l.superficie
+      }
+      const repite = x.ya.every(l => !rotaCon(x, l.c))
+      const tercero = repite && x.tresAnios
+      out.push({ recintoId: x.recintoId, superficie: x.superficie, antes: nombres(x), propuesta: tercero ? 'cambiar' : 'decidida', decidida: !tercero,
+        texto: `Ya decidido: ${[...new Set(x.ya.map(l => l.c.nombre.toLowerCase()))].join(' y ')}${tercero ? `, pero sería el tercer año seguido: la BCAM 7 obliga a cambiar al menos una vez cada 3 años. Por ejemplo ${OTRO_CEREAL[x.principal.id] || 'otro cultivo'}.` : repite ? ' (repite).' : '.'}` })
+    }
+    // Elige tierras hasta cubrir lo que falta: la más justa que lo cubra, si no la mayor
+    const elegir = (cands, falta) => {
+      const r = []
+      let f = falta
+      const pool = [...cands]
+      while (f > HA / 100 && pool.length) {
+        const cubre = pool.filter(x => x.superficie >= f).sort((a, b) => a.superficie - b.superficie)[0]
+        const x = cubre || pool.sort((a, b) => b.superficie - a.superficie)[0]
+        r.push(x); pool.splice(pool.indexOf(x), 1); f -= x.superficie
+      }
+      return r
+    }
+    const usadas = new Set()
+    const libre = (f) => libres.filter(x => !usadas.has(x) && f(x))
+    for (const x of elegir(libre(x => !x.principal.mejorante && x.principal.tipo !== 'barbecho'), nec.leguminosas - tiene.leguminosas)) {
+      usadas.add(x); poner(x, 'leguminosa', `Leguminosa (veza, guisante, yeros…): venía de ${nombres(x)}, así que rota y cuenta para mejorantes y leguminosas.`, { rotar: true, mejorantes: true, leguminosas: true })
+    }
+    for (const x of elegir(libre(x => !x.principal.mejorante), nec.mejorantes - tiene.mejorantes)) {
+      usadas.add(x); poner(x, 'mejorante', `Girasol, colza u otra mejorante (o una leguminosa): venía de ${nombres(x)}, así que rota y cuenta para las mejorantes.`, { rotar: true, mejorantes: true })
+    }
+    for (const x of libre(x => x.tresAnios)) {
+      usadas.add(x); poner(x, 'cambiar', `Tiene que cambiar: lleva 3 años con ${x.principal.nombre.toLowerCase()} (BCAM 7). Por ejemplo ${OTRO_CEREAL[x.principal.id] || 'otro cultivo'}.`, { rotar: true })
+    }
+    for (const x of libre(x => x.principal.mejorante || x.principal.tipo === 'barbecho')) {
+      usadas.add(x)
+      const tras = x.principal.leguminosa && reglas.barbechoTrasLeguminosa ? ' (o barbecho, que este año también cuenta)' : ''
+      poner(x, 'cereal', `Cereal${tras}: venía de ${nombres(x)}, así que rota.`, { rotar: true })
+    }
+    for (const x of elegir(libre(() => true), nec.rotar - tiene.rotar)) {
+      usadas.add(x); poner(x, 'cambiar', `Cambiar de cultivo para llegar al ${pct(reglas.rotacionMin)} de rotación: si hubo ${nombres(x)}, por ejemplo ${OTRO_CEREAL[x.principal.id] || 'otro cultivo'}.`, { rotar: true })
+    }
+    for (const x of libre(() => true)) poner(x, 'repetir', `Puede repetir ${nombres(x)}: con lo demás ya se cumple.`)
+    tipos[tipo] = { nombre: TIPOS[tipo], superficie: S, pequena, necesita: nec, conPropuesta: tiene,
+      cumple: tiene.rotar >= nec.rotar - 1 && tiene.mejorantes >= nec.mejorantes - 1 && tiene.leguminosas >= nec.leguminosas - 1,
+      tierras: out.sort((a, b) => ORDEN_PROP.indexOf(a.propuesta) - ORDEN_PROP.indexOf(b.propuesta) || b.superficie - a.superficie) }
+  }
+  return { campaña, reglas: { resumen: reglas.resumen, aviso: reglas.aviso, fuentes: reglas.fuentes }, tipos,
+    sinHistoria: [...actuales.keys()].filter(id => !porRec.has(id)) }
+}
+const ORDEN_PROP = ['cambiar', 'leguminosa', 'mejorante', 'cereal', 'repetir', 'decidida']
+
+module.exports = { evaluar, proponer, reglasDe, cultivo, claveBcam, CULTIVOS, COMARCA_DE, FUENTES, _test: { tipoDe } }

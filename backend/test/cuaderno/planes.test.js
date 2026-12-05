@@ -84,6 +84,16 @@ test('Plan PAC: dos teléfonos con la misma cuenta, conflicto, historial y permi
     assert.strictEqual(choque.status, 409)
     assert.strictEqual(choque.data.conflicto.actual.seguro.decision, 'si')
 
+    // Lo que se piensa echar: herbicida y abono por hectárea
+    const ins = await movil1(`${E}/planes/2027/lineas/p1`, { method: 'PUT', body: { recintoId: r1._id, superficie: 40000, cultivo: 'veza', seguro: { decision: 'si' }, version: 2,
+      insumos: [{ id: 'i1', tipo: 'abono', producto: 'Complejo 8-15-15', dosis: 300, unidad: 'kg/ha' }, { id: 'i2', tipo: 'herbicida', producto: 'Herbicida de presiembra', dosis: '1.5', unidad: 'l/ha' }, { tipo: 'nada', producto: '' }] } })
+    assert.strictEqual(ins.status, 200)
+    assert.deepStrictEqual(ins.data.linea.insumos.map(x => [x.tipo, x.dosis, x.unidad]), [['abono', 300, 'kg/ha'], ['herbicida', 1.5, 'l/ha']])
+    assert.strictEqual((await movil1(`${E}/planes/2027/lineas/p1`, { method: 'PUT', body: { recintoId: r1._id, superficie: 40000, cultivo: 'veza', version: 3, insumos: [{ producto: 'x', dosis: -1 }] } })).status, 400)
+    // Con la campaña pasada apuntada, el plan trae una propuesta de qué sembrar
+    const conProp = (await movil1(`${E}/planes/2027`)).data
+    assert.ok(conProp.propuesta && conProp.propuesta.tipos.secano)
+
     // Una parte dibujada: la mitad oeste de la tierra 2; la superficie sale del dibujo
     const x0 = -5.2 + 2 * 0.01
     const mitad = { type: 'Polygon', coordinates: [[[x0, 40.94], [x0 + 0.0015, 40.94], [x0 + 0.0015, 40.943], [x0, 40.943], [x0, 40.94]]] }

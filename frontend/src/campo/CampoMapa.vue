@@ -59,9 +59,12 @@
           <p class="cm-sub">{{ usoDe(sel.p.uso).nombre }} · {{ ha(sel.p.sup) }}<template v-if="sel.p.reg > 0"> · regadío {{ sel.p.reg }} %</template></p>
           <template v-if="guardando">
             <label class="cm-field">¿Cómo la llamas?<input v-model="alias" type="text" maxlength="80" placeholder="p. ej. Camino del Monte"></label>
-            <button type="button" class="cm-btn" :disabled="ocupado" @click="$emit('guardar', sel.p, alias)">Guardar en mis tierras</button>
+            <div class="cm-fila">
+              <button type="button" class="cm-btn" :disabled="ocupado" @click="$emit('guardar', sel.p, alias)">Guardar en mis tierras</button>
+              <button type="button" class="cm-btn sec" @click="guardando = false">Cancelar</button>
+            </div>
           </template>
-          <button v-else type="button" class="cm-btn" @click="guardando = true">Es mía</button>
+          <button v-else type="button" class="cm-btn sec corto" @click="guardando = true">＋ Es mía</button>
         </template>
       </section>
       <p v-else-if="gpsMsg" class="cm-ficha cm-msg" role="status">{{ gpsMsg }} <button type="button" class="cm-x" aria-label="Cerrar" @click="gpsMsg = ''">✕</button></p>
@@ -314,6 +317,11 @@ export default {
 .cm-btn { min-height: 48px; width: 100%; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .cm-btn.corto { width: auto; padding: 0 16px; margin-bottom: 10px; }
 .cm-btn:disabled { opacity: 0.55; }
+.cm-btn.sec { min-height: 40px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-primary); font-weight: 600; font-size: 15px; }
+.cm-btn.sec.corto { margin: 4px 0 0; }
+.cm-fila { display: flex; gap: 8px; }
+.cm-fila .cm-btn:first-child { flex: 2; }
+.cm-fila .cm-btn.sec { flex: 1; width: auto; min-height: 48px; }
 :deep(.cm-nombre) { padding: 1px 6px; border: 0; border-radius: 6px; background: #7a00b3; color: #fff; font-size: 12px; font-weight: 700; box-shadow: none; white-space: nowrap; }
 :deep(.cm-nombre)::before { display: none; }
 :deep(.cm-nombre.mal) { background: #c62828; }
