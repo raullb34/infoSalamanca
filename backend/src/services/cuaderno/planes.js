@@ -22,15 +22,15 @@ const ESPACIOS = ['barbecho', 'margen', 'no_cosechado', 'lindes']
 const PRACTICAS = ['rotacion', 'siembra_directa']
 const SEGURO = ['si', 'no', 'pensando']
 // Lo que se piensa echar en esa parte (herbicida, abono…): producto y dosis por hectárea. Es el plan, no el cuaderno.
-const TIPOS_INSUMO = ['herbicida', 'abono', 'otro']
-const UNIDADES = ['kg/ha', 'l/ha', 'g/ha', 'cc/ha']
+const TIPOS_INSUMO = ['herbicida', 'fungicida', 'insecticida', 'abono', 'otro']
+const UNIDADES = ['kg/ha', 'l/ha', 'g/ha', 'cc/ha', '%', 'l/hl', 'ml/hl', 'g/hl', 'kg/hl']
 function validarInsumos(xs) {
   if (xs === undefined || xs === null) return []
   if (!Array.isArray(xs) || xs.length > 20) throw fail(400, 'Lista de productos no válida')
   return xs.map(x => {
     const dosis = x?.dosis === null || x?.dosis === '' || x?.dosis === undefined ? null : Number(x.dosis)
     if (dosis !== null && !(dosis >= 0 && dosis <= 100000)) throw fail(400, 'Dosis no válida')
-    return { id: texto(x?.id, 40) || null, tipo: TIPOS_INSUMO.includes(x?.tipo) ? x.tipo : 'otro', producto: texto(x?.producto, 80), dosis, unidad: UNIDADES.includes(x?.unidad) ? x.unidad : 'kg/ha', momento: texto(x?.momento, 80) }
+    return { id: texto(x?.id, 40) || null, tipo: TIPOS_INSUMO.includes(x?.tipo) ? x.tipo : 'otro', producto: texto(x?.producto, 80), registro: texto(x?.registro, 20), dosis, unidad: UNIDADES.includes(x?.unidad) ? x.unidad : 'kg/ha', momento: texto(x?.momento, 80) }
   }).filter(x => x.producto || x.dosis !== null)
 }
 const texto = (x, n) => (x === undefined || x === null || x === '' ? null : String(x).trim().slice(0, n) || null)

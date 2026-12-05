@@ -51,17 +51,18 @@
           </section>
           <!-- Totales de la campaña -->
           <div v-if="recintos.length" class="cp-totales">
-            <span v-for="g in gruposTierras" :key="g.clave" :class="g.clave">{{ g.titulo }} <strong>{{ haTxt(g.superficie) }}</strong></span>
-            <span class="total">Total mío <strong>{{ haTxt(gruposTierras.filter(g => g.clave !== 'ajena').reduce((t, g) => t + g.superficie, 0)) }}</strong></span>
+            <span v-for="g in gruposTierras" :key="g.clave" :class="g.clave">{{ g.titulo }} <strong>{{ g.clave === 'nada' ? tierrasTxt(g.items.length) : haTxt(g.superficie) }}</strong></span>
+            <span class="total">Total declarado <strong>{{ haTxt(totalDeclarado) }}</strong></span>
           </div>
           <section v-for="g in gruposTierras" :key="g.clave" class="cp-grupo">
-            <h2 class="cp-grupo-tit" :class="g.clave"><span>{{ g.icono }} {{ g.titulo }}</span><span>{{ haTxt(g.superficie) }}</span></h2>
+            <h2 class="cp-grupo-tit" :class="g.clave"><span>{{ g.icono }} {{ g.titulo }}</span><span>{{ g.clave === 'nada' ? tierrasTxt(g.items.length) : haTxt(g.superficie) }}</span></h2>
             <ul class="cp-list">
               <li v-for="it in g.items" :key="`${g.clave}-${it.r._id}`">
                 <button type="button" class="cp-tierra" @click="abrirTierra(it.r._id)">
                   <span class="cp-tierra-top">
                     <strong>{{ nombreTierra(it.r) }}</strong>
-                    <span class="cp-ha">{{ haTxt(it.superficie) }}<small v-if="it.parcial"> de {{ haNum(it.r.superficieOficial.valor) }}</small></span>
+                    <span v-if="g.clave === 'nada'" class="cp-ha"><small>{{ haTxt(it.r.superficieOficial.valor) }} en el SIGPAC</small></span>
+                    <span v-else class="cp-ha">{{ haTxt(it.superficie) }}<small v-if="it.parcial"> de {{ haNum(it.r.superficieOficial.valor) }}</small></span>
                   </span>
                   <span v-if="it.lineas.length" class="cp-chips">
                     <span v-for="l in it.lineas" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
@@ -180,26 +181,13 @@
 
             <details class="cp-insumos" :open="d.insumos.length > 0 && d.sucio">
               <summary>🧪 Herbicida y abono<small v-if="d.insumos.length"> · {{ d.insumos.length }} producto{{ d.insumos.length > 1 ? 's' : '' }}</small></summary>
-              <p class="cp-muted">Lo que piensas echar en esta parte, por hectárea. Te sumo cuánto hace falta en «Campaña».</p>
-              <div v-for="(x, j) in d.insumos" :key="x.id" class="cp-insumo">
-                <div class="cp-row">
-                  <label class="cp-field">Qué
-                    <select v-model="x.tipo" @change="d.sucio = true"><option value="herbicida">Herbicida</option><option value="abono">Abono</option><option value="otro">Otro</option></select>
-                  </label>
-                  <label class="cp-field ancho">Producto<input v-model="x.producto" type="text" maxlength="80" :placeholder="x.tipo === 'abono' ? 'p. ej. 8-15-15, urea…' : 'nombre del producto'" @input="d.sucio = true"></label>
-                </div>
-                <div class="cp-row">
-                  <label class="cp-field">Dosis<input v-model="x.dosis" inputmode="decimal" placeholder="p. ej. 300" @input="d.sucio = true"></label>
-                  <label class="cp-field">Por hectárea
-                    <select v-model="x.unidad" @change="d.sucio = true"><option v-for="u in UNIDADES" :key="u" :value="u">{{ u }}</option></select>
-                  </label>
-                  <button type="button" class="cp-link peligro" :aria-label="`Quitar ${x.producto || 'producto'}`" @click="d.insumos.splice(j, 1); d.sucio = true">Quitar</button>
-                </div>
-                <p v-if="totalInsumo(x, d)" class="cp-muted">En {{ d.superficieHa }} ha: <strong>{{ totalInsumo(x, d) }}</strong></p>
-              </div>
+              <p class="cp-muted">Lo que piensas echar en esta parte, por hectárea. Los herbicidas y demás fitosanitarios se buscan entre los autorizados para el cultivo en el registro del Ministerio. Te sumo cuánto hace falta en «Campaña».</p>
+              <CampoInsumo v-for="(x, j) in d.insumos" :key="x.id" :x="x" :cultivo="d.cultivo" :nombre-cultivo="nombreCultivo(d.cultivo) || ''" :superficie-ha="d.superficieHa" @cambio="d.sucio = true" @quitar="d.insumos.splice(j, 1); d.sucio = true" />
+              <p v-if="nitrogenoDe(d)" class="cp-muted">Nitrógeno de todos los abonos: <strong>{{ nitrogenoDe(d) }} kg de N/ha</strong>.</p>
               <div class="cp-row">
                 <button type="button" class="cp-btn sec" @click="añadirInsumo(d, 'herbicida')">＋ Herbicida</button>
                 <button type="button" class="cp-btn sec" @click="añadirInsumo(d, 'abono')">＋ Abono</button>
+                <button type="button" class="cp-btn sec" @click="añadirInsumo(d, 'fungicida')">＋ Otro</button>
               </div>
             </details>
             </template>
@@ -417,7 +405,7 @@
           </tr>
         </tbody>
       </table>
-      <p><strong>{{ gruposTierras.map(g => `${g.titulo}: ${haTxt(g.superficie)}`).join(' · ') }} · Total mío: {{ haTxt(gruposTierras.filter(g => g.clave !== 'ajena').reduce((t, g) => t + g.superficie, 0)) }}</strong></p>
+      <p><strong>{{ gruposTierras.map(g => `${g.titulo}: ${haTxt(g.superficie)}`).join(' · ') }} · Total declarado: {{ haTxt(totalDeclarado) }}</strong></p>
       <template v-for="(t, k) in ev.tipos" :key="`p-${k}`">
         <h2 v-if="t.comprobaciones.length">{{ t.nombre }}</h2>
         <p v-for="c in t.comprobaciones" :key="c.id">{{ ICONO[c.estado] }} {{ c.titulo }}: {{ c.texto }}</p>
@@ -436,6 +424,8 @@ import { colorDe, COLORES } from './colores'
 const COLOR_AJENA = COLORES.ajena
 import CampoInstalar from './CampoInstalar.vue'
 import CampoContadores from './CampoContadores.vue'
+import CampoInsumo from './CampoInsumo.vue'
+import { aporte } from './fito'
 // El mapa (Leaflet y la ortofoto) solo se carga cuando se abre
 const CampoMapa = defineAsyncComponent(() => import('./CampoMapa.vue'))
 const CampoDividir = defineAsyncComponent(() => import('./CampoDividir.vue'))
@@ -444,7 +434,7 @@ const HA = 10000
 const ICONO = { ok: '✔', falla: '✖', faltan_datos: '?', info: 'ℹ' }
 const USOS = { TA: 'tierra arable', IM: 'improductivo', PS: 'pastizal', PR: 'pasto arbustivo', PA: 'pasto arbolado', FO: 'forestal', CA: 'viales', ED: 'edificaciones', ZU: 'zona urbana', AG: 'agua', TH: 'huerta', FY: 'frutales', OV: 'olivar', VI: 'viñedo' }
 const UNIDADES = ['kg/ha', 'l/ha', 'g/ha', 'cc/ha']
-const TIPO_INSUMO = { herbicida: 'Herbicida', abono: 'Abono', otro: 'Otro' }
+const TIPO_INSUMO = { herbicida: 'Herbicida', fungicida: 'Fungicida', insecticida: 'Insecticida', abono: 'Abono', otro: 'Otro' }
 const PROPUESTAS = { cambiar: 'Cambiar de cultivo', leguminosa: 'Leguminosa', mejorante: 'Mejorante', cereal: 'Cereal', repetir: 'Puede repetir', decidida: 'Ya decidida' }
 // «1,5» o «1.5» son lo mismo; «1.500» con coma decimal aparte es mil quinientos
 const parseDosis = (s) => { const t = String(s ?? '').trim().replace(/\s/g, ''); return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) }
@@ -456,7 +446,7 @@ const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-
 
 export default {
   name: 'CampoApp',
-  components: { CuentaEntrar, CampoMapa, CampoInstalar, CampoContadores, CampoDividir },
+  components: { CampoInsumo, CuentaEntrar, CampoMapa, CampoInstalar, CampoContadores, CampoDividir },
   setup() {
     // Como en los visores SIGPAC: se abre en el mapa
     const vista = ref('mapa')
@@ -496,10 +486,9 @@ export default {
     // Herbicida y abono: la dosis por hectárea por las hectáreas de cada parte
     const UD_TOTAL = { 'kg/ha': 'kg', 'l/ha': 'l', 'g/ha': 'g', 'cc/ha': 'cc' }
     const fmtCant = (v, u) => `${v.toLocaleString('es-ES', { maximumFractionDigits: v < 10 ? 2 : 0 })} ${u}${u === 'kg' && v >= 1000 ? ` (${(v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} t)` : ''}`
-    function totalInsumo(x, d) {
-      const dosis = parseDosis(x.dosis)
-      const has = Number(String(d.superficieHa || '').replace(/\./g, '').replace(',', '.'))
-      return dosis > 0 && has > 0 ? fmtCant(dosis * has, UD_TOTAL[x.unidad] || '') : ''
+    function nitrogenoDe(d) {
+      const n = d.insumos.filter(x => x.tipo === 'abono').reduce((t, x) => t + (aporte(x.producto, parseDosis(x.dosis), x.unidad)?.N || 0), 0)
+      return n > 0 ? n.toLocaleString('es-ES', { maximumFractionDigits: 0 }) : ''
     }
     function añadirInsumo(d, tipo) {
       d.insumos.push({ id: nuevoId(), tipo, producto: '', dosis: '', unidad: tipo === 'herbicida' ? 'l/ha' : 'kg/ha', momento: null })
@@ -511,14 +500,14 @@ export default {
         for (const x of l.insumos || []) {
           if (!(x.dosis > 0)) continue
           const clave = `${x.tipo}|${(x.producto || '').toLowerCase()}|${x.unidad}`
-          if (!m.has(clave)) m.set(clave, { clave, tipo: x.tipo, producto: x.producto || TIPO_INSUMO[x.tipo], unidad: UD_TOTAL[x.unidad], cant: 0, donde: [] })
+          if (!m.has(clave)) m.set(clave, { clave, tipo: x.tipo, producto: `${x.producto || TIPO_INSUMO[x.tipo]}${x.registro ? ` (nº ${x.registro})` : ''}`, unidad: UD_TOTAL[x.unidad], dosisTxt: `${x.dosis} ${x.unidad}`, cant: 0, donde: [] })
           const y = m.get(clave)
           y.cant += x.dosis * l.superficie / 10000
           const n = nombreTierraId(l.recintoId)
           if (!y.donde.includes(n)) y.donde.push(n)
         }
       }
-      return [...m.values()].map(y => ({ ...y, total: fmtCant(y.cant, y.unidad) })).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.producto.localeCompare(b.producto))
+      return [...m.values()].map(y => ({ ...y, total: y.unidad ? fmtCant(y.cant, y.unidad) : `${y.dosisTxt} (en el caldo)` })).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.producto.localeCompare(b.producto))
     })
     const explotacionNombre = computed(() => explotaciones.value.find(e => e._id === explotacionId.value)?.nombre || '')
     const porId = computed(() => new Map(recintos.value.map(r => [r._id, r])))
@@ -582,7 +571,7 @@ export default {
       const grupo = (l) => (l.titular ? 'ajena' : l.regimen === 'regadio' ? 'regadio' : 'secano')
       for (const r of recintosOrdenados.value) {
         const ls = lineasDe(r._id)
-        if (!ls.length) { g.nada.push({ r, lineas: [], superficie: r.superficieOficial.valor, parcial: false }); continue }
+        if (!ls.length) { g.nada.push({ r, lineas: [], superficie: 0, parcial: false }); continue }
         for (const k of ['regadio', 'secano', 'ajena']) {
           const de = ls.filter(l => grupo(l) === k)
           if (!de.length) continue
@@ -595,6 +584,9 @@ export default {
         clave, icono: META[clave][0], titulo: META[clave][1], items, superficie: items.reduce((t, i) => t + i.superficie, 0)
       }))
     })
+    // Lo que declaro yo (regadío + secano), no la superficie de las parcelas ni lo de otras personas
+    const totalDeclarado = computed(() => gruposTierras.value.filter(g => g.clave === 'regadio' || g.clave === 'secano').reduce((t, g) => t + g.superficie, 0))
+    const tierrasTxt = (n) => `${n} tierra${n === 1 ? '' : 's'}`
     const recintosSinPlan = computed(() => recintos.value.filter(r => r.uso?.codigo === 'TA' && !lineasDe(r._id).length))
     function abrirTierra(id) {
       if (vista.value !== 'tierra') vistaAnterior.value = vista.value
@@ -793,10 +785,10 @@ export default {
 
     return {
       vista, error, cargando, ocupado, sesion, red, explotaciones, explotacionId, nuevaExplotacion, recintos, campaña, campañaPac, campañasVisibles, plan, ev, explotacionNombre,
-      tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, gruposTierras, lineasOrdenadas, gruposCultivo,
+      tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, gruposTierras, totalDeclarado, tierrasTxt, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
-      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, propuesta, propuestaDe, PROPUESTAS, UNIDADES, TIPO_INSUMO, totalInsumo, añadirInsumo, productos, pendientesCompartidas, añadirCompartida, COLOR_AJENA, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, propuesta, propuestaDe, PROPUESTAS, UNIDADES, TIPO_INSUMO, nitrogenoDe, añadirInsumo, productos, pendientesCompartidas, añadirCompartida, COLOR_AJENA, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
       ICONO, USOS, SEGUROS, PRACTICAS
     }
   }

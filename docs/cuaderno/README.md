@@ -205,6 +205,15 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   cambiar (BCAM 7, o para llegar al mínimo de rotación) y cuáles pueden repetir. Es orientativa.
 - Herbicida y abono previstos por parte (`insumos: [{tipo, producto, dosis, unidad}]`, dosis por hectárea); en
   «Campaña» se suma cuánto hace falta de cada producto. Es el plan, no el cuaderno de tratamientos.
+- Fitosanitarios cruzados con el Registro Oficial del MAPA: `backend/scripts/build-fitosanitarios.js` descarga la
+  exportación «Productos autorizados» (JSON, se actualiza los viernes) y genera
+  `frontend/public/data/fitosanitarios/<cultivo>.json` con los productos vigentes y sus usos para ese cultivo y sus
+  grupos (dosis mínima y máxima, unidad, plazo de seguridad, aplicaciones, condiciones). En la app, el producto se
+  elige de la lista de autorizados para el cultivo de esa parte; avisa si no está autorizado o si la dosis se sale de
+  la etiqueta. Hay que volver a lanzar el script para tener los datos al día (de momento a mano).
+- Abonos: el nitrógeno, fósforo y potasio por hectárea salen de la riqueza escrita en el nombre («8-15-15»,
+  «urea 46», «NAC 27»…). Sin límites todavía: falta comprobar si Aldeaseca está en zona vulnerable a nitratos
+  (Decreto 5/2020 y su revisión) y leer en el BOCYL la tabla de nitrógeno máximo por cultivo de la Orden MAV/398/2022.
 - Se ven las campañas desde la 2023-2024 (la primera de esta PAC). En pantalla la campaña se nombra por sus dos años («2026-2027» es la que se siembra en otoño de 2026; en los datos
   sigue siendo 2027). En el mapa, mis tierras llevan borde morado; si hay algo que revisar, su nombre sale en rojo con ⚠.
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).
