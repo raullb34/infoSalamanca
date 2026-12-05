@@ -7,18 +7,25 @@
       <div class="cm-top"><slot name="arriba" /></div>
 
       <div v-show="!busca.abierta && !sel" class="cm-ctrl">
-        <div class="cm-redondos">
-          <button v-if="tierras.length" type="button" class="cm-red" aria-label="Ver todas mis tierras" title="Ver todas mis tierras" @click="verTodas">🌾</button>
-          <button type="button" class="cm-red" :aria-label="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" :title="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" @click="setBase(base === 'orto' ? 'mapa' : 'orto')">{{ base === 'orto' ? '🗺️' : '🛰️' }}</button>
-          <button type="button" class="cm-red" aria-label="Qué significa cada color" title="Qué significa cada color" :aria-expanded="leyenda" @click="leyenda = !leyenda">🎨</button>
-        </div>
-        <button type="button" class="cm-pill" :disabled="localizando" @click="dondeEstoy">{{ localizando ? '⏳ Buscando…' : '📍 Dónde estoy' }}</button>
-        <button type="button" class="cm-pill" @click="abrirBusca">🔍 Buscar</button>
+        <button v-if="tierras.length" type="button" class="cm-red" aria-label="Ver todas mis tierras" title="Ver todas mis tierras" @click="verTodas">🌾</button>
+        <button type="button" class="cm-red" :aria-label="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" :title="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" @click="setBase(base === 'orto' ? 'mapa' : 'orto')">{{ base === 'orto' ? '🗺️' : '🛰️' }}</button>
+        <button type="button" class="cm-red" aria-label="Buscar por polígono y parcela" title="Buscar por polígono y parcela" @click="abrirBusca">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+        </button>
+        <!-- Dónde estoy: el punto azul de siempre -->
+        <button type="button" class="cm-red cm-yo" :class="{ buscando: localizando }" :aria-label="localizando ? 'Buscando dónde estás' : 'Dónde estoy'" title="Dónde estoy" @click="dondeEstoy">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><circle cx="12" cy="12" r="3.4" fill="currentColor" /></svg>
+        </button>
       </div>
-      <ul v-if="leyenda" class="cm-leyenda" aria-label="Qué significa cada color">
-        <li v-for="c in LEYENDA" :key="c.t"><i :style="{ background: c.color }"></i>{{ c.t }}</li>
-        <li><i class="mal"></i>Hay algo que revisar</li>
-      </ul>
+      <!-- Leyenda a la izquierda; con un toque se recoge -->
+      <button v-if="tierras.length" v-show="!busca.abierta && !sel" type="button" class="cm-leyenda" :class="{ recogida: !leyenda }" :aria-expanded="leyenda" :aria-label="leyenda ? 'Leyenda (toca para recogerla)' : 'Ver la leyenda'" @click="cambiarLeyenda">
+        <template v-if="leyenda">
+          <span v-for="c in LEYENDA" :key="c.t"><i :style="{ background: c.color }"></i>{{ c.t }}</span>
+          <span><i class="mia"></i>Tus tierras</span>
+          <span><b class="mal">⚠</b>Algo que revisar</span>
+        </template>
+        <span v-else>🎨 Leyenda</span>
+      </button>
 
       <!-- Abajo: una sola hoja cada vez -->
       <section v-if="busca.abierta" class="cm-ficha" aria-label="Buscar una parcela">
@@ -41,7 +48,7 @@
           <p v-if="sel.mia.lineas.length" class="cm-lineas">
             <span v-for="(l, i) in sel.mia.lineas" :key="i" class="cm-l"><i :style="{ background: l.color }"></i>{{ l.nombre }} · {{ ha(l.superficie) }}</span>
           </p>
-          <p v-else class="cm-sub">En {{ campaña }}: sin decidir.</p>
+          <p v-else class="cm-sub">En {{ campaña - 1 }}-{{ campaña }}: sin decidir.</p>
           <button type="button" class="cm-btn" @click="$emit('abrir', sel.mia.id)">Abrir esta tierra</button>
         </template>
         <template v-else>
@@ -55,7 +62,7 @@
         </template>
       </section>
       <p v-else-if="gpsMsg" class="cm-ficha cm-msg" role="status">{{ gpsMsg }} <button type="button" class="cm-x" aria-label="Cerrar" @click="gpsMsg = ''">✕</button></p>
-      <p v-else-if="!tierras.length" class="cm-ficha cm-msg cm-ayuda">Toca tu tierra en el mapa, o búscala con <strong>🔍 Buscar</strong>, y guárdala. Así con todas.</p>
+      <p v-else-if="!tierras.length" class="cm-ficha cm-msg cm-ayuda">Toca tu tierra en el mapa, o búscala con la lupa 🔍, y guárdala. Así con todas.</p>
     </template>
   </div>
 </template>
@@ -67,7 +74,7 @@ import { ref, reactive, shallowRef, watch, nextTick, onMounted, onBeforeUnmount 
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { loadSigpac, usoDe, candidatosEn } from '@/utils/sigpac'
-import { COLORES } from './colores'
+import { COLORES, MIA } from './colores'
 
 const WMTS = (service, layer) => `https://www.ign.es/wmts/${service}?service=WMTS&request=GetTile&version=1.0.0&layer=${layer}&style=default&tilematrixset=GoogleMapsCompatible&format=image/jpeg&tilematrix={z}&tilerow={y}&tilecol={x}`
 const BASES = [
@@ -78,7 +85,6 @@ const LEYENDA = [
   { t: 'Cereal', color: COLORES.cereal }, { t: 'Leguminosa', color: COLORES.leguminosa }, { t: 'Otra mejorante', color: COLORES.mejorante },
   { t: 'Barbecho', color: COLORES.barbecho }, { t: 'Otro', color: COLORES.otro }, { t: 'Sin decidir', color: COLORES.nada }
 ]
-const MAL = '#e53935'
 
 export default {
   name: 'CampoMapa',
@@ -101,7 +107,11 @@ export default {
     const alias = ref('')
     const localizando = ref(false)
     const gpsMsg = ref('')
-    const leyenda = ref(false)
+    const leyenda = ref(localStorage.getItem('campo-leyenda') !== '0')
+    function cambiarLeyenda() {
+      leyenda.value = !leyenda.value
+      try { localStorage.setItem('campo-leyenda', leyenda.value ? '1' : '0') } catch { /* sin almacenamiento */ }
+    }
     const guardando = ref(false)
     const parEl = ref(null)
     const busca = reactive({ abierta: false, pol: '501', par: '', msg: '' })
@@ -128,7 +138,7 @@ export default {
 
     const estiloOtro = () => ({ color: base.value === 'orto' ? '#ffffff' : '#5d6b60', weight: 0.8, opacity: base.value === 'orto' ? 0.55 : 0.7, fill: true, fillOpacity: 0 })
     const estiloMia = (t) => ({
-      color: t.mal ? MAL : '#ffffff', weight: t.mal ? 3 : 2, opacity: 1,
+      color: MIA, weight: props.mini ? 3 : 4, opacity: 1,
       fillColor: t.color, fillOpacity: props.mini ? 0.18 : base.value === 'orto' ? 0.45 : 0.6
     })
 
@@ -138,17 +148,24 @@ export default {
       if (mias) map.removeLayer(mias)
       const lista = props.mini ? props.tierras.filter(t => t.id === props.foco) : props.tierras
       mias = L.layerGroup(lista.filter(t => t.geometria).map(t => {
-        const capa = L.geoJSON({ type: 'Feature', geometry: t.geometria, properties: {} }, { style: () => estiloMia(t), interactive: !props.mini })
+        // Con partes dibujadas: cada parte con el color de su cultivo y la tierra solo con su borde
+        const partes = t.partes?.length ? t.partes : null
+        const capa = L.geoJSON({ type: 'Feature', geometry: t.geometria, properties: {} }, { style: () => (partes ? { ...estiloMia(t), fillOpacity: 0 } : estiloMia(t)), interactive: !props.mini })
+        if (partes) {
+          for (const pt of partes) {
+            L.geoJSON(pt.geometria, { style: { color: '#ffffff', weight: 1, dashArray: '4 4', fillColor: pt.color, fillOpacity: props.mini ? 0.35 : base.value === 'orto' ? 0.45 : 0.6 }, interactive: false }).addTo(capa)
+          }
+        }
         if (!props.mini) {
           capa.on('click', (e) => { L.DomEvent.stopPropagation(e); tocar({ ...t.ref, sup: t.superficie, uso: t.uso }, capa) })
-          capa.bindTooltip(t.nombre, { permanent: true, direction: 'center', className: 'cm-nombre' })
+          capa.bindTooltip(t.mal ? `⚠ ${t.nombre}` : t.nombre, { permanent: true, direction: 'center', className: t.mal ? 'cm-nombre mal' : 'cm-nombre' })
         }
         return capa
       })).addTo(map)
       etiquetas()
     }
     // Los nombres solo cuando se ven bien
-    const etiquetas = () => mias?.eachLayer(c => { const tt = c.getTooltip?.(); if (tt) c[map.getZoom() >= 15 ? 'openTooltip' : 'closeTooltip']() })
+    const etiquetas = () => mias?.eachLayer(c => { const tt = c.getTooltip?.(); if (tt) c[map.getZoom() >= 14 ? 'openTooltip' : 'closeTooltip']() })
 
     function tocar(p, capa) {
       const mia = miaDe(p)
@@ -254,7 +271,7 @@ export default {
     watch(() => props.foco, () => { if (map) { pintarMias(); encuadrar() } })
     watch(() => props.buscarAlAbrir, (v) => { if (v) abrirBusca() })
 
-    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, verTodas, dondeEstoy, abrirBusca, buscar, ha, usoDe }
+    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, cambiarLeyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, verTodas, dondeEstoy, abrirBusca, buscar, ha, usoDe }
   }
 }
 </script>
@@ -267,13 +284,15 @@ export default {
 .cm.mini .cm-map { height: 180px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-primary); }
 .cm-top { position: absolute; top: 10px; left: 60px; right: 10px; z-index: 2; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 .cm-top > :deep(*) { pointer-events: auto; }
-.cm-ctrl { position: absolute; right: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.cm-pill { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #fff; color: #1d2b1f; font: inherit; font-size: 15px; font-weight: 700; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
-.cm-redondos { display: flex; gap: 8px; }
-.cm-red { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 20px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
-.cm-pill:disabled { opacity: 0.7; }
-.cm-leyenda { position: absolute; left: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 12px; list-style: none; border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font-size: 14px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
-.cm-leyenda li { display: flex; align-items: center; gap: 8px; }
+.cm-ctrl { position: absolute; right: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cm-red { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #fff; color: #3c4043; font-size: 22px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.cm-yo { color: #1a73e8; }
+.cm-yo.buscando svg { animation: cm-gira 1.2s linear infinite; }
+@keyframes cm-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cm-yo.buscando svg { animation: none; opacity: 0.5; } }
+.cm-leyenda { position: absolute; left: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 0; padding: 8px 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.92); color: #1d2b1f; font: inherit; font-size: 13px; text-align: left; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); cursor: pointer; }
+.cm-leyenda.recogida { padding: 8px 12px; border-radius: 18px; font-weight: 700; }
+.cm-leyenda span { display: flex; align-items: center; gap: 7px; }
 .cm-ficha { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; margin: 0; padding: 14px 44px 14px 14px; border-radius: 16px; background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
 .cm-msg { font-size: 16px; padding-right: 44px; }
 .cm-ayuda { right: auto; max-width: calc(100% - 190px); padding-right: 14px; font-size: 15px; }
@@ -282,13 +301,16 @@ export default {
 .cm-lineas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .cm-l { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--bg-secondary); font-size: 14px; }
 .cm-l i, .cm-leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
-.cm-leyenda i.mal { background: transparent; border: 2px solid #e53935; }
+.cm-leyenda b.mal { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; background: #c62828; color: #fff; font-size: 10px; }
+.cm-leyenda i.mia { background: transparent; border: 3px solid #b000ff; }
+.cm-leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
 .cm-fila { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
 .cm-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); flex: 1; min-width: 0; }
 .cm-field input { min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 18px; }
 .cm-btn { min-height: 48px; width: 100%; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .cm-btn.corto { width: auto; padding: 0 16px; margin-bottom: 10px; }
 .cm-btn:disabled { opacity: 0.55; }
-:deep(.cm-nombre) { padding: 1px 6px; border: 0; border-radius: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; font-weight: 700; box-shadow: none; white-space: nowrap; }
+:deep(.cm-nombre) { padding: 1px 6px; border: 0; border-radius: 6px; background: #7a00b3; color: #fff; font-size: 12px; font-weight: 700; box-shadow: none; white-space: nowrap; }
 :deep(.cm-nombre)::before { display: none; }
+:deep(.cm-nombre.mal) { background: #c62828; }
 </style>

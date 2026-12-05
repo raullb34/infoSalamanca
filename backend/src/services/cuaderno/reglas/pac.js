@@ -173,8 +173,8 @@ function evaluar(plan, previas = {}) {
     const p2 = ant2.get(l.recintoId) || []
     if (p1.length) {
       const evitar = [...new Set(p1.filter(c => !c.plurianual).map(c => c.nombre.toLowerCase()))]
-      out.consejos.push(`En ${campaña - 1} hubo ${p1.map(c => c.nombre.toLowerCase()).join(' y ')}${evitar.length ? `: para que rote, cualquier cultivo menos ${evitar.join(' o ')}` : ''}.`)
-    } else out.consejos.push(`Falta qué hubo en ${campaña - 1}: sin eso no se puede comprobar la rotación.`)
+      out.consejos.push(`En ${campaña - 2}-${campaña - 1} hubo ${p1.map(c => c.nombre.toLowerCase()).join(' y ')}${evitar.length ? `: para que rote, cualquier cultivo menos ${evitar.join(' o ')}` : ''}.`)
+    } else out.consejos.push(`Falta qué hubo en ${campaña - 2}-${campaña - 1}: sin eso no se puede comprobar la rotación.`)
     if (l.c) {
       const r = rotacion(l, reglas)
       out.rota = r.rota

@@ -10,6 +10,7 @@
 // dos cambios de líneas distintas a la vez no se pierdan (se reintenta).
 const { newId } = require('./store')
 const pac = require('./reglas/pac')
+const { geometryArea, validGeometry } = require('./geo')
 
 const fail = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra })
 const TOLERANCIA = 1.005
@@ -88,8 +89,24 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
   }
 
   // ---------- Una línea: una parte de una tierra con su cultivo ----------
+  // Dibujo de la parte (opcional): tiene que caer dentro de la tierra; si lo hay, la superficie es la suya
+  function validarGeometria(g, recinto) {
+    if (g === undefined || g === null) return null
+    if (!validGeometry(g)) throw fail(400, 'El dibujo de la parte no es una superficie válida')
+    const pts = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat(2)
+    if (pts.length > 5000) throw fail(400, 'El dibujo de la parte tiene demasiados puntos')
+    const rp = recinto.geometria ? (recinto.geometria.type === 'Polygon' ? [recinto.geometria.coordinates] : recinto.geometria.coordinates).flat(2) : null
+    if (rp) {
+      const m = 0.0003 // ~25 m de margen
+      const [x0, x1, y0, y1] = [Math.min(...rp.map(p => p[0])) - m, Math.max(...rp.map(p => p[0])) + m, Math.min(...rp.map(p => p[1])) - m, Math.max(...rp.map(p => p[1])) + m]
+      if (pts.some(p => p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1)) throw fail(400, 'El dibujo de la parte se sale de la tierra')
+    }
+    return { type: g.type, coordinates: g.coordinates }
+  }
+
   function validarLinea(d, recinto, otras) {
-    const superficie = Number(d.superficie)
+    const geometria = validarGeometria(d.geometria, recinto)
+    const superficie = geometria ? geometryArea(geometria) : Number(d.superficie)
     if (!(superficie > 0)) throw fail(400, 'Indica las hectáreas de esta parte')
     const disponible = recinto.superficieOficial.valor
     const usadas = otras.filter(o => o.recintoId === recinto._id).reduce((s, o) => s + o.superficie, 0)
@@ -108,7 +125,7 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
       fechaLimite: /^\d{4}-\d{2}-\d{2}$/.test(String(d.seguro.fechaLimite || '')) ? d.seguro.fechaLimite : null
     } : { decision: null, linea: null, notas: null, fechaLimite: null }
     return {
-      recintoId: recinto._id, superficie: Math.round(superficie), cultivo, variedad: texto(d.variedad, 80),
+      recintoId: recinto._id, superficie: Math.round(superficie), geometria, cultivo, variedad: texto(d.variedad, 80),
       regimen: d.regimen === 'regadio' ? 'regadio' : 'secano',
       concesionAgua: d.regimen === 'regadio' && typeof d.concesionAgua === 'boolean' ? d.concesionAgua : null,
       acogida: d.acogida !== false, siembraDirecta: Boolean(d.siembraDirecta),

@@ -1,5 +1,7 @@
-// Colores de «Mi campo» por lo que lleva cada tierra (mapa, leyenda y fichas)
-export const COLORES = { cereal: '#f9a825', leguminosa: '#43a047', mejorante: '#26c6da', barbecho: '#a1887f', otro: '#ab47bc', nada: '#eceff1' }
+// Colores de «Mi campo» por lo que lleva cada tierra (mapa, leyenda y fichas). El morado queda para el borde de
+// mis tierras (MIA), que tiene que destacar sobre la ortofoto; el rojo, para las que tienen algo que revisar.
+export const MIA = '#b000ff'
+export const COLORES = { cereal: '#f9a825', leguminosa: '#43a047', mejorante: '#26c6da', barbecho: '#a1887f', otro: '#ec407a', nada: '#eceff1' }
 
 // Cultivo del catálogo → color
 export function colorDe(c) {

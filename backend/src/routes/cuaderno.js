@@ -23,6 +23,7 @@ const { mongoStore } = require('../services/cuaderno/store')
 const cuentas = require('../services/cuaderno/cuentas')
 const explotacion = require('../services/cuaderno/explotacion')
 const planes = require('../services/cuaderno/planes')
+const contadores = require('../services/cuaderno/contadores')
 const pac = require('../services/cuaderno/reglas/pac')
 const { exportarCsv } = require('../services/cuaderno/exportar')
 const { exportarPdf } = require('../services/cuaderno/pdf')
@@ -90,7 +91,7 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
     const ex = explotacion.createService(st, { fuenteSigpac: fuente })
     services = {
       cuentas: cuentas.createService(st, { webauthn: webauthn || webauthnDeEntorno(), verificar: verificar || verificarDeEntorno() }),
-      ex, planes: planes.createService(st, { explotacionDe: ex.explotacionDe })
+      ex, planes: planes.createService(st, { explotacionDe: ex.explotacionDe }), contadores: contadores.createService(st, { explotacionDe: ex.explotacionDe })
     }
     return services
   }
@@ -195,6 +196,15 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
   router.put(`${E}/planes/:campana/ecorregimenes`, h(req => req.svc.planes.guardarEcorregimenes(req.user, req.params.id, req.params.campana, req.body || {})))
   router.put(`${E}/planes/:campana/lineas/:lineaId`, h(req => req.svc.planes.guardarLinea(req.user, req.params.id, req.params.campana, req.params.lineaId, req.body || {})))
   router.delete(`${E}/planes/:campana/lineas/:lineaId`, h(req => req.svc.planes.borrarLinea(req.user, req.params.id, req.params.campana, req.params.lineaId, { version: req.query.version })))
+
+  // ---------- Contadores de agua (libro de lecturas) ----------
+  const C = `${E}/contadores/:cid`
+  router.get(`${E}/contadores`, h(req => req.svc.contadores.listar(req.user, req.params.id)))
+  router.post(`${E}/contadores`, h(req => req.svc.contadores.crear(req.user, req.params.id, req.body || {})))
+  router.patch(C, h(req => req.svc.contadores.editar(req.user, req.params.id, req.params.cid, req.body || {})))
+  router.delete(C, h(req => req.svc.contadores.borrar(req.user, req.params.id, req.params.cid)))
+  router.post(`${C}/lecturas`, h(req => req.svc.contadores.guardarLectura(req.user, req.params.id, req.params.cid, req.body || {})))
+  router.delete(`${C}/lecturas/:lid`, h(req => req.svc.contadores.borrarLectura(req.user, req.params.id, req.params.cid, req.params.lid)))
   router.get(`${E}/cuaderno`, h(req => req.svc.ex.cuaderno(req.user, req.params.id, { campaña: req.query.campaña || req.query.campana })))
   router.get(`${E}/cuaderno.pdf`, h(async (req, res) => {
     const c = await req.svc.ex.cuaderno(req.user, req.params.id, { campaña: req.query.campaña || req.query.campana })

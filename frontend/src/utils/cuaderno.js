@@ -74,6 +74,13 @@ export const api = {
   guardarLineaPlan: (e, campaña, id, d) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}`, { method: 'PUT', body: d }),
   borrarLineaPlan: (e, campaña, id, version) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}?version=${version}`, { method: 'DELETE' }),
   guardarEcorregimenes: (e, campaña, d) => call(`/explotaciones/${e}/planes/${campaña}/ecorregimenes`, { method: 'PUT', body: d }),
+  // Contadores de agua (libro de lecturas)
+  contadores: (e) => call(`/explotaciones/${e}/contadores`),
+  crearContador: (e, d) => call(`/explotaciones/${e}/contadores`, { method: 'POST', body: d }),
+  editarContador: (e, c, d) => call(`/explotaciones/${e}/contadores/${c}`, { method: 'PATCH', body: d }),
+  borrarContador: (e, c) => call(`/explotaciones/${e}/contadores/${c}`, { method: 'DELETE' }),
+  guardarLectura: (e, c, d) => call(`/explotaciones/${e}/contadores/${c}/lecturas`, { method: 'POST', body: d }),
+  borrarLectura: (e, c, l) => call(`/explotaciones/${e}/contadores/${c}/lecturas/${l}`, { method: 'DELETE' }),
   csvUrl: (e, campaña) => `${BASE}/explotaciones/${e}/cuaderno.csv?campaña=${campaña}`,
   pdfUrl: (e, campaña) => `${BASE}/explotaciones/${e}/cuaderno.pdf?campaña=${campaña}`
 }

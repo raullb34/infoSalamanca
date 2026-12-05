@@ -7,7 +7,7 @@
       <label v-if="sesion.usuario && explotacionId && vista !== 'cuenta'" class="cp-camp">
         <span class="vh">Campaña</span>
         <select :value="campaña" @change="cambiarCampaña(Number($event.target.value))">
-          <option v-for="c in [...campañasVisibles].reverse()" :key="c" :value="c">PAC {{ c }}{{ c === campañaPac ? '' : ' · lo que hubo' }}</option>
+          <option v-for="c in [...campañasVisibles].reverse()" :key="c" :value="c">{{ camp(c) }}{{ c === campañaPac ? '' : ' (hubo)' }}</option>
         </select>
       </label>
     </header>
@@ -92,15 +92,22 @@
               </div>
             </div>
             <p v-if="anteriorDe(tierra._id).length" class="cp-antes-box">
-              <strong>En {{ campaña - 1 }}:</strong> {{ anteriorDe(tierra._id).map(l => `${nombreCultivo(l.cultivo)} (${haTxt(l.superficie)})`).join(', ') }}
+              <strong>En {{ camp(campaña - 1) }}:</strong> {{ anteriorDe(tierra._id).map(l => `${nombreCultivo(l.cultivo)} (${haTxt(l.superficie)})`).join(', ') }}
             </p>
             <p v-else-if="campaña === campañaPac" class="cp-antes-box falta">
-              No sé qué hubo en {{ campaña - 1 }}. Apúntalo en la pestaña <button type="button" class="cp-link" @click="cambiarCampaña(campaña - 1)">{{ campaña - 1 }}</button>: sin eso no se puede comprobar la rotación.
+              No sé qué hubo en {{ camp(campaña - 1) }}. Apúntalo en <button type="button" class="cp-link" @click="cambiarCampaña(campaña - 1)">la campaña {{ camp(campaña - 1) }}</button>: sin eso no se puede comprobar la rotación.
             </p>
           </section>
 
-          <h2 class="cp-h2">{{ campaña === campañaPac ? `Qué va en ${campaña}` : `Qué hubo en ${campaña}` }}</h2>
-          <article v-for="d in borradoresDe(tierra._id)" :key="d.id" class="cp-card cp-linea" :class="{ sucio: d.sucio }">
+          <h2 class="cp-h2">{{ campaña === campañaPac ? `Qué va en ${camp(campaña)}` : `Qué hubo en ${camp(campaña)}` }}</h2>
+          <p v-if="repetible" class="cp-antes-box">
+            En {{ camp(campaña - 1) }} estaba dividida en {{ anteriorDe(tierra._id).length }} partes.
+            <button type="button" class="cp-link" @click="repetirDivision">Dividirla igual este año</button>
+          </p>
+          <article v-for="(d, i) in borradoresDe(tierra._id)" :key="d.id" class="cp-card cp-linea" :class="{ sucio: d.sucio }">
+            <p v-if="borradoresDe(tierra._id).length > 1 || d.geometria" class="cp-parte-tit">
+              <i :style="{ background: colorCultivo(d.cultivo) }"></i>Parte {{ i + 1 }}<small v-if="d.geometria"> · dibujada en el mapa</small>
+            </p>
             <label class="cp-field">Cultivo
               <select v-model="d.cultivo" @change="d.sucio = true">
                 <option :value="null">Sin decidir</option>
@@ -110,7 +117,7 @@
               </select>
             </label>
             <div class="cp-row">
-              <label class="cp-field">Hectáreas<input v-model="d.superficieHa" inputmode="decimal" @input="d.sucio = true"></label>
+              <label class="cp-field">Hectáreas<input v-model="d.superficieHa" inputmode="decimal" @input="cambiarHa(d)"></label>
               <button v-if="d.superficieHa !== haNum(libreEn(tierra, d.id))" type="button" class="cp-link" @click="d.superficieHa = haNum(libreEn(tierra, d.id)); d.sucio = true">Toda la que queda ({{ haTxt(libreEn(tierra, d.id)) }})</button>
             </div>
 
@@ -158,14 +165,22 @@
               <button v-else type="button" class="cp-link" @click="descartar(d)">Descartar</button>
             </div>
           </article>
-          <button v-if="libreEn(tierra) > 100" type="button" class="cp-btn sec ancho" @click="nuevaLinea(tierra)">＋ {{ borradoresDe(tierra._id).length ? 'Otro cultivo en esta tierra' : 'Apuntar el cultivo' }} ({{ haTxt(libreEn(tierra)) }} libres)</button>
+          <p v-if="borradoresDe(tierra._id).some(d => d.geoQuitada)" class="cp-muted">Al cambiar a mano las hectáreas de una parte dibujada se quita su dibujo (cuentan las hectáreas que pongas).</p>
+          <button v-if="borradoresDe(tierra._id).filter(d => d.sucio).length > 1" type="button" class="cp-btn ancho" :disabled="ocupado" @click="guardarTodo(tierra)">Guardar todas las partes</button>
+          <div class="cp-partir">
+            <button v-if="libreEn(tierra) > 100" type="button" class="cp-btn sec" @click="nuevaLinea(tierra)">＋ {{ borradoresDe(tierra._id).length ? 'Otro cultivo, poniendo hectáreas' : 'Apuntar el cultivo' }} ({{ haTxt(libreEn(tierra)) }} libres)</button>
+            <button v-if="tierra.geometria" type="button" class="cp-btn sec" @click="dividiendo = true">✂️ Dividir en dos en el mapa</button>
+          </div>
+
+          <CampoContadores :explotacion-id="explotacionId" :recinto-id="tierra._id" :recintos="recintos" :contadores="contadores" :nombre-de="nombreTierra" :ocupado="ocupado" :run="run" @actualizar="contadores = $event" />
+          <CampoDividir v-if="dividiendo" :geometria="tierra.geometria" :nombre="nombreTierra(tierra)" @cancelar="dividiendo = false" @hecho="aplicarDivision" />
         </template>
 
         <!-- ───────── Cómo va la campaña ───────── -->
         <template v-else-if="vista === 'campana'">
           <section v-if="campaña !== campañaPac" class="cp-card">
-            <p>En {{ campaña }} solo se apunta lo que hubo (sirve para comprobar la rotación de {{ campaña + 1 }}).</p>
-            <button type="button" class="cp-btn" @click="cambiarCampaña(campañaPac)">Ver la campaña {{ campañaPac }}</button>
+            <p>En {{ camp(campaña) }} solo se apunta lo que hubo (sirve para comprobar la rotación de {{ camp(campaña + 1) }}).</p>
+            <button type="button" class="cp-btn" @click="cambiarCampaña(campañaPac)">Ver la campaña {{ camp(campañaPac) }}</button>
           </section>
           <template v-else-if="ev">
             <section class="cp-card">
@@ -238,6 +253,18 @@
               <button type="button" class="cp-btn sec" @click="imprimir">🖨️ Imprimir o guardar en PDF</button>
             </section>
           </template>
+          <!-- Agua de los contadores, para la Confederación -->
+          <section v-if="contadores.length" class="cp-card">
+            <h2>💧 Agua de riego</h2>
+            <p class="cp-muted">Lo gastado cada año según las lecturas. El volumen de cada año se comunica a la Confederación Hidrográfica del Duero, en m³, a primeros del año siguiente.</p>
+            <table class="cp-agua">
+              <thead><tr><th>Contador</th><th v-for="y in añosAgua" :key="y">{{ y }}</th></tr></thead>
+              <tbody>
+                <tr v-for="c in contadores" :key="c._id"><td>{{ c.nombre }}</td><td v-for="y in añosAgua" :key="y">{{ c.resumen.porAño[y] !== undefined ? `${num(c.resumen.porAño[y])} m³` : '—' }}</td></tr>
+                <tr v-if="contadores.length > 1" class="total"><td>Total</td><td v-for="y in añosAgua" :key="y">{{ num(contadores.reduce((s, c) => s + (c.resumen.porAño[y] || 0), 0)) }} m³</td></tr>
+              </tbody>
+            </table>
+          </section>
         </template>
 
         <!-- ───────── Mi cuenta ───────── -->
@@ -281,9 +308,9 @@
 
     <!-- Para imprimir: el plan de la campaña en una tabla -->
     <section v-if="plan && ev" class="cp-print">
-      <h1>Plan PAC {{ campaña }} · {{ explotacionNombre }}</h1>
+      <h1>Plan PAC {{ camp(campaña) }} · {{ explotacionNombre }}</h1>
       <table>
-        <thead><tr><th>Tierra</th><th>Pol./Parc./Rec.</th><th>{{ campaña - 1 }}</th><th>Cultivo {{ campaña }}</th><th>Ha</th><th>Riego</th><th>Ecorrégimen</th><th>Seguro</th></tr></thead>
+        <thead><tr><th>Tierra</th><th>Pol./Parc./Rec.</th><th>{{ camp(campaña - 1) }}</th><th>Cultivo {{ camp(campaña) }}</th><th>Ha</th><th>Riego</th><th>Ecorrégimen</th><th>Seguro</th></tr></thead>
         <tbody>
           <tr v-for="l in lineasOrdenadas" :key="l.id">
             <td>{{ nombreTierraId(l.recintoId) }}</td><td>{{ refCorta(l.recintoId) }}</td>
@@ -310,8 +337,10 @@ import { api, sesion, comprobarSesion, red } from '@/utils/cuaderno'
 import CuentaEntrar from '@/components/CuentaEntrar.vue'
 import { colorDe } from './colores'
 import CampoInstalar from './CampoInstalar.vue'
+import CampoContadores from './CampoContadores.vue'
 // El mapa (Leaflet y la ortofoto) solo se carga cuando se abre
 const CampoMapa = defineAsyncComponent(() => import('./CampoMapa.vue'))
+const CampoDividir = defineAsyncComponent(() => import('./CampoDividir.vue'))
 
 const HA = 10000
 const ICONO = { ok: '✔', falla: '✖', faltan_datos: '?', info: 'ℹ' }
@@ -324,7 +353,7 @@ const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-
 
 export default {
   name: 'CampoApp',
-  components: { CuentaEntrar, CampoMapa, CampoInstalar },
+  components: { CuentaEntrar, CampoMapa, CampoInstalar, CampoContadores, CampoDividir },
   setup() {
     // Como en los visores SIGPAC: se abre en el mapa
     const vista = ref('mapa')
@@ -346,6 +375,8 @@ export default {
     const aliasEdit = ref('')
     const sesiones = ref([])
     const focoMapa = ref(null)
+    const contadores = ref([])
+    const dividiendo = ref(false)
     const buscarEnMapa = ref(false)
 
     const run = async (fn) => {
@@ -373,8 +404,9 @@ export default {
     async function cargarTodo() {
       cargando.value = true
       try {
-        const [rs, cat] = await Promise.all([api.recintos(explotacionId.value), catalogo.value.length ? catalogo.value : api.catalogoCultivos()])
+        const [rs, cat, cs] = await Promise.all([api.recintos(explotacionId.value), catalogo.value.length ? catalogo.value : api.catalogoCultivos(), api.contadores(explotacionId.value).catch(() => [])])
         recintos.value = rs
+        contadores.value = cs
         catalogo.value = cat
         await cargarPlanes()
       } catch (e) { error.value = e.message } finally { cargando.value = false }
@@ -435,7 +467,7 @@ export default {
     const haTxt = (m2) => `${(m2 / HA).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`
     const parseHa = (s) => Number(String(s || '').replace(/\./g, '').replace(',', '.'))
     function aBorrador(l) {
-      return { ...structuredClone(l), superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
+      return { ...structuredClone(l), geometria: l.geometria || null, superficieGuardada: l.superficie, superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
     }
     const borradoresDe = (rid) => Object.values(borradores).filter(d => d.recintoId === rid).sort((a, b) => (a.version ? 0 : 1) - (b.version ? 0 : 1))
     // Superficie libre en la tierra (sin contar la línea `excepto`)
@@ -456,7 +488,7 @@ export default {
       if (!(superficie > 0)) { error.value = 'Pon las hectáreas (por ejemplo 3,90).'; return }
       await run(async () => {
         try {
-          const body = { recintoId: d.recintoId, superficie, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
+          const body = { recintoId: d.recintoId, superficie, geometria: d.geometria || null, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
           const version = versionForzada ?? d.version
           const r = await api.guardarLineaPlan(explotacionId.value, campaña.value, d.id, version ? { ...body, version } : body)
           borradores[d.id] = aBorrador(r.linea)
@@ -466,6 +498,41 @@ export default {
           throw e
         }
       })
+    }
+    // Hectáreas a mano: si la parte estaba dibujada, el dibujo ya no vale
+    function cambiarHa(d) {
+      d.sucio = true
+      if (d.geometria) { d.geometria = null; d.geoQuitada = true }
+    }
+    // Varias partes a la vez: primero las que encogen, para que en ningún momento sumen más que la tierra
+    async function guardarTodo(r) {
+      const sucios = borradoresDe(r._id).filter(d => d.sucio)
+        .sort((a, b) => (parseHa(a.superficieHa) * HA - (a.superficieGuardada || 0)) - (parseHa(b.superficieHa) * HA - (b.superficieGuardada || 0)))
+      for (const d of sucios) {
+        error.value = ''
+        await guardarLinea(d)
+        if (error.value || d.conflicto) return
+      }
+    }
+    // Lo que sale de «Dividir en dos en el mapa»: la parte 1 a la primera línea y la 2 a la segunda
+    function aplicarDivision([A, B]) {
+      dividiendo.value = false
+      const r = tierra.value
+      let ds = borradoresDe(r._id)
+      if (ds.length > 2) { error.value = 'Esta tierra tiene más de dos partes: quita las que sobran antes de dividirla en el mapa.'; return }
+      while (ds.length < 2) { nuevaLinea(r); ds = borradoresDe(r._id) }
+      ;[A, B].forEach((x, i) => Object.assign(ds[i], { geometria: x.geometria, superficieHa: haNum(x.superficie), sucio: true, geoQuitada: false }))
+    }
+    // Como el año anterior: mismas partes (dibujo y hectáreas), sin cultivo
+    const repetible = computed(() => tierra.value && campaña.value === campañaPac && anteriorDe(tierra.value._id).length > 1 && !lineasDe(tierra.value._id).length)
+    function repetirDivision() {
+      const r = tierra.value
+      for (const d of borradoresDe(r._id)) if (!d.version) delete borradores[d.id]
+      for (const l of anteriorDe(r._id)) {
+        nuevaLinea(r)
+        const d = borradoresDe(r._id).filter(x => !x.version).pop()
+        Object.assign(d, { superficieHa: haNum(l.superficie), geometria: l.geometria || null, regimen: l.regimen })
+      }
     }
     function usarActual(d) { borradores[d.id] = aBorrador(d.conflicto) }
     const borrarLinea = (d) => run(async () => {
@@ -505,7 +572,7 @@ export default {
       const comps = [...Object.values(ev.value.tipos).flatMap(t => t.comprobaciones), ...(ev.value.biodiversidad || []), ev.value.bcam7]
       const fallan = comps.filter(c => c.estado === 'falla').length
       const faltan = comps.filter(c => c.estado === 'faltan_datos').length + (recintosSinPlan.value.length ? 1 : 0)
-      if (!plan.value?.lineas.length) return { clase: 'info', ico: 'ℹ', titulo: `Campaña ${campañaPac}`, texto: 'Apunta qué va en cada tierra y te digo si cumples la rotación y las mejorantes.' }
+      if (!plan.value?.lineas.length) return { clase: 'info', ico: 'ℹ', titulo: `Campaña ${camp(campañaPac)}`, texto: 'Apunta qué va en cada tierra y te digo si cumples la rotación y las mejorantes.' }
       if (fallan) return { clase: 'falla', ico: '✖', titulo: `${fallan} ${fallan === 1 ? 'cosa' : 'cosas'} por arreglar`, texto: 'Mira qué falta y en qué tierras podría ir.' }
       if (faltan) return { clase: 'faltan_datos', ico: '?', titulo: 'Faltan datos', texto: 'Sin lo que hubo el año pasado, o con tierras sin decidir, no puedo comprobarlo todo.' }
       return { clase: 'ok', ico: '✔', titulo: 'Todo en orden', texto: 'Con este plan se cumple lo que he podido comprobar.' }
@@ -527,9 +594,15 @@ export default {
       return {
         id: r._id, ref: r.ref, geometria: r.geometria, nombre: nombreTierra(r), superficie: r.superficieOficial.valor, uso: r.uso?.codigo,
         color: colorDe(cat(ls[0]?.cultivo)), mal: ls.some(l => estadoLinea(l) === 'mal'),
-        lineas: ls.map(l => ({ nombre: nombreCultivo(l.cultivo) || 'Sin decidir', superficie: l.superficie, color: colorDe(cat(l.cultivo)) }))
+        lineas: ls.map(l => ({ nombre: nombreCultivo(l.cultivo) || 'Sin decidir', superficie: l.superficie, color: colorDe(cat(l.cultivo)) })),
+        partes: ls.filter(l => l.geometria).map(l => ({ geometria: l.geometria, color: colorDe(cat(l.cultivo)) }))
       }
     }))
+    // La campaña se nombra por sus dos años: la 2027 es la que se siembra en otoño de 2026 y se cosecha en 2027
+    const camp = (c) => `${c - 1}-${c}`
+    const colorCultivo = (id) => colorDe(catalogo.value.find(c => c.id === id))
+    const num = (v) => Number(v).toLocaleString('es-ES', { maximumFractionDigits: 1 })
+    const añosAgua = computed(() => { const y = new Date().getFullYear(); return [y - 1, y] })
     function verEnMapa(id, buscar = false) { focoMapa.value = id; buscarEnMapa.value = buscar; vista.value = 'mapa'; window.scrollTo(0, 0) }
 
     // ---------- Cuenta ----------
@@ -548,10 +621,10 @@ export default {
 
     return {
       vista, error, cargando, ocupado, sesion, red, explotaciones, explotacionId, nuevaExplotacion, recintos, campaña, campañaPac, campañasVisibles, plan, ev, explotacionNombre,
-      tierra, aliasEdit, sesiones, buscarEnMapa, volver, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
+      tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
-      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
       ICONO, USOS, SEGUROS, PRACTICAS
     }
   }
@@ -639,6 +712,14 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-antes-box { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg-secondary); font-size: 15px; }
 .cp-antes-box.falta { background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); }
 
+.cp-parte-tit { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-weight: 700; }
+.cp-parte-tit i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); }
+.cp-parte-tit small { color: var(--text-secondary); font-weight: 400; }
+.cp-partir { display: flex; flex-direction: column; gap: 8px; }
+.cp-agua { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cp-agua th, .cp-agua td { padding: 6px 4px; border-bottom: 1px solid var(--border-primary); text-align: right; }
+.cp-agua th:first-child, .cp-agua td:first-child { text-align: left; }
+.cp-agua tr.total td { font-weight: 700; }
 .cp-linea.sucio { border-color: var(--primary-color); }
 .cp-aviso { margin: -4px 0 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); font-size: 14px; }
 .cp-consejos { margin: 4px 0 10px; padding-left: 20px; font-size: 15px; color: var(--text-secondary); }

@@ -84,6 +84,17 @@ test('Plan PAC: dos teléfonos con la misma cuenta, conflicto, historial y permi
     assert.strictEqual(choque.status, 409)
     assert.strictEqual(choque.data.conflicto.actual.seguro.decision, 'si')
 
+    // Una parte dibujada: la mitad oeste de la tierra 2; la superficie sale del dibujo
+    const x0 = -5.2 + 2 * 0.01
+    const mitad = { type: 'Polygon', coordinates: [[[x0, 40.94], [x0 + 0.0015, 40.94], [x0 + 0.0015, 40.943], [x0, 40.943], [x0, 40.94]]] }
+    const dib = await movil1(`${E}/planes/2028/lineas/g1`, { method: 'PUT', body: { recintoId: r2._id, superficie: 1, cultivo: 'girasol', geometria: mitad } })
+    assert.strictEqual(dib.status, 200)
+    assert.ok(Math.abs(dib.data.linea.superficie - 42050) < 200, String(dib.data.linea.superficie))
+    assert.strictEqual(dib.data.linea.geometria.type, 'Polygon')
+    const lejos = { type: 'Polygon', coordinates: [[[-4, 41], [-3.99, 41], [-3.99, 41.01], [-4, 41]]] }
+    assert.strictEqual((await movil1(`${E}/planes/2028/lineas/g2`, { method: 'PUT', body: { recintoId: r2._id, cultivo: 'trigo', geometria: lejos } })).status, 400)
+    assert.strictEqual((await movil1(`${E}/planes/2028/lineas/g3`, { method: 'PUT', body: { recintoId: r2._id, cultivo: 'trigo', geometria: { type: 'Point', coordinates: [0, 0] } } })).status, 400)
+
     // Regadío en la tierra 2 (con coeficiente) y ecorregímenes
     await movil1(`${E}/planes/2027/lineas/p4`, { method: 'PUT', body: { recintoId: r2._id, superficie: 50000, cultivo: 'trigo', regimen: 'regadio' } })
     await movil1(`${E}/planes/2027/ecorregimenes`, { method: 'PUT', body: { secano: 'rotacion', regadio: 'rotacion' } })
@@ -92,7 +103,7 @@ test('Plan PAC: dos teléfonos con la misma cuenta, conflicto, historial y permi
 
     const { data } = await movil2(`${E}/planes/2027`)
     assert.strictEqual(data.plan.lineas.length, 3)
-    assert.deepStrictEqual(data.campañas, [2027, 2026])
+    assert.deepStrictEqual(data.campañas, [2028, 2027, 2026])
     const ev = data.evaluacion
     // Secano: veza 4 ha sobre cebada → rota 100 %, mejorantes y leguminosas 100 %
     assert.strictEqual(ev.tipos.secano.comprobaciones.find(c => c.id === 'rotacion').estado, 'ok')
