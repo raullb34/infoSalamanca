@@ -169,7 +169,7 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
   router.delete('/cuenta/sesiones/:sid', h(req => req.svc.cuentas.cerrarSesion(req.user, req.params.sid)))
 
   // Catálogo de cultivos para el plan (público: no hay nada privado)
-  router.get('/catalogo/cultivos', h(async () => pac.CULTIVOS.map(c => ({ id: c.id, nombre: c.nombre, sinonimos: c.sinonimos, mejorante: c.mejorante, leguminosa: c.leguminosa, plurianual: c.plurianual, tipo: c.tipo, espacio: c.espacio || null }))))
+  router.get('/catalogo/cultivos', h(async () => pac.CULTIVOS.map(c => ({ id: c.id, nombre: c.nombre, familia: c.familia, sinonimos: c.sinonimos, mejorante: c.mejorante, leguminosa: c.leguminosa, plurianual: c.plurianual, tipo: c.tipo, espacio: c.espacio || null }))))
 
   // ---------- Explotación ----------
   const E = '/explotaciones/:id'

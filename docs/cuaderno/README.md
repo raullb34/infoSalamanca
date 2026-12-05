@@ -171,6 +171,10 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   son el historial; cada tierra dice qué se puede sembrar para que rote.
 - Varios teléfonos con la misma cuenta: «Mis dispositivos» (nombre del teléfono, último uso, cerrar su sesión);
   versión por línea y 409 con lo que hay ahora si dos teléfonos cambian lo mismo.
+- Mapa (`src/campo/CampoMapa.vue`, Leaflet, se carga al abrirlo): ortofoto del PNOA o mapa del IGN con los recintos
+  del SIGPAC del pueblo y mis tierras coloreadas por el cultivo de la campaña (borde rojo si hay algo que revisar);
+  tocar un recinto ajeno permite guardarlo como mío; «¿Dónde estoy?» dice en qué recinto estás (y si es tuyo). Cada
+  tierra se ve sobre la ortofoto en su ficha.
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).
 - Pruebas: `reglas-pac.test.js` (12 casos) y `planes.test.js` (dos teléfonos, conflicto, permisos, cerrar sesión);
   en el navegador a 390 px con datos inventados.

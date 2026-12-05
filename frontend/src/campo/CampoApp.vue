@@ -82,11 +82,17 @@
           </section>
         </template>
 
+        <!-- ───────── Mapa ───────── -->
+        <template v-else-if="vista === 'mapa'">
+          <CampoMapa :tierras="tierrasMapa" :campaña="campaña" :foco="focoMapa" :ocupado="ocupado" @abrir="abrirTierra" @guardar="(f, alias) => guardarRecinto(f, alias)" />
+        </template>
+
         <!-- ───────── Una tierra ───────── -->
         <template v-else-if="vista === 'tierra' && tierra">
           <section class="cp-card">
+            <CampoMapa v-if="tierra.geometria" :key="tierra._id" mini :tierras="tierrasMapa" :foco="tierra._id" />
+            <button v-if="tierra.geometria" type="button" class="cp-link" @click="verEnMapa(tierra._id)">🗺️ Ver en el mapa, con las de alrededor</button>
             <div class="cp-tierra-head">
-              <svg class="cp-silueta" viewBox="0 0 100 100" aria-hidden="true"><path :d="silueta(tierra.geometria)" /></svg>
               <div>
                 <label class="cp-field cp-alias">Nombre
                   <input v-model="aliasEdit" type="text" maxlength="80" :placeholder="`Parcela ${tierra.ref.par}`" @change="guardarAlias">
@@ -277,6 +283,7 @@
 
     <nav v-if="sesion.usuario && explotacionId" class="cp-tabs" aria-label="Secciones">
       <button type="button" :aria-current="vista === 'tierras' || vista === 'tierra' ? 'page' : null" @click="vista = 'tierras'"><span aria-hidden="true">🌾</span>Mis tierras</button>
+      <button type="button" :aria-current="vista === 'mapa' ? 'page' : null" @click="verEnMapa(null)"><span aria-hidden="true">🗺️</span>Mapa</button>
       <button type="button" :aria-current="vista === 'campana' ? 'page' : null" @click="vista = 'campana'"><span aria-hidden="true">{{ resumen?.ico || '✔' }}</span>Campaña</button>
       <button type="button" :aria-current="vista === 'cuenta' ? 'page' : null" @click="abrirCuenta"><span aria-hidden="true">👤</span>Cuenta</button>
     </nav>
@@ -307,9 +314,12 @@
 </template>
 
 <script>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue'
 import { api, sesion, comprobarSesion, red } from '@/utils/cuaderno'
 import CuentaEntrar from '@/components/CuentaEntrar.vue'
+import { colorDe } from './colores'
+// El mapa (Leaflet y la ortofoto) solo se carga cuando se abre
+const CampoMapa = defineAsyncComponent(() => import('./CampoMapa.vue'))
 
 const HA = 10000
 const ICONO = { ok: '✔', falla: '✖', faltan_datos: '?', info: 'ℹ' }
@@ -322,7 +332,7 @@ const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-
 
 export default {
   name: 'CampoApp',
-  components: { CuentaEntrar },
+  components: { CuentaEntrar, CampoMapa },
   setup() {
     const vista = ref('tierras')
     const error = ref('')
@@ -342,6 +352,7 @@ export default {
     const aliasEdit = ref('')
     const sesiones = ref([])
     const busca = reactive({ pol: '501', par: '', resultados: [], hecho: false, alias: '' })
+    const focoMapa = ref(null)
 
     const run = async (fn) => {
       ocupado.value = true
@@ -427,8 +438,8 @@ export default {
       })
     }
     const yaGuardado = (f) => recintos.value.find(r => r.ref.pol === f.pol && r.ref.par === f.par && r.ref.rec === f.rec)
-    const guardarRecinto = (f) => run(async () => {
-      const r = await api.guardarRecinto(explotacionId.value, { ine: '37022', ref: { agr: f.agr, zona: f.zona, pol: f.pol, par: f.par, rec: f.rec }, alias: busca.alias.trim() || null })
+    const guardarRecinto = (f, alias = busca.alias) => run(async () => {
+      const r = await api.guardarRecinto(explotacionId.value, { ine: '37022', ref: { agr: f.agr, zona: f.zona, pol: f.pol, par: f.par, rec: f.rec }, alias: alias?.trim() || null })
       recintos.value = [...recintos.value.filter(x => x._id !== r._id), r]
       Object.assign(busca, { par: '', resultados: [], hecho: false, alias: '' })
       abrirTierra(r._id)
@@ -523,6 +534,19 @@ export default {
       await cargarPlanes()
     })
 
+    // ---------- Mapa ----------
+    // Mis tierras para el mapa, coloreadas por el cultivo que más superficie ocupa en la campaña
+    const tierrasMapa = computed(() => recintos.value.map(r => {
+      const ls = [...lineasDe(r._id)].sort((a, b) => b.superficie - a.superficie)
+      const cat = (id) => catalogo.value.find(c => c.id === id)
+      return {
+        id: r._id, ref: r.ref, geometria: r.geometria, nombre: nombreTierra(r), superficie: r.superficieOficial.valor, uso: r.uso?.codigo,
+        color: colorDe(cat(ls[0]?.cultivo)), mal: ls.some(l => estadoLinea(l) === 'mal'),
+        lineas: ls.map(l => ({ nombre: nombreCultivo(l.cultivo) || 'Sin decidir', superficie: l.superficie, color: colorDe(cat(l.cultivo)) }))
+      }
+    }))
+    function verEnMapa(id) { focoMapa.value = id; vista.value = 'mapa'; window.scrollTo(0, 0) }
+
     // ---------- Cuenta ----------
     const codigoBonito = (c) => `${c.slice(0, 3)} ${c.slice(3)}`
     const fecha = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -530,20 +554,6 @@ export default {
     const cerrarSesion = (s) => run(async () => { await api.cerrarSesion(s.id); sesiones.value = await api.sesiones() })
     const salir = () => run(async () => { await api.salir(); sesion.usuario = null; explotacionId.value = null; datos.value = null })
 
-    // Silueta del recinto (proyección local, sin mapa)
-    function silueta(g) {
-      if (!g) return ''
-      const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
-      const pts = polys.flat(2)
-      if (!pts.length) return ''
-      const lat0 = pts.reduce((s, p) => s + p[1], 0) / pts.length
-      const k = Math.cos(lat0 * Math.PI / 180)
-      const xs = pts.map(p => p[0] * k), ys = pts.map(p => p[1])
-      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-      const esc = 90 / Math.max(x1 - x0, y1 - y0)
-      const ox = 50 - (x1 - x0) * esc / 2, oy = 50 - (y1 - y0) * esc / 2
-      return polys.map(poly => poly.map(ring => ring.map((p, i) => `${i ? 'L' : 'M'}${(ox + (p[0] * k - x0) * esc).toFixed(1)},${(oy + (y1 - p[1]) * esc).toFixed(1)}`).join('') + 'Z').join('')).join('')
-    }
     const imprimir = () => window.print()
 
     onMounted(async () => {
@@ -556,7 +566,7 @@ export default {
       tierra, aliasEdit, busca, sesiones, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, buscarRecintos, yaGuardado, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
-      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, silueta, imprimir,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa,
       ICONO, USOS, SEGUROS, PRACTICAS
     }
   }
@@ -637,8 +647,7 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-res li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-primary); }
 
 .cp-tierra-head { display: flex; gap: 14px; align-items: flex-start; }
-.cp-silueta { flex: 0 0 84px; width: 84px; height: 84px; }
-.cp-silueta path { fill: color-mix(in srgb, var(--primary-color) 25%, transparent); stroke: var(--primary-color); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cp-tierra-head { margin-top: 6px; }
 .cp-alias { margin-bottom: 6px; }
 .cp-antes-box { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg-secondary); font-size: 15px; }
 .cp-antes-box.falta { background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); }
