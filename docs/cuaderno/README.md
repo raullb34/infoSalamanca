@@ -175,6 +175,10 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   del SIGPAC del pueblo y mis tierras coloreadas por el cultivo de la campaña (borde rojo si hay algo que revisar);
   tocar un recinto ajeno permite guardarlo como mío; «¿Dónde estoy?» dice en qué recinto estás (y si es tuyo). Cada
   tierra se ve sobre la ortofoto en su ficha.
+- Como los visores SIGPAC del móvil, se abre en el mapa a pantalla completa: «🔍 Buscar» por polígono y parcela,
+  «📍 Dónde estoy», tocar un recinto y «Es mía» para guardarlo (se sigue en el mapa para marcar varias). La lista
+  de tierras ya no lleva formulario; la campaña se elige arriba. Botón «Instalar» (`src/campo/instalar.js`: el aviso
+  del navegador en Android; en el iPhone, los pasos de Safari), también en «Cuenta».
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).
 - Pruebas: `reglas-pac.test.js` (12 casos) y `planes.test.js` (dos teléfonos, conflicto, permisos, cerrar sesión);
   en el navegador a 390 px con datos inventados.

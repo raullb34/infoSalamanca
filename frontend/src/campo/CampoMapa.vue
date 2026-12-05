@@ -3,18 +3,38 @@
     <div ref="mapEl" class="cm-map" :aria-label="mini ? 'La tierra sobre la ortofoto' : 'Mapa de mis tierras'" role="region"></div>
 
     <template v-if="!mini">
-      <div class="cm-ctrl">
-        <div class="cm-base" role="group" aria-label="Fondo">
-          <button v-for="b in BASES" :key="b.id" type="button" :aria-pressed="base === b.id" @click="setBase(b.id)">{{ b.label }}</button>
-        </div>
-        <button type="button" class="cm-gps" :disabled="localizando" @click="dondeEstoy">{{ localizando ? 'Buscando…' : '📍 ¿Dónde estoy?' }}</button>
-        <button v-if="tierras.length" type="button" class="cm-gps" @click="verTodas">Mis tierras</button>
-      </div>
+      <!-- Arriba: lo que pone el padre (estado de la campaña, instalar) -->
+      <div class="cm-top"><slot name="arriba" /></div>
 
-      <!-- Ficha de lo tocado -->
-      <section v-if="sel" class="cm-ficha" role="dialog" aria-label="Recinto">
+      <div v-show="!busca.abierta && !sel" class="cm-ctrl">
+        <div class="cm-redondos">
+          <button v-if="tierras.length" type="button" class="cm-red" aria-label="Ver todas mis tierras" title="Ver todas mis tierras" @click="verTodas">🌾</button>
+          <button type="button" class="cm-red" :aria-label="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" :title="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" @click="setBase(base === 'orto' ? 'mapa' : 'orto')">{{ base === 'orto' ? '🗺️' : '🛰️' }}</button>
+          <button type="button" class="cm-red" aria-label="Qué significa cada color" title="Qué significa cada color" :aria-expanded="leyenda" @click="leyenda = !leyenda">🎨</button>
+        </div>
+        <button type="button" class="cm-pill" :disabled="localizando" @click="dondeEstoy">{{ localizando ? '⏳ Buscando…' : '📍 Dónde estoy' }}</button>
+        <button type="button" class="cm-pill" @click="abrirBusca">🔍 Buscar</button>
+      </div>
+      <ul v-if="leyenda" class="cm-leyenda" aria-label="Qué significa cada color">
+        <li v-for="c in LEYENDA" :key="c.t"><i :style="{ background: c.color }"></i>{{ c.t }}</li>
+        <li><i class="mal"></i>Hay algo que revisar</li>
+      </ul>
+
+      <!-- Abajo: una sola hoja cada vez -->
+      <section v-if="busca.abierta" class="cm-ficha" aria-label="Buscar una parcela">
+        <button type="button" class="cm-x" aria-label="Cerrar" @click="busca.abierta = false">✕</button>
+        <strong>Buscar por polígono y parcela</strong>
+        <div class="cm-fila">
+          <label class="cm-field">Polígono<input v-model.trim="busca.pol" inputmode="numeric" maxlength="4"></label>
+          <label class="cm-field">Parcela<input ref="parEl" v-model.trim="busca.par" inputmode="numeric" maxlength="6" @keyup.enter="buscar"></label>
+          <button type="button" class="cm-btn corto" :disabled="!busca.pol || !busca.par" @click="buscar">Buscar</button>
+        </div>
+        <p v-if="busca.msg" class="cm-sub">{{ busca.msg }}</p>
+      </section>
+      <section v-else-if="sel" class="cm-ficha" aria-label="Recinto">
         <button type="button" class="cm-x" aria-label="Cerrar" @click="cerrarFicha">✕</button>
         <p v-if="sel.duda" class="cm-sub">📍 Estás cerca de una linde: comprueba que es esta.</p>
+        <p v-if="sel.varios" class="cm-sub">Esta parcela tiene {{ sel.varios }} recintos: si no es este, toca el tuyo.</p>
         <template v-if="sel.mia">
           <strong>{{ sel.mia.nombre }}</strong>
           <p class="cm-sub">Pol. {{ sel.p.pol }} · Parc. {{ sel.p.par }} · Rec. {{ sel.p.rec }} · {{ ha(sel.p.sup) }}</p>
@@ -27,17 +47,15 @@
         <template v-else>
           <strong>Pol. {{ sel.p.pol }} · Parc. {{ sel.p.par }} · Rec. {{ sel.p.rec }}</strong>
           <p class="cm-sub">{{ usoDe(sel.p.uso).nombre }} · {{ ha(sel.p.sup) }}<template v-if="sel.p.reg > 0"> · regadío {{ sel.p.reg }} %</template></p>
-          <label class="cm-field">Nombre (como la llamas tú)<input v-model="alias" type="text" maxlength="80" placeholder="p. ej. Camino del Monte"></label>
-          <button type="button" class="cm-btn" :disabled="ocupado" @click="$emit('guardar', sel.p, alias)">Es mía: guardarla</button>
+          <template v-if="guardando">
+            <label class="cm-field">¿Cómo la llamas?<input v-model="alias" type="text" maxlength="80" placeholder="p. ej. Camino del Monte"></label>
+            <button type="button" class="cm-btn" :disabled="ocupado" @click="$emit('guardar', sel.p, alias)">Guardar en mis tierras</button>
+          </template>
+          <button v-else type="button" class="cm-btn" @click="guardando = true">Es mía</button>
         </template>
       </section>
       <p v-else-if="gpsMsg" class="cm-ficha cm-msg" role="status">{{ gpsMsg }} <button type="button" class="cm-x" aria-label="Cerrar" @click="gpsMsg = ''">✕</button></p>
-
-      <ul class="cm-leyenda" aria-label="Leyenda">
-        <li v-for="c in LEYENDA" :key="c.t"><i :style="{ background: c.color }"></i>{{ c.t }}</li>
-        <li><i class="mal"></i>Revisar</li>
-      </ul>
-      <p class="cm-atr">Ortofoto y mapa: PNOA e IGN (CC BY 4.0). Recintos: SIGPAC.</p>
+      <p v-else-if="!tierras.length" class="cm-ficha cm-msg cm-ayuda">Toca tu tierra en el mapa, o búscala con <strong>🔍 Buscar</strong>, y guárdala. Así con todas.</p>
     </template>
   </div>
 </template>
@@ -45,7 +63,7 @@
 <script>
 // Mapa de «Mi campo»: la ortofoto del PNOA (o el mapa del IGN) con los recintos del SIGPAC del pueblo y mis tierras
 // coloreadas por lo que llevan en la campaña. En modo `mini`, solo una tierra sobre la ortofoto, sin tocar.
-import { ref, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, shallowRef, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { loadSigpac, usoDe, candidatosEn } from '@/utils/sigpac'
@@ -71,6 +89,8 @@ export default {
     campaña: { type: Number, default: null },
     foco: { type: String, default: null },
     mini: { type: Boolean, default: false },
+    // Abrir con la búsqueda por polígono y parcela
+    buscarAlAbrir: { type: Boolean, default: false },
     ocupado: { type: Boolean, default: false }
   },
   emits: ['abrir', 'guardar'],
@@ -81,6 +101,10 @@ export default {
     const alias = ref('')
     const localizando = ref(false)
     const gpsMsg = ref('')
+    const leyenda = ref(false)
+    const guardando = ref(false)
+    const parEl = ref(null)
+    const busca = reactive({ abierta: false, pol: '501', par: '', msg: '' })
     let map = null
     let baseLayer = null
     let todos = null // recintos del SIGPAC del pueblo
@@ -97,12 +121,12 @@ export default {
       try { localStorage.setItem('campo-base', id) } catch { /* sin almacenamiento */ }
       const b = BASES.find(x => x.id === id)
       if (baseLayer) map.removeLayer(baseLayer)
-      baseLayer = L.tileLayer(b.url, { maxZoom: 20, maxNativeZoom: b.nativo, attribution: b.attribution }).addTo(map)
+      baseLayer = L.tileLayer(b.url, { maxZoom: 20, maxNativeZoom: b.nativo, attribution: `${b.attribution} · SIGPAC` }).addTo(map)
       baseLayer.bringToBack()
       todos?.setStyle(estiloOtro)
     }
 
-    const estiloOtro = () => ({ color: '#ffffff', weight: 0.8, opacity: base.value === 'orto' ? 0.55 : 0.8, fill: true, fillOpacity: 0 })
+    const estiloOtro = () => ({ color: base.value === 'orto' ? '#ffffff' : '#5d6b60', weight: 0.8, opacity: base.value === 'orto' ? 0.55 : 0.7, fill: true, fillOpacity: 0 })
     const estiloMia = (t) => ({
       color: t.mal ? MAL : '#ffffff', weight: t.mal ? 3 : 2, opacity: 1,
       fillColor: t.color, fillOpacity: props.mini ? 0.18 : base.value === 'orto' ? 0.45 : 0.6
@@ -130,6 +154,8 @@ export default {
       const mia = miaDe(p)
       sel.value = { p, mia }
       alias.value = ''
+      guardando.value = false
+      busca.abierta = false
       gpsMsg.value = ''
       if (marca) map.removeLayer(marca)
       marca = L.geoJSON(capa.toGeoJSON(), { style: { color: '#ffeb3b', weight: 4, fill: false }, interactive: false }).addTo(map)
@@ -159,6 +185,23 @@ export default {
         todos.bringToBack()
         if (!props.tierras.length && !props.foco) map.fitBounds(todos.getBounds(), { padding: [8, 8] })
       } catch { gpsMsg.value = 'No se han podido cargar los recintos del SIGPAC (¿sin conexión?).' }
+    }
+
+    // Buscar por polígono y parcela: encuadra la parcela y marca su recinto más grande
+    async function abrirBusca() {
+      cerrarFicha(); gpsMsg.value = ''
+      busca.abierta = true; busca.msg = ''
+      await nextTick(); parEl.value?.focus()
+    }
+    function buscar() {
+      if (!sigpac) { busca.msg = 'Todavía se están cargando los recintos…'; return }
+      const pol = Number(busca.pol), par = Number(busca.par)
+      const capas = todos.getLayers().filter(c => c.feature.properties.pol === pol && c.feature.properties.par === par)
+      if (!capas.length) { busca.msg = `No hay parcela ${par} en el polígono ${pol} de este pueblo.`; return }
+      map.fitBounds(L.featureGroup(capas).getBounds(), { padding: [40, 40], maxZoom: 17 })
+      const grande = capas.sort((a, b) => b.feature.properties.sup - a.feature.properties.sup)[0]
+      tocar(grande.feature.properties, grande)
+      if (capas.length > 1) sel.value = { ...sel.value, varios: capas.length }
     }
 
     // GPS: en qué recinto estoy (y si es mío)
@@ -200,6 +243,7 @@ export default {
       pintarMias()
       encuadrar()
       if (!props.mini) cargarSigpac()
+      if (props.buscarAlAbrir) abrirBusca()
     })
     onBeforeUnmount(() => { map?.remove(); map = null })
 
@@ -208,36 +252,43 @@ export default {
       if (sel.value) sel.value = { ...sel.value, mia: miaDe(sel.value.p) }
     })
     watch(() => props.foco, () => { if (map) { pintarMias(); encuadrar() } })
+    watch(() => props.buscarAlAbrir, (v) => { if (v) abrirBusca() })
 
-    return { mapEl, base, sel, alias, localizando, gpsMsg, BASES, LEYENDA, setBase, cerrarFicha, verTodas, dondeEstoy, ha, usoDe }
+    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, verTodas, dondeEstoy, abrirBusca, buscar, ha, usoDe }
   }
 }
 </script>
 
 <style scoped>
 .cm { position: relative; }
-.cm-map { height: max(340px, calc(100dvh - 290px)); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-primary); background: #cfd8cf; z-index: 0; }
-.cm.mini .cm-map { height: 180px; border-radius: 12px; }
-.cm-ctrl { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.cm-base { display: flex; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
-.cm-base button, .cm-gps { min-height: 40px; padding: 0 12px; border: 0; background: #fff; color: #1d2b1f; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.cm-base button[aria-pressed="true"] { background: #2e7d32; color: #fff; }
-.cm-gps { border-radius: 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
-.cm-ficha { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; margin: 0; padding: 14px 44px 14px 14px; border-radius: 14px; background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
-.cm-msg { font-size: 15px; }
-.cm-x { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; }
-.cm-sub { margin: 2px 0 8px; color: var(--text-secondary); font-size: 14px; }
+/* A pantalla completa entre la cabecera y las pestañas */
+.cm:not(.mini) { position: fixed; z-index: 1; left: 0; right: 0; top: calc(var(--cp-head) + env(safe-area-inset-top)); bottom: calc(var(--cp-tabs) + env(safe-area-inset-bottom)); }
+.cm-map { height: 100%; background: #cfd8cf; z-index: 0; }
+.cm.mini .cm-map { height: 180px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-primary); }
+.cm-top { position: absolute; top: 10px; left: 60px; right: 10px; z-index: 2; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.cm-top > :deep(*) { pointer-events: auto; }
+.cm-ctrl { position: absolute; right: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.cm-pill { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #fff; color: #1d2b1f; font: inherit; font-size: 15px; font-weight: 700; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.cm-redondos { display: flex; gap: 8px; }
+.cm-red { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 20px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.cm-pill:disabled { opacity: 0.7; }
+.cm-leyenda { position: absolute; left: 10px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 12px; list-style: none; border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font-size: 14px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+.cm-leyenda li { display: flex; align-items: center; gap: 8px; }
+.cm-ficha { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; margin: 0; padding: 14px 44px 14px 14px; border-radius: 16px; background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+.cm-msg { font-size: 16px; padding-right: 44px; }
+.cm-ayuda { right: auto; max-width: calc(100% - 190px); padding-right: 14px; font-size: 15px; }
+.cm-x { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; background: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
+.cm-sub { margin: 2px 0 8px; color: var(--text-secondary); font-size: 15px; }
 .cm-lineas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .cm-l { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--bg-secondary); font-size: 14px; }
-.cm-l i, .cm-leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
-.cm-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
-.cm-field input { min-height: 46px; padding: 0 12px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; }
-.cm-btn { min-height: 46px; width: 100%; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.cm-btn:disabled { opacity: 0.55; }
-.cm-leyenda { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-secondary); }
-.cm-leyenda li { display: inline-flex; align-items: center; gap: 5px; }
+.cm-l i, .cm-leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
 .cm-leyenda i.mal { background: transparent; border: 2px solid #e53935; }
-.cm-atr { margin: 4px 4px 0; font-size: 12px; color: var(--text-secondary); }
+.cm-fila { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+.cm-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); flex: 1; min-width: 0; }
+.cm-field input { min-height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 18px; }
+.cm-btn { min-height: 48px; width: 100%; border: 0; border-radius: 12px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.cm-btn.corto { width: auto; padding: 0 16px; margin-bottom: 10px; }
+.cm-btn:disabled { opacity: 0.55; }
 :deep(.cm-nombre) { padding: 1px 6px; border: 0; border-radius: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; font-weight: 700; box-shadow: none; white-space: nowrap; }
 :deep(.cm-nombre)::before { display: none; }
 </style>

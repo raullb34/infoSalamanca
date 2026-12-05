@@ -1,9 +1,15 @@
 <template>
   <div class="cp">
     <header class="cp-head">
-      <button v-if="vista === 'tierra'" type="button" class="cp-back" @click="vista = 'tierras'">‹ Mis tierras</button>
+      <button v-if="vista === 'tierra'" type="button" class="cp-back" @click="volver">‹ Volver</button>
       <h1 v-else class="cp-title"><img src="/icons/campo-192.png" alt="" width="28" height="28"> Mi campo</h1>
-      <span v-if="red.sinConexion" class="cp-offline" role="status">Sin conexión: datos guardados en el teléfono</span>
+      <span v-if="red.sinConexion" class="cp-offline" role="status" title="Se ve lo último guardado en el teléfono">Sin conexión</span>
+      <label v-if="sesion.usuario && explotacionId && vista !== 'cuenta'" class="cp-camp">
+        <span class="vh">Campaña</span>
+        <select :value="campaña" @change="cambiarCampaña(Number($event.target.value))">
+          <option v-for="c in [...campañasVisibles].reverse()" :key="c" :value="c">PAC {{ c }}{{ c === campañaPac ? '' : ' · lo que hubo' }}</option>
+        </select>
+      </label>
     </header>
 
     <main class="cp-main">
@@ -26,13 +32,6 @@
       </section>
 
       <template v-else>
-        <!-- Campaña -->
-        <nav v-if="vista !== 'cuenta'" class="cp-camps" aria-label="Campaña">
-          <button v-for="c in campañasVisibles" :key="c" type="button" :aria-pressed="c === campaña" @click="cambiarCampaña(c)">
-            <strong>{{ c }}</strong><span>{{ c === campañaPac ? 'lo que voy a hacer' : c < campañaPac ? 'lo que hubo' : 'más adelante' }}</span>
-          </button>
-        </nav>
-
         <!-- ───────── Mis tierras ───────── -->
         <template v-if="vista === 'tierras'">
           <button v-if="resumen" type="button" class="cp-estado" :class="resumen.clase" @click="vista = 'campana'">
@@ -41,7 +40,11 @@
             <span aria-hidden="true">›</span>
           </button>
 
-          <p v-if="!recintos.length" class="cp-muted">Todavía no has guardado ninguna tierra. Añade la primera con su polígono y su parcela.</p>
+          <CampoInstalar />
+          <section v-if="!recintos.length" class="cp-card">
+            <p>Todavía no tienes tierras guardadas. Búscalas en el mapa y toca «Es mía».</p>
+            <button type="button" class="cp-btn ancho" @click="verEnMapa(null, true)">🔍 Buscar mi tierra en el mapa</button>
+          </section>
           <ul class="cp-list">
             <li v-for="r in recintosOrdenados" :key="r._id">
               <button type="button" class="cp-tierra" @click="abrirTierra(r._id)">
@@ -49,42 +52,29 @@
                   <strong>{{ nombreTierra(r) }}</strong>
                   <span class="cp-ha">{{ haTxt(r.superficieOficial.valor) }}</span>
                 </span>
-                <span class="cp-sub">Pol. {{ r.ref.pol }} · Parc. {{ r.ref.par }}<template v-if="r.ref.rec > 1"> · Rec. {{ r.ref.rec }}</template> · {{ r.regadio?.coeficiente > 0 ? `regadío ${r.regadio.coeficiente} %` : 'secano' }}</span>
                 <span v-if="(lineasDe(r._id)).length" class="cp-chips">
                   <span v-for="l in lineasDe(r._id)" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
-                    {{ nombreCultivo(l.cultivo) || 'Sin decidir' }} · {{ haTxt(l.superficie) }}<template v-if="l.regimen === 'regadio'"> · 💧</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
+                    {{ nombreCultivo(l.cultivo) || 'Sin decidir' }}<template v-if="lineasDe(r._id).length > 1"> · {{ haTxt(l.superficie) }}</template><template v-if="l.regimen === 'regadio'"> · 💧</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
                   </span>
                 </span>
                 <span v-else class="cp-chip vacio">Sin decidir</span>
-                <span v-if="anteriorDe(r._id).length" class="cp-antes">{{ campaña - 1 }}: {{ anteriorDe(r._id).map(l => nombreCultivo(l.cultivo)).join(' + ') }}</span>
+                <span v-if="anteriorDe(r._id).length" class="cp-antes">Antes: {{ anteriorDe(r._id).map(l => nombreCultivo(l.cultivo)).join(' + ') }}</span>
               </button>
             </li>
           </ul>
-
-          <!-- Añadir tierra (Aldeaseca de momento: hay que tener su SIGPAC publicado) -->
-          <section class="cp-card">
-            <h2>Añadir una tierra</h2>
-            <p class="cp-muted">Con el polígono y la parcela de la PAC o del SIGPAC. De momento, en Aldeaseca de la Frontera.</p>
-            <div class="cp-row">
-              <label class="cp-field">Polígono<input v-model.trim="busca.pol" inputmode="numeric" pattern="[0-9]*" maxlength="4"></label>
-              <label class="cp-field">Parcela<input v-model.trim="busca.par" inputmode="numeric" pattern="[0-9]*" maxlength="6" @keyup.enter="buscarRecintos"></label>
-              <button type="button" class="cp-btn" :disabled="!busca.pol || !busca.par" @click="buscarRecintos">Buscar</button>
-            </div>
-            <p v-if="busca.hecho && !busca.resultados.length" class="cp-muted">No hay ninguna parcela {{ busca.pol }}/{{ busca.par }} en el SIGPAC de Aldeaseca.</p>
-            <ul v-if="busca.resultados.length" class="cp-res">
-              <li v-for="f in busca.resultados" :key="f.rec">
-                <span>Recinto {{ f.rec }} · {{ USOS[f.uso] || f.uso }} · {{ haTxt(f.sup) }}<template v-if="f.reg > 0"> · regadío {{ f.reg }} %</template></span>
-                <button v-if="yaGuardado(f)" type="button" class="cp-link" @click="abrirTierra(yaGuardado(f)._id)">Ya la tienes</button>
-                <button v-else type="button" class="cp-btn sec" :disabled="ocupado" @click="guardarRecinto(f)">Guardar</button>
-              </li>
-            </ul>
-            <label v-if="busca.resultados.length" class="cp-field">Nombre (como la llamas tú)<input v-model="busca.alias" type="text" maxlength="80" placeholder="p. ej. Camino del Monte"></label>
-          </section>
+          <button v-if="recintos.length" type="button" class="cp-btn sec ancho" @click="verEnMapa(null, true)">＋ Añadir otra tierra</button>
         </template>
 
         <!-- ───────── Mapa ───────── -->
         <template v-else-if="vista === 'mapa'">
-          <CampoMapa :tierras="tierrasMapa" :campaña="campaña" :foco="focoMapa" :ocupado="ocupado" @abrir="abrirTierra" @guardar="(f, alias) => guardarRecinto(f, alias)" />
+          <CampoMapa :tierras="tierrasMapa" :campaña="campaña" :foco="focoMapa" :buscar-al-abrir="buscarEnMapa" :ocupado="ocupado" @abrir="abrirTierra" @guardar="(f, alias) => guardarRecinto(f, alias)">
+            <template #arriba>
+              <button v-if="resumen && recintos.length" type="button" class="cp-estado mini" :class="resumen.clase" @click="vista = 'campana'">
+                <span class="cp-estado-ico" aria-hidden="true">{{ resumen.ico }}</span><span><strong>{{ resumen.titulo }}</strong></span><span aria-hidden="true">›</span>
+              </button>
+              <CampoInstalar />
+            </template>
+          </CampoMapa>
         </template>
 
         <!-- ───────── Una tierra ───────── -->
@@ -261,6 +251,7 @@
               </select>
             </label>
           </section>
+          <CampoInstalar tarjeta />
           <section class="cp-card">
             <h2>Mis dispositivos</h2>
             <p class="cp-muted">Puedes usar la misma cuenta en todos tus teléfonos. Si pierdes uno, cierra aquí su sesión.</p>
@@ -282,8 +273,8 @@
     </main>
 
     <nav v-if="sesion.usuario && explotacionId" class="cp-tabs" aria-label="Secciones">
-      <button type="button" :aria-current="vista === 'tierras' || vista === 'tierra' ? 'page' : null" @click="vista = 'tierras'"><span aria-hidden="true">🌾</span>Mis tierras</button>
       <button type="button" :aria-current="vista === 'mapa' ? 'page' : null" @click="verEnMapa(null)"><span aria-hidden="true">🗺️</span>Mapa</button>
+      <button type="button" :aria-current="vista === 'tierras' || vista === 'tierra' ? 'page' : null" @click="vista = 'tierras'"><span aria-hidden="true">🌾</span>Mis tierras</button>
       <button type="button" :aria-current="vista === 'campana' ? 'page' : null" @click="vista = 'campana'"><span aria-hidden="true">{{ resumen?.ico || '✔' }}</span>Campaña</button>
       <button type="button" :aria-current="vista === 'cuenta' ? 'page' : null" @click="abrirCuenta"><span aria-hidden="true">👤</span>Cuenta</button>
     </nav>
@@ -318,6 +309,7 @@ import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue'
 import { api, sesion, comprobarSesion, red } from '@/utils/cuaderno'
 import CuentaEntrar from '@/components/CuentaEntrar.vue'
 import { colorDe } from './colores'
+import CampoInstalar from './CampoInstalar.vue'
 // El mapa (Leaflet y la ortofoto) solo se carga cuando se abre
 const CampoMapa = defineAsyncComponent(() => import('./CampoMapa.vue'))
 
@@ -332,9 +324,11 @@ const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-
 
 export default {
   name: 'CampoApp',
-  components: { CuentaEntrar, CampoMapa },
+  components: { CuentaEntrar, CampoMapa, CampoInstalar },
   setup() {
-    const vista = ref('tierras')
+    // Como en los visores SIGPAC: se abre en el mapa
+    const vista = ref('mapa')
+    const vistaAnterior = ref('mapa')
     const error = ref('')
     const cargando = ref(false)
     const ocupado = ref(false)
@@ -351,8 +345,8 @@ export default {
     const tierraId = ref(null)
     const aliasEdit = ref('')
     const sesiones = ref([])
-    const busca = reactive({ pol: '501', par: '', resultados: [], hecho: false, alias: '' })
     const focoMapa = ref(null)
+    const buscarEnMapa = ref(false)
 
     const run = async (fn) => {
       ocupado.value = true
@@ -417,6 +411,7 @@ export default {
     const lineasOrdenadas = computed(() => [...(plan.value?.lineas || [])].sort((a, b) => nombreTierraId(a.recintoId).localeCompare(nombreTierraId(b.recintoId), 'es')))
     const recintosSinPlan = computed(() => recintos.value.filter(r => r.uso?.codigo === 'TA' && !lineasDe(r._id).length))
     function abrirTierra(id) {
+      if (vista.value !== 'tierra') vistaAnterior.value = vista.value
       tierraId.value = id
       aliasEdit.value = porId.value.get(id)?.alias || ''
       vista.value = 'tierra'
@@ -428,22 +423,12 @@ export default {
       recintos.value = recintos.value.map(x => (x._id === r._id ? r : x))
     })
 
-    // Buscar en el SIGPAC publicado de Aldeaseca
-    let sigpac = null
-    async function buscarRecintos() {
-      await run(async () => {
-        sigpac ||= await (await fetch('/data/sigpac/37022.json')).json()
-        busca.resultados = sigpac.features.map(f => f.properties).filter(p => p.pol === Number(busca.pol) && p.par === Number(busca.par)).sort((a, b) => a.rec - b.rec)
-        busca.hecho = true
-      })
-    }
-    const yaGuardado = (f) => recintos.value.find(r => r.ref.pol === f.pol && r.ref.par === f.par && r.ref.rec === f.rec)
-    const guardarRecinto = (f, alias = busca.alias) => run(async () => {
+    // Se guarda desde el mapa y se sigue en el mapa: así se marcan varias seguidas
+    const guardarRecinto = (f, alias) => run(async () => {
       const r = await api.guardarRecinto(explotacionId.value, { ine: '37022', ref: { agr: f.agr, zona: f.zona, pol: f.pol, par: f.par, rec: f.rec }, alias: alias?.trim() || null })
       recintos.value = [...recintos.value.filter(x => x._id !== r._id), r]
-      Object.assign(busca, { par: '', resultados: [], hecho: false, alias: '' })
-      abrirTierra(r._id)
     })
+    const volver = () => { vista.value = vistaAnterior.value; window.scrollTo(0, 0) }
 
     // ---------- Líneas del plan (cada cultivo en una tierra) ----------
     const haNum = (m2) => (Math.round(m2 / 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })
@@ -545,7 +530,7 @@ export default {
         lineas: ls.map(l => ({ nombre: nombreCultivo(l.cultivo) || 'Sin decidir', superficie: l.superficie, color: colorDe(cat(l.cultivo)) }))
       }
     }))
-    function verEnMapa(id) { focoMapa.value = id; vista.value = 'mapa'; window.scrollTo(0, 0) }
+    function verEnMapa(id, buscar = false) { focoMapa.value = id; buscarEnMapa.value = buscar; vista.value = 'mapa'; window.scrollTo(0, 0) }
 
     // ---------- Cuenta ----------
     const codigoBonito = (c) => `${c.slice(0, 3)} ${c.slice(3)}`
@@ -563,8 +548,8 @@ export default {
 
     return {
       vista, error, cargando, ocupado, sesion, red, explotaciones, explotacionId, nuevaExplotacion, recintos, campaña, campañaPac, campañasVisibles, plan, ev, explotacionNombre,
-      tierra, aliasEdit, busca, sesiones, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
-      alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, buscarRecintos, yaGuardado, guardarRecinto,
+      tierra, aliasEdit, sesiones, buscarEnMapa, volver, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
+      alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
       ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa,
       ICONO, USOS, SEGUROS, PRACTICAS
@@ -579,6 +564,8 @@ export default {
   --primary-color: #2e7d32; --primary-hover: #1b5e20; --bg-primary: #ffffff; --bg-secondary: #f1f4ef; --text-primary: #1d2b1f;
   --text-secondary: #55635a; --border-primary: #d5ddd3; --ok: #2e7d32; --falla: #c62828; --duda: #b26a00;
   color-scheme: light dark;
+  /* Alto de la cabecera y de las pestañas (el mapa ocupa lo que queda entre las dos) */
+  --cp-head: 56px; --cp-tabs: 63px;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg-primary: #17201a; --bg-secondary: #0f1612; --text-primary: #e8efe9; --text-secondary: #a9b8ad; --border-primary: #2f3d33; --primary-color: #66bb6a; --ok: #81c784; --falla: #ef9a9a; --duda: #ffcc80; }
@@ -589,11 +576,13 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 
 <style scoped>
 .cp { min-height: 100dvh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-.cp-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--primary-color); color: #fff; }
+.cp-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: calc(var(--cp-head) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0 16px; background: var(--primary-color); color: #fff; }
+.cp-camp { margin-left: auto; }
+.cp-camp select { min-height: 40px; max-width: 52vw; padding: 0 30px 0 12px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, 0.95) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d2b1f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center; color: #1d2b1f; font: inherit; font-size: 15px; font-weight: 700; appearance: none; }
 .cp-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
 .cp-title img { border-radius: 7px; }
 .cp-back { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; padding: 6px 0; cursor: pointer; }
-.cp-offline { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); font-size: 13px; }
+.cp-offline { margin-left: auto; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); font-size: 13px; }
 .cp-main { max-width: 680px; margin: 0 auto; padding: 12px 12px 24px; display: flex; flex-direction: column; gap: 12px; }
 .cp-card { background: var(--bg-primary); border: 1px solid var(--border-primary); border-radius: 16px; padding: 16px; }
 .cp-card h2, .cp-h2 { margin: 0 0 8px; font-size: 18px; }
@@ -619,12 +608,10 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-seg button[aria-pressed="true"] { background: var(--primary-color); border-color: var(--primary-color); color: #fff; font-weight: 700; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-.cp-camps { display: flex; gap: 6px; }
-.cp-camps button { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--border-primary); border-radius: 12px; background: var(--bg-primary); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
-.cp-camps strong { font-size: 17px; color: var(--text-primary); }
-.cp-camps button[aria-pressed="true"] { border-color: var(--primary-color); box-shadow: inset 0 0 0 2px var(--primary-color); }
 
 .cp-estado { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--border-primary); border-radius: 16px; background: var(--bg-primary); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cp-estado.mini { padding: 8px 12px; border-radius: 22px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); font-size: 15px; }
+.cp-estado.mini .cp-estado-ico { flex-basis: 28px; height: 28px; }
 .cp-estado-ico { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 800; background: var(--text-secondary); }
 .cp-estado > span:nth-child(2) { flex: 1; }
 .cp-estado.ok .cp-estado-ico { background: var(--ok); }
