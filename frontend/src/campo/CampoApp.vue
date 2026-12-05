@@ -45,23 +45,31 @@
             <p>Todavía no tienes tierras guardadas. Búscalas en el mapa y toca «Es mía».</p>
             <button type="button" class="cp-btn ancho" @click="verEnMapa(null, true)">🔍 Buscar mi tierra en el mapa</button>
           </section>
-          <ul class="cp-list">
-            <li v-for="r in recintosOrdenados" :key="r._id">
-              <button type="button" class="cp-tierra" @click="abrirTierra(r._id)">
-                <span class="cp-tierra-top">
-                  <strong>{{ nombreTierra(r) }}</strong>
-                  <span class="cp-ha">{{ haTxt(r.superficieOficial.valor) }}</span>
-                </span>
-                <span v-if="(lineasDe(r._id)).length" class="cp-chips">
-                  <span v-for="l in lineasDe(r._id)" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
-                    {{ nombreCultivo(l.cultivo) || 'Sin decidir' }}<template v-if="lineasDe(r._id).length > 1"> · {{ haTxt(l.superficie) }}</template><template v-if="l.regimen === 'regadio'"> · 💧</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
+          <!-- Totales de la campaña -->
+          <div v-if="recintos.length" class="cp-totales">
+            <span v-for="g in gruposTierras" :key="g.clave" :class="g.clave">{{ g.titulo }} <strong>{{ haTxt(g.superficie) }}</strong></span>
+            <span class="total">Total <strong>{{ haTxt(gruposTierras.reduce((t, g) => t + g.superficie, 0)) }}</strong></span>
+          </div>
+          <section v-for="g in gruposTierras" :key="g.clave" class="cp-grupo">
+            <h2 class="cp-grupo-tit" :class="g.clave"><span>{{ g.icono }} {{ g.titulo }}</span><span>{{ haTxt(g.superficie) }}</span></h2>
+            <ul class="cp-list">
+              <li v-for="it in g.items" :key="`${g.clave}-${it.r._id}`">
+                <button type="button" class="cp-tierra" @click="abrirTierra(it.r._id)">
+                  <span class="cp-tierra-top">
+                    <strong>{{ nombreTierra(it.r) }}</strong>
+                    <span class="cp-ha">{{ haTxt(it.superficie) }}<small v-if="it.parcial"> de {{ haNum(it.r.superficieOficial.valor) }}</small></span>
                   </span>
-                </span>
-                <span v-else class="cp-chip vacio">Sin decidir</span>
-                <span v-if="anteriorDe(r._id).length" class="cp-antes">Antes: {{ anteriorDe(r._id).map(l => nombreCultivo(l.cultivo)).join(' + ') }}</span>
-              </button>
-            </li>
-          </ul>
+                  <span v-if="it.lineas.length" class="cp-chips">
+                    <span v-for="l in it.lineas" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
+                      {{ nombreCultivo(l.cultivo) || 'Sin decidir' }}<template v-if="it.lineas.length > 1 || it.parcial"> · {{ haTxt(l.superficie) }}</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
+                    </span>
+                  </span>
+                  <span v-else class="cp-chip vacio">Sin decidir</span>
+                  <span v-if="anteriorDe(it.r._id).length" class="cp-antes">Antes: {{ anteriorDe(it.r._id).map(l => nombreCultivo(l.cultivo)).join(' + ') }}</span>
+                </button>
+              </li>
+            </ul>
+          </section>
           <button v-if="recintos.length" type="button" class="cp-btn sec ancho" @click="verEnMapa(null, true)">＋ Añadir otra tierra</button>
         </template>
 
@@ -321,6 +329,7 @@
           </tr>
         </tbody>
       </table>
+      <p><strong>{{ gruposTierras.map(g => `${g.titulo}: ${haTxt(g.superficie)}`).join(' · ') }} · Total: {{ haTxt(gruposTierras.reduce((t, g) => t + g.superficie, 0)) }}</strong></p>
       <template v-for="(t, k) in ev.tipos" :key="`p-${k}`">
         <h2 v-if="t.comprobaciones.length">{{ t.nombre }}</h2>
         <p v-for="c in t.comprobaciones" :key="c.id">{{ ICONO[c.estado] }} {{ c.titulo }}: {{ c.texto }}</p>
@@ -442,6 +451,24 @@ export default {
     const lineasDe = (rid) => (plan.value?.lineas || []).filter(l => l.recintoId === rid)
     const anteriorDe = (rid) => (anterior.value?.lineas || []).filter(l => l.recintoId === rid)
     const lineasOrdenadas = computed(() => [...(plan.value?.lineas || [])].sort((a, b) => nombreTierraId(a.recintoId).localeCompare(nombreTierraId(b.recintoId), 'es')))
+    // «Mis tierras» por regadío y secano (las partes de cada tierra en su grupo) con las hectáreas de cada grupo
+    const gruposTierras = computed(() => {
+      const g = { regadio: [], secano: [], nada: [] }
+      for (const r of recintosOrdenados.value) {
+        const ls = lineasDe(r._id)
+        if (!ls.length) { g.nada.push({ r, lineas: [], superficie: r.superficieOficial.valor, parcial: false }); continue }
+        for (const k of ['regadio', 'secano']) {
+          const de = ls.filter(l => (l.regimen === 'regadio' ? 'regadio' : 'secano') === k)
+          if (!de.length) continue
+          const sup = de.reduce((t, l) => t + l.superficie, 0)
+          g[k].push({ r, lineas: de, superficie: sup, parcial: sup < r.superficieOficial.valor * 0.995 })
+        }
+      }
+      const META = { regadio: ['💧', 'Regadío'], secano: ['🌾', 'Secano'], nada: ['❔', 'Sin decidir'] }
+      return Object.entries(g).filter(([, items]) => items.length).map(([clave, items]) => ({
+        clave, icono: META[clave][0], titulo: META[clave][1], items, superficie: items.reduce((t, i) => t + i.superficie, 0)
+      }))
+    })
     const recintosSinPlan = computed(() => recintos.value.filter(r => r.uso?.codigo === 'TA' && !lineasDe(r._id).length))
     function abrirTierra(id) {
       if (vista.value !== 'tierra') vistaAnterior.value = vista.value
@@ -622,7 +649,7 @@ export default {
 
     return {
       vista, error, cargando, ocupado, sesion, red, explotaciones, explotacionId, nuevaExplotacion, recintos, campaña, campañaPac, campañasVisibles, plan, ev, explotacionNombre,
-      tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, lineasOrdenadas, gruposCultivo,
+      tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, gruposTierras, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
       ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
@@ -721,6 +748,15 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-agua th, .cp-agua td { padding: 6px 4px; border-bottom: 1px solid var(--border-primary); text-align: right; }
 .cp-agua th:first-child, .cp-agua td:first-child { text-align: left; }
 .cp-agua tr.total td { font-weight: 700; }
+.cp-totales { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-totales span { padding: 6px 12px; border-radius: 999px; background: var(--bg-primary); border: 1px solid var(--border-primary); font-size: 15px; }
+.cp-totales .regadio { border-color: #1e88e5; }
+.cp-totales .total { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+.cp-grupo { display: flex; flex-direction: column; gap: 8px; }
+.cp-grupo-tit { display: flex; justify-content: space-between; margin: 8px 4px 0; font-size: 18px; }
+.cp-grupo-tit.regadio { color: #1565c0; }
+@media (prefers-color-scheme: dark) { .cp-grupo-tit.regadio { color: #64b5f6; } }
+.cp-ha small { font-weight: 400; color: var(--text-secondary); font-size: 13px; }
 .cp-linea.sucio { border-color: var(--primary-color); }
 .cp-aviso { margin: -4px 0 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--duda) 16%, var(--bg-primary)); font-size: 14px; }
 .cp-consejos { margin: 4px 0 10px; padding-left: 20px; font-size: 15px; color: var(--text-secondary); }
