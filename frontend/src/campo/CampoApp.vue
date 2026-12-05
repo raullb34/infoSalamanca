@@ -169,7 +169,7 @@
           <button v-if="borradoresDe(tierra._id).filter(d => d.sucio).length > 1" type="button" class="cp-btn ancho" :disabled="ocupado" @click="guardarTodo(tierra)">Guardar todas las partes</button>
           <div class="cp-partir">
             <button v-if="libreEn(tierra) > 100" type="button" class="cp-btn sec" @click="nuevaLinea(tierra)">＋ {{ borradoresDe(tierra._id).length ? 'Otro cultivo, poniendo hectáreas' : 'Apuntar el cultivo' }} ({{ haTxt(libreEn(tierra)) }} libres)</button>
-            <button v-if="tierra.geometria" type="button" class="cp-btn sec" @click="dividiendo = true">✂️ Dividir en dos en el mapa</button>
+            <button v-if="tierra.geometria" type="button" class="cp-btn sec" @click="dividiendo = true">✂️ Dividir en el mapa (hasta 4 partes)</button>
           </div>
 
           <CampoContadores :explotacion-id="explotacionId" :recinto-id="tierra._id" :recintos="recintos" :contadores="contadores" :nombre-de="nombreTierra" :ocupado="ocupado" :run="run" @actualizar="contadores = $event" />
@@ -390,7 +390,8 @@ export default {
     const explotacionNombre = computed(() => explotaciones.value.find(e => e._id === explotacionId.value)?.nombre || '')
     const porId = computed(() => new Map(recintos.value.map(r => [r._id, r])))
     const tierra = computed(() => porId.value.get(tierraId.value) || null)
-    const campañasVisibles = computed(() => [campañaPac - 2, campañaPac - 1, campañaPac])
+    // Desde la 2023-2024 (la primera de esta PAC) hasta la que se prepara ahora
+    const campañasVisibles = computed(() => [campañaPac - 3, campañaPac - 2, campañaPac - 1, campañaPac])
 
     async function cargarPlanes() {
       const [p, a] = await Promise.all([api.plan(explotacionId.value, campaña.value), api.plan(explotacionId.value, campaña.value - 1).catch(() => null)])
@@ -514,14 +515,14 @@ export default {
         if (error.value || d.conflicto) return
       }
     }
-    // Lo que sale de «Dividir en dos en el mapa»: la parte 1 a la primera línea y la 2 a la segunda
-    function aplicarDivision([A, B]) {
+    // Lo que sale de «Dividir en el mapa» (2 a 4 partes): cada parte a una línea, en orden; si faltan líneas, se crean
+    function aplicarDivision(partes) {
       dividiendo.value = false
       const r = tierra.value
       let ds = borradoresDe(r._id)
-      if (ds.length > 2) { error.value = 'Esta tierra tiene más de dos partes: quita las que sobran antes de dividirla en el mapa.'; return }
-      while (ds.length < 2) { nuevaLinea(r); ds = borradoresDe(r._id) }
-      ;[A, B].forEach((x, i) => Object.assign(ds[i], { geometria: x.geometria, superficieHa: haNum(x.superficie), sucio: true, geoQuitada: false }))
+      if (ds.length > partes.length) { error.value = `Esta tierra tiene ${ds.length} partes apuntadas y has dibujado ${partes.length}: quita las que sobran y vuelve a dividirla.`; return }
+      while (ds.length < partes.length) { nuevaLinea(r); ds = borradoresDe(r._id) }
+      partes.forEach((x, i) => Object.assign(ds[i], { geometria: x.geometria, superficieHa: haNum(x.superficie), sucio: true, geoQuitada: false }))
     }
     // Como el año anterior: mismas partes (dibujo y hectáreas), sin cultivo
     const repetible = computed(() => tierra.value && campaña.value === campañaPac && anteriorDe(tierra.value._id).length > 1 && !lineasDe(tierra.value._id).length)

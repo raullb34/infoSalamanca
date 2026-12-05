@@ -180,8 +180,9 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   de tierras ya no lleva formulario; la campaña se elige arriba. Botón «Instalar» (`src/campo/instalar.js`: el aviso
   del navegador en Android; en el iPhone, los pasos de Safari), también en «Cuenta».
 - Partes de una tierra: cada campaña la tierra puede ir en varias partes, poniendo las hectáreas o dibujándolas.
-  «✂️ Dividir en dos en el mapa» (`CampoDividir.vue`, `partir.js`): se tocan los dos extremos de la linde, la tierra
-  se parte con esa raya y, al poner las hectáreas de una parte, la raya se mueve en paralelo hasta cuadrar. La línea
+  «✂️ Dividir en el mapa» (`CampoDividir.vue`, `partir.js`), hasta 4 partes: se tocan los dos extremos de la linde
+  y la tierra se parte con esa raya; «Partir otra parte» traza otra raya dentro de la parte que se toque. Al poner
+  las hectáreas de una parte, la raya que la separó de su vecina se mueve en paralelo hasta cuadrar. La línea
   del plan guarda la `geometria` (el servidor comprueba que cae en la tierra y toma su superficie). «Dividirla igual
   este año» repite las partes de la campaña anterior; «Guardar todas las partes» guarda primero las que encogen.
 - Contadores de agua (`services/cuaderno/contadores.js`, colección `contadores`): nombre, número de serie, unidad
@@ -189,7 +190,7 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   y por año natural (un tramo que cruza el 1 de enero se reparte por días; si una lectura baja, ese tramo no cuenta
   y se avisa). La CHD pide el libro de lecturas y comunicar el volumen del año, en m³, a primeros del siguiente.
   Pruebas: `contadores.test.js`.
-- En pantalla la campaña se nombra por sus dos años («2026-2027» es la que se siembra en otoño de 2026; en los datos
+- Se ven las campañas desde la 2023-2024 (la primera de esta PAC). En pantalla la campaña se nombra por sus dos años («2026-2027» es la que se siembra en otoño de 2026; en los datos
   sigue siendo 2027). En el mapa, mis tierras llevan borde morado; si hay algo que revisar, su nombre sale en rojo con ⚠.
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).
 - Pruebas: `reglas-pac.test.js` (12 casos) y `planes.test.js` (dos teléfonos, conflicto, permisos, cerrar sesión);

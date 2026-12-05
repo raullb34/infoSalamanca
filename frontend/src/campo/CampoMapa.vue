@@ -7,7 +7,6 @@
       <div class="cm-top"><slot name="arriba" /></div>
 
       <div v-show="!busca.abierta && !sel" class="cm-ctrl">
-        <button v-if="tierras.length" type="button" class="cm-red" aria-label="Ver todas mis tierras" title="Ver todas mis tierras" @click="verTodas">🌾</button>
         <button type="button" class="cm-red" :aria-label="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" :title="base === 'orto' ? 'Ver el mapa' : 'Ver la foto aérea'" @click="setBase(base === 'orto' ? 'mapa' : 'orto')">{{ base === 'orto' ? '🗺️' : '🛰️' }}</button>
         <button type="button" class="cm-red" aria-label="Buscar por polígono y parcela" title="Buscar por polígono y parcela" @click="abrirBusca">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
@@ -24,7 +23,7 @@
           <span><i class="mia"></i>Tus tierras</span>
           <span><b class="mal">⚠</b>Algo que revisar</span>
         </template>
-        <span v-else>🎨 Leyenda</span>
+        <span v-else><b class="cm-info" aria-hidden="true">i</b>Leyenda</span>
       </button>
 
       <!-- Abajo: una sola hoja cada vez -->
@@ -138,7 +137,7 @@ export default {
 
     const estiloOtro = () => ({ color: base.value === 'orto' ? '#ffffff' : '#5d6b60', weight: 0.8, opacity: base.value === 'orto' ? 0.55 : 0.7, fill: true, fillOpacity: 0 })
     const estiloMia = (t) => ({
-      color: MIA, weight: props.mini ? 3 : 4, opacity: 1,
+      color: MIA, weight: 2.5, opacity: 1,
       fillColor: t.color, fillOpacity: props.mini ? 0.18 : base.value === 'orto' ? 0.45 : 0.6
     })
 
@@ -153,7 +152,7 @@ export default {
         const capa = L.geoJSON({ type: 'Feature', geometry: t.geometria, properties: {} }, { style: () => (partes ? { ...estiloMia(t), fillOpacity: 0 } : estiloMia(t)), interactive: !props.mini })
         if (partes) {
           for (const pt of partes) {
-            L.geoJSON(pt.geometria, { style: { color: '#ffffff', weight: 1, dashArray: '4 4', fillColor: pt.color, fillOpacity: props.mini ? 0.35 : base.value === 'orto' ? 0.45 : 0.6 }, interactive: false }).addTo(capa)
+            L.geoJSON(pt.geometria, { style: { stroke: false, fillColor: pt.color, fillOpacity: props.mini ? 0.35 : base.value === 'orto' ? 0.45 : 0.6 }, interactive: false }).addTo(capa)
           }
         }
         if (!props.mini) {
@@ -271,7 +270,7 @@ export default {
     watch(() => props.foco, () => { if (map) { pintarMias(); encuadrar() } })
     watch(() => props.buscarAlAbrir, (v) => { if (v) abrirBusca() })
 
-    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, cambiarLeyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, verTodas, dondeEstoy, abrirBusca, buscar, ha, usoDe }
+    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, cambiarLeyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, dondeEstoy, abrirBusca, buscar, ha, usoDe }
   }
 }
 </script>
@@ -302,7 +301,8 @@ export default {
 .cm-l { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--bg-secondary); font-size: 14px; }
 .cm-l i, .cm-leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
 .cm-leyenda b.mal { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; background: #c62828; color: #fff; font-size: 10px; }
-.cm-leyenda i.mia { background: transparent; border: 3px solid #b000ff; }
+.cm-leyenda i.mia { background: transparent; border: 2px solid #b000ff; }
+.cm-info { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #1a73e8; color: #fff; font: italic 700 13px/1 Georgia, serif; }
 .cm-leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.25); }
 .cm-fila { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
 .cm-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); flex: 1; min-width: 0; }
