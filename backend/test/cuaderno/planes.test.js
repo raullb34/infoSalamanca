@@ -118,6 +118,22 @@ test('Plan PAC: dos teléfonos con la misma cuenta, conflicto, historial y permi
     assert.strictEqual((await movil1(`${E}/planes/2027/lineas/p4?version=9`, { method: 'DELETE' })).status, 409)
     assert.strictEqual((await movil1(`${E}/planes/2027/lineas/p4?version=1`, { method: 'DELETE' })).status, 200)
 
+    // Una parte de la tierra 2 es de otra persona: no cuenta en mi PAC; con su código, a ella le aparece
+    const codigoOtro = (await otro('/cuenta')).data.usuario.codigo
+    assert.strictEqual((await movil1(`${E}/planes/2027/lineas/x1`, { method: 'PUT', body: { recintoId: r2._id, superficie: 1000, titular: { tipo: 'otro' } } })).status, 400)
+    assert.strictEqual((await movil1(`${E}/planes/2027/lineas/x1`, { method: 'PUT', body: { recintoId: r2._id, superficie: 1000, titular: { tipo: 'otro', codigo: 'ZZZ999' } } })).status, 400)
+    const ajena = await movil1(`${E}/planes/2027/lineas/x1`, { method: 'PUT', body: { recintoId: r2._id, superficie: 1000, cultivo: 'trigo', titular: { tipo: 'otro', codigo: codigoOtro.toLowerCase() } } })
+    assert.strictEqual(ajena.status, 200)
+    assert.strictEqual(ajena.data.linea.titular.nombre, 'Otro')
+    const conAjena = (await movil1(`${E}/planes/2027`)).data
+    assert.ok(!conAjena.evaluacion.lineas.x1, 'lo de otra persona no se evalúa')
+    const compartidas = (await otro('/cuenta/partes-compartidas')).data
+    assert.strictEqual(compartidas.length, 1)
+    assert.strictEqual(compartidas[0].de, 'Agricultor')
+    assert.strictEqual(compartidas[0].superficie, 1000)
+    assert.deepStrictEqual(compartidas[0].ref, { agr: 0, zona: 0, pol: 501, par: 2, rec: 1 })
+    assert.strictEqual((await movil1('/cuenta/partes-compartidas')).data.length, 0)
+
     // Otra cuenta: no ve ni escribe
     assert.strictEqual((await otro(`${E}/planes/2027`)).status, 404)
     assert.strictEqual((await otro(`${E}/planes/2027/lineas/x`, { method: 'PUT', body: { recintoId: r1._id, superficie: 1, cultivo: 'trigo' } })).status, 404)

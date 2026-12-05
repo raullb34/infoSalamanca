@@ -21,6 +21,7 @@
         <template v-if="leyenda">
           <span v-for="c in LEYENDA" :key="c.t"><i :style="{ background: c.color }"></i>{{ c.t }}</span>
           <span><i class="mia"></i>Tus tierras</span>
+          <span><i :style="{ background: COLORES.ajena }"></i>De otra persona</span>
           <span><b class="mal">⚠</b>Algo que revisar</span>
         </template>
         <span v-else><b class="cm-info" aria-hidden="true">i</b>Leyenda</span>
@@ -48,6 +49,9 @@
             <span v-for="(l, i) in sel.mia.lineas" :key="i" class="cm-l"><i :style="{ background: l.color }"></i>{{ l.nombre }} · {{ ha(l.superficie) }}</span>
           </p>
           <p v-else class="cm-sub">En {{ campaña - 1 }}-{{ campaña }}: sin decidir.</p>
+          <p v-if="sel.mia.ajenas?.length" class="cm-lineas">
+            <span v-for="(l, i) in sel.mia.ajenas" :key="`a${i}`" class="cm-l"><i :style="{ background: l.color }"></i>{{ l.nombre }} · {{ ha(l.superficie) }}</span>
+          </p>
           <button type="button" class="cm-btn" @click="$emit('abrir', sel.mia.id)">Abrir esta tierra</button>
         </template>
         <template v-else>
@@ -270,7 +274,7 @@ export default {
     watch(() => props.foco, () => { if (map) { pintarMias(); encuadrar() } })
     watch(() => props.buscarAlAbrir, (v) => { if (v) abrirBusca() })
 
-    return { mapEl, base, sel, alias, localizando, gpsMsg, leyenda, cambiarLeyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, dondeEstoy, abrirBusca, buscar, ha, usoDe }
+    return { COLORES, mapEl, base, sel, alias, localizando, gpsMsg, leyenda, cambiarLeyenda, guardando, parEl, busca, LEYENDA, setBase, cerrarFicha, dondeEstoy, abrirBusca, buscar, ha, usoDe }
   }
 }
 </script>

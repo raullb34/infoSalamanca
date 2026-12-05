@@ -191,6 +191,7 @@ function createRouter({ store = null, fuente = fuenteSigpac, needsDb = true, web
   router.post(`${E}/operaciones/:opId/rectificar`, h(req => req.svc.ex.rectificarOperacion(req.user, req.params.id, req.params.opId, req.body || {})))
   router.post(`${E}/operaciones/:opId/evaluacion`, h(req => req.svc.ex.registrarEvaluacion(req.user, req.params.id, req.params.opId, req.body || {})))
   // Plan PAC por campaña (y las pasadas, como historial)
+  router.get('/cuenta/partes-compartidas', h(req => req.svc.planes.compartidasConmigo(req.user)))
   router.get(`${E}/planes`, h(req => req.svc.planes.campañas(req.user, req.params.id)))
   router.get(`${E}/planes/:campana`, h(req => req.svc.planes.obtener(req.user, req.params.id, req.params.campana)))
   router.put(`${E}/planes/:campana/ecorregimenes`, h(req => req.svc.planes.guardarEcorregimenes(req.user, req.params.id, req.params.campana, req.body || {})))

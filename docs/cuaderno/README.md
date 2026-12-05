@@ -190,6 +190,11 @@ Sin Mongo local, el backend de desarrollo puede montar la API con el almacén en
   y por año natural (un tramo que cruza el 1 de enero se reparte por días; si una lectura baja, ese tramo no cuenta
   y se avisa). La CHD pide el libro de lecturas y comunicar el volumen del año, en m³, a primeros del siguiente.
   Pruebas: `contadores.test.js`.
+- Una parte de la tierra puede ser de otra persona: la línea lleva `titular {tipo:'otro', nombre, userId, codigo}`.
+  Esas líneas no se evalúan en mi PAC ni suman en mis hectáreas (salen aparte, «De otras personas», en gris), pero
+  sí ocupan sitio en la tierra. Si se pone su código de persona (solo por código, nunca por correo), a esa persona
+  le sale en «Mis tierras» (`GET /cuenta/partes-compartidas`) y puede añadirla a las suyas: se le crea la tierra si
+  no la tiene y una línea con la misma superficie, dibujo y cultivo, con `origen` apuntando a la original.
 - Se ven las campañas desde la 2023-2024 (la primera de esta PAC). En pantalla la campaña se nombra por sus dos años («2026-2027» es la que se siembra en otoño de 2026; en los datos
   sigue siendo 2027). En el mapa, mis tierras llevan borde morado; si hay algo que revisar, su nombre sale en rojo con ⚠.
 - Sin conexión solo se lee lo último visto; escribir necesita red. Imprimir usa el navegador (sin PDF propio).

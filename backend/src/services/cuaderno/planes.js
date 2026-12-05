@@ -5,6 +5,10 @@
 // Un documento por explotación y campaña (colección `planes`), con una línea por cada parte de una tierra: una tierra
 // (recinto) puede llevar varios cultivos, cada uno con sus hectáreas, y a veces solo se trabaja una parte.
 //
+// Una parte puede ser de otra persona (`titular`: { tipo: 'otro', nombre, userId?, codigo? }): se apunta para saber
+// cómo está la tierra, pero no cuenta en mi PAC. Si se pone el código de persona de alguien que usa la app, a esa
+// persona le sale la parte (con su dibujo) para añadirla a sus tierras; `origen` enlaza su línea con la mía.
+//
 // Varios teléfonos a la vez: cada línea lleva su `version`. Un cambio hecho sobre una versión vieja no pisa al otro:
 // se responde 409 con la línea tal como está ahora, para elegir. El documento lleva además su propia versión para que
 // dos cambios de líneas distintas a la vez no se pierdan (se reintenta).
@@ -67,12 +71,14 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
     const recintos = await recintosDe(explId)
     const plan = (await leer(explId, campaña)) || { explotacionId: explId, campaña, ecorregimenes: {}, lineas: [], version: 0 }
     const previas = {}
-    for (const c of [campaña - 1, campaña - 2]) previas[c] = (await leer(explId, c))?.lineas || []
+    // Lo de otras personas no cuenta en mi PAC (ni en la rotación)
+    const mia = (l) => !l.titular
+    for (const c of [campaña - 1, campaña - 2]) previas[c] = ((await leer(explId, c))?.lineas || []).filter(mia)
     const ine = [...recintos.values()][0]?.ine || null
-    const evaluacion = pac.evaluar({ ...plan, ine }, previas)
+    const evaluacion = pac.evaluar({ ...plan, lineas: plan.lineas.filter(mia), ine }, previas)
     // Avisos que dependen del recinto (no de la regla): regadío sin coeficiente en el SIGPAC
     const avisosLinea = {}
-    for (const l of plan.lineas) {
+    for (const l of plan.lineas.filter(mia)) {
       const r = recintos.get(l.recintoId)
       const a = []
       if (l.regimen === 'regadio' && r && !(r.regadio?.coeficiente > 0)) {
@@ -104,6 +110,22 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
     return { type: g.type, coordinates: g.coordinates }
   }
 
+  // ¿De quién es la parte? Solo se busca por código de persona (no por correo: no se puede tantear quién tiene cuenta)
+  async function validarTitular(t, actor) {
+    if (!t || t.tipo !== 'otro') return null
+    const nombre = texto(t.nombre, 80)
+    const c = String(t.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+    if (c) {
+      if (c.length !== 6) throw fail(400, 'El código de persona tiene 6 letras y números (por ejemplo «K7P 3QM»)')
+      const [u] = await store.find('usuarios', { codigo: c })
+      if (!u) throw fail(400, 'No hay nadie con ese código de persona: compruébalo en su app, en «Cuenta»')
+      if (u._id === actor.id) throw fail(400, 'Ese código es el tuyo: entonces la parte es tuya')
+      return { tipo: 'otro', nombre: nombre || u.nombre || null, userId: u._id, codigo: c }
+    }
+    if (!nombre) throw fail(400, 'Pon de quién es esta parte (o su código de persona si usa la app)')
+    return { tipo: 'otro', nombre, userId: null, codigo: null }
+  }
+
   function validarLinea(d, recinto, otras) {
     const geometria = validarGeometria(d.geometria, recinto)
     const superficie = geometria ? geometryArea(geometria) : Number(d.superficie)
@@ -130,7 +152,7 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
       concesionAgua: d.regimen === 'regadio' && typeof d.concesionAgua === 'boolean' ? d.concesionAgua : null,
       acogida: d.acogida !== false, siembraDirecta: Boolean(d.siembraDirecta),
       espacio: ESPACIOS.includes(d.espacio) ? d.espacio : null,
-      seguro, notas: texto(d.notas, 1000)
+      seguro, notas: texto(d.notas, 1000), origen: texto(d.origen, 120)
     }
   }
 
@@ -140,6 +162,7 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
     const campaña = campañaValida(campañaIn)
     const recinto = await store.get('recintos', d.recintoId)
     if (!recinto || recinto.explotacionId !== explId) throw fail(404, 'Esa tierra no está en tu explotación')
+    const titular = await validarTitular(d.titular, actor)
     let guardada
     const plan = await cambiar(explId, campaña, actor, (p) => {
       const i = p.lineas.findIndex(l => l.id === lineaId)
@@ -148,7 +171,7 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
         throw fail(409, 'Esta parte se ha cambiado desde otro dispositivo', { conflicto: { actual, tuya: d } })
       }
       const otras = p.lineas.filter(l => l.id !== lineaId)
-      guardada = { id: lineaId || newId(), ...validarLinea(d, recinto, otras), version: (actual?.version || 0) + 1, actualizado: now().toISOString(), actualizadoPor: actor.id }
+      guardada = { id: lineaId || newId(), ...validarLinea(d, recinto, otras), titular, version: (actual?.version || 0) + 1, actualizado: now().toISOString(), actualizadoPor: actor.id }
       if (i >= 0) p.lineas[i] = guardada
       else p.lineas.push(guardada)
       return { lineas: p.lineas }
@@ -180,7 +203,26 @@ function createService(store, { explotacionDe, now = () => new Date() }) {
     return { ecorregimenes: p.ecorregimenes, version: p.version }
   }
 
-  return { obtener, guardarLinea, borrarLinea, guardarEcorregimenes, campañas: async (actor, explId) => (await explotacionDe(actor, explId), campañas(explId)) }
+  // Partes que otras personas han marcado como mías (con mi código): para añadirlas a mis tierras con su dibujo
+  async function compartidasConmigo(actor) {
+    if (!actor) throw fail(401, 'Entra con tu cuenta')
+    const out = []
+    for (const p of await store.find('planes', { 'lineas.titular.userId': actor.id })) {
+      for (const l of p.lineas.filter(x => x.titular?.userId === actor.id)) {
+        const r = await store.get('recintos', l.recintoId)
+        if (!r) continue
+        const quien = l.actualizadoPor ? await store.get('usuarios', l.actualizadoPor) : null
+        const origen = `${p._id}:${l.id}`
+        out.push({
+          origen, añadida: (await store.find('planes', { 'lineas.origen': origen })).length > 0, campaña: p.campaña, de: quien?.nombre || 'Otra persona',
+          ine: r.ine, municipio: r.municipio, ref: r.ref, superficie: l.superficie, geometria: l.geometria || null, cultivo: l.cultivo
+        })
+      }
+    }
+    return out.sort((a, b) => b.campaña - a.campaña)
+  }
+
+  return { obtener, guardarLinea, compartidasConmigo, borrarLinea, guardarEcorregimenes, campañas: async (actor, explId) => (await explotacionDe(actor, explId), campañas(explId)) }
 }
 
 module.exports = { createService }

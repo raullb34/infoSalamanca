@@ -41,6 +41,10 @@
           </button>
 
           <CampoInstalar />
+          <section v-for="c in pendientesCompartidas" :key="c.origen" class="cp-card cp-compartida">
+            <p>👤 <strong>{{ c.de }}</strong> dice que <strong>{{ haTxt(c.superficie) }}</strong> de la parcela {{ c.ref.pol }}/{{ c.ref.par }} ({{ c.municipio }}) son tuyas en la campaña {{ camp(c.campaña) }}.</p>
+            <button type="button" class="cp-btn" :disabled="ocupado" @click="añadirCompartida(c)">Añadirla a mis tierras</button>
+          </section>
           <section v-if="!recintos.length" class="cp-card">
             <p>Todavía no tienes tierras guardadas. Búscalas en el mapa y toca «Es mía».</p>
             <button type="button" class="cp-btn ancho" @click="verEnMapa(null, true)">🔍 Buscar mi tierra en el mapa</button>
@@ -48,7 +52,7 @@
           <!-- Totales de la campaña -->
           <div v-if="recintos.length" class="cp-totales">
             <span v-for="g in gruposTierras" :key="g.clave" :class="g.clave">{{ g.titulo }} <strong>{{ haTxt(g.superficie) }}</strong></span>
-            <span class="total">Total <strong>{{ haTxt(gruposTierras.reduce((t, g) => t + g.superficie, 0)) }}</strong></span>
+            <span class="total">Total mío <strong>{{ haTxt(gruposTierras.filter(g => g.clave !== 'ajena').reduce((t, g) => t + g.superficie, 0)) }}</strong></span>
           </div>
           <section v-for="g in gruposTierras" :key="g.clave" class="cp-grupo">
             <h2 class="cp-grupo-tit" :class="g.clave"><span>{{ g.icono }} {{ g.titulo }}</span><span>{{ haTxt(g.superficie) }}</span></h2>
@@ -61,7 +65,7 @@
                   </span>
                   <span v-if="it.lineas.length" class="cp-chips">
                     <span v-for="l in it.lineas" :key="l.id" class="cp-chip" :class="estadoLinea(l)">
-                      {{ nombreCultivo(l.cultivo) || 'Sin decidir' }}<template v-if="it.lineas.length > 1 || it.parcial"> · {{ haTxt(l.superficie) }}</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
+                      <i class="cp-sw" :style="{ background: l.titular ? COLOR_AJENA : colorCultivo(l.cultivo) }" aria-hidden="true"></i><template v-if="l.titular">De {{ l.titular.nombre || 'otra persona' }}<template v-if="l.cultivo"> ({{ nombreCultivo(l.cultivo).toLowerCase() }})</template></template><template v-else>{{ nombreCultivo(l.cultivo) || 'Sin decidir' }}</template><template v-if="it.lineas.length > 1 || it.parcial"> · {{ haTxt(l.superficie) }}</template><template v-if="l.seguro?.decision === 'si'"> · 🛡️</template>
                     </span>
                   </span>
                   <span v-else class="cp-chip vacio">Sin decidir</span>
@@ -113,9 +117,21 @@
             <button type="button" class="cp-link" @click="repetirDivision">Dividirla igual este año</button>
           </p>
           <article v-for="(d, i) in borradoresDe(tierra._id)" :key="d.id" class="cp-card cp-linea" :class="{ sucio: d.sucio }">
-            <p v-if="borradoresDe(tierra._id).length > 1 || d.geometria" class="cp-parte-tit">
-              <i :style="{ background: colorCultivo(d.cultivo) }"></i>Parte {{ i + 1 }}<small v-if="d.geometria"> · dibujada en el mapa</small>
+            <p v-if="borradoresDe(tierra._id).length > 1 || d.geometria || d.titular" class="cp-parte-tit">
+              <i :style="{ background: d.titular ? COLOR_AJENA : colorCultivo(d.cultivo) }"></i>Parte {{ i + 1 }}<small v-if="d.titular"> · de {{ d.titular.nombre || 'otra persona' }}</small><small v-if="d.geometria"> · dibujada en el mapa</small>
             </p>
+            <fieldset class="cp-seg">
+              <legend>¿De quién es esta parte?</legend>
+              <button type="button" :aria-pressed="!d.titular" @click="d.titular = null; d.sucio = true">Mía</button>
+              <button type="button" :aria-pressed="Boolean(d.titular)" @click="d.titular ||= { tipo: 'otro', nombre: '', codigo: '' }; d.sucio = true">👤 De otra persona</button>
+            </fieldset>
+            <template v-if="d.titular">
+              <div class="cp-row">
+                <label class="cp-field">Nombre<input v-model="d.titular.nombre" type="text" maxlength="80" placeholder="p. ej. Tío Paco" @input="d.sucio = true"></label>
+                <label class="cp-field">Su código de persona<input v-model="d.titular.codigo" type="text" maxlength="8" autocapitalize="characters" placeholder="si usa la app" @input="d.sucio = true"></label>
+              </div>
+              <p class="cp-muted">No cuenta en tu PAC ni en tus hectáreas. Si pones su código (lo ve en su app, en «Cuenta»), a esa persona le saldrá esta parte para añadirla a sus tierras.</p>
+            </template>
             <label class="cp-field">Cultivo
               <select v-model="d.cultivo" @change="d.sucio = true">
                 <option :value="null">Sin decidir</option>
@@ -129,6 +145,7 @@
               <button v-if="d.superficieHa !== haNum(libreEn(tierra, d.id))" type="button" class="cp-link" @click="d.superficieHa = haNum(libreEn(tierra, d.id)); d.sucio = true">Toda la que queda ({{ haTxt(libreEn(tierra, d.id)) }})</button>
             </div>
 
+            <template v-if="!d.titular">
             <fieldset class="cp-seg">
               <legend>Riego</legend>
               <button type="button" :aria-pressed="d.regimen === 'secano'" @click="d.regimen = 'secano'; d.sucio = true">Secano</button>
@@ -157,8 +174,9 @@
                 </select>
               </label>
             </template>
+            </template>
 
-            <ul v-if="consejosDe(d).length" class="cp-consejos">
+            <ul v-if="consejosDe(d).length && !d.titular" class="cp-consejos">
               <li v-for="(c, i) in consejosDe(d)" :key="i" :class="{ aviso: /Tercer año|coeficiente|no cuenta|Sin concesión/.test(c), falta: /^Falta/.test(c) }">{{ c }}</li>
             </ul>
 
@@ -329,7 +347,7 @@
           </tr>
         </tbody>
       </table>
-      <p><strong>{{ gruposTierras.map(g => `${g.titulo}: ${haTxt(g.superficie)}`).join(' · ') }} · Total: {{ haTxt(gruposTierras.reduce((t, g) => t + g.superficie, 0)) }}</strong></p>
+      <p><strong>{{ gruposTierras.map(g => `${g.titulo}: ${haTxt(g.superficie)}`).join(' · ') }} · Total mío: {{ haTxt(gruposTierras.filter(g => g.clave !== 'ajena').reduce((t, g) => t + g.superficie, 0)) }}</strong></p>
       <template v-for="(t, k) in ev.tipos" :key="`p-${k}`">
         <h2 v-if="t.comprobaciones.length">{{ t.nombre }}</h2>
         <p v-for="c in t.comprobaciones" :key="c.id">{{ ICONO[c.estado] }} {{ c.titulo }}: {{ c.texto }}</p>
@@ -344,7 +362,8 @@
 import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue'
 import { api, sesion, comprobarSesion, red } from '@/utils/cuaderno'
 import CuentaEntrar from '@/components/CuentaEntrar.vue'
-import { colorDe } from './colores'
+import { colorDe, COLORES } from './colores'
+const COLOR_AJENA = COLORES.ajena
 import CampoInstalar from './CampoInstalar.vue'
 import CampoContadores from './CampoContadores.vue'
 // El mapa (Leaflet y la ortofoto) solo se carga cuando se abre
@@ -385,6 +404,7 @@ export default {
     const sesiones = ref([])
     const focoMapa = ref(null)
     const contadores = ref([])
+    const compartidas = ref([]) // partes que otras personas han marcado como mías
     const dividiendo = ref(false)
     const buscarEnMapa = ref(false)
 
@@ -417,6 +437,7 @@ export default {
         const [rs, cat, cs] = await Promise.all([api.recintos(explotacionId.value), catalogo.value.length ? catalogo.value : api.catalogoCultivos(), api.contadores(explotacionId.value).catch(() => [])])
         recintos.value = rs
         contadores.value = cs
+        api.partesCompartidas().then(x => { compartidas.value = x }).catch(() => {})
         catalogo.value = cat
         await cargarPlanes()
       } catch (e) { error.value = e.message } finally { cargando.value = false }
@@ -453,18 +474,19 @@ export default {
     const lineasOrdenadas = computed(() => [...(plan.value?.lineas || [])].sort((a, b) => nombreTierraId(a.recintoId).localeCompare(nombreTierraId(b.recintoId), 'es')))
     // «Mis tierras» por regadío y secano (las partes de cada tierra en su grupo) con las hectáreas de cada grupo
     const gruposTierras = computed(() => {
-      const g = { regadio: [], secano: [], nada: [] }
+      const g = { regadio: [], secano: [], nada: [], ajena: [] }
+      const grupo = (l) => (l.titular ? 'ajena' : l.regimen === 'regadio' ? 'regadio' : 'secano')
       for (const r of recintosOrdenados.value) {
         const ls = lineasDe(r._id)
         if (!ls.length) { g.nada.push({ r, lineas: [], superficie: r.superficieOficial.valor, parcial: false }); continue }
-        for (const k of ['regadio', 'secano']) {
-          const de = ls.filter(l => (l.regimen === 'regadio' ? 'regadio' : 'secano') === k)
+        for (const k of ['regadio', 'secano', 'ajena']) {
+          const de = ls.filter(l => grupo(l) === k)
           if (!de.length) continue
           const sup = de.reduce((t, l) => t + l.superficie, 0)
           g[k].push({ r, lineas: de, superficie: sup, parcial: sup < r.superficieOficial.valor * 0.995 })
         }
       }
-      const META = { regadio: ['💧', 'Regadío'], secano: ['🌾', 'Secano'], nada: ['❔', 'Sin decidir'] }
+      const META = { regadio: ['💧', 'Regadío'], secano: ['🌾', 'Secano'], nada: ['❔', 'Sin decidir'], ajena: ['👤', 'De otras personas'] }
       return Object.entries(g).filter(([, items]) => items.length).map(([clave, items]) => ({
         clave, icono: META[clave][0], titulo: META[clave][1], items, superficie: items.reduce((t, i) => t + i.superficie, 0)
       }))
@@ -495,7 +517,7 @@ export default {
     const haTxt = (m2) => `${(m2 / HA).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`
     const parseHa = (s) => Number(String(s || '').replace(/\./g, '').replace(',', '.'))
     function aBorrador(l) {
-      return { ...structuredClone(l), geometria: l.geometria || null, superficieGuardada: l.superficie, superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
+      return { ...structuredClone(l), titular: l.titular ? { ...l.titular, codigo: l.titular.codigo || '' } : null, geometria: l.geometria || null, superficieGuardada: l.superficie, superficieHa: haNum(l.superficie), seguro: { decision: null, linea: null, fechaLimite: null, notas: null, ...(l.seguro || {}) }, sucio: false, conflicto: null }
     }
     const borradoresDe = (rid) => Object.values(borradores).filter(d => d.recintoId === rid).sort((a, b) => (a.version ? 0 : 1) - (b.version ? 0 : 1))
     // Superficie libre en la tierra (sin contar la línea `excepto`)
@@ -508,7 +530,7 @@ export default {
       if (!r) return
       const id = nuevoId()
       const previa = anteriorDe(r._id)[0]
-      borradores[id] = { id, recintoId: r._id, superficieHa: haNum(libreEn(r)), cultivo: null, regimen: previa?.regimen || 'secano', concesionAgua: null, acogida: true, siembraDirecta: false, espacio: null, seguro: { decision: null, linea: null, fechaLimite: null, notas: null }, sucio: true, conflicto: null }
+      borradores[id] = { id, recintoId: r._id, titular: null, origen: null, superficieHa: haNum(libreEn(r)), cultivo: null, regimen: previa?.regimen || 'secano', concesionAgua: null, acogida: true, siembraDirecta: false, espacio: null, seguro: { decision: null, linea: null, fechaLimite: null, notas: null }, sucio: true, conflicto: null }
     }
     function descartar(d) { delete borradores[d.id] }
     async function guardarLinea(d, versionForzada) {
@@ -516,7 +538,7 @@ export default {
       if (!(superficie > 0)) { error.value = 'Pon las hectáreas (por ejemplo 3,90).'; return }
       await run(async () => {
         try {
-          const body = { recintoId: d.recintoId, superficie, geometria: d.geometria || null, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
+          const body = { recintoId: d.recintoId, superficie, titular: d.titular || null, origen: d.origen || null, geometria: d.geometria || null, cultivo: d.cultivo, regimen: d.regimen, concesionAgua: d.concesionAgua, acogida: d.acogida, siembraDirecta: d.siembraDirecta, espacio: d.espacio, seguro: d.seguro, notas: d.notas }
           const version = versionForzada ?? d.version
           const r = await api.guardarLineaPlan(explotacionId.value, campaña.value, d.id, version ? { ...body, version } : body)
           borradores[d.id] = aBorrador(r.linea)
@@ -527,6 +549,21 @@ export default {
         }
       })
     }
+    // Una parte que otra persona ha marcado como mía: se guarda la tierra (si no la tengo) y la parte con su dibujo
+    const pendientesCompartidas = computed(() => compartidas.value.filter(c => !c.añadida))
+    const añadirCompartida = (c) => run(async () => {
+      if (c.ine !== '37022') throw new Error('De momento solo se pueden añadir tierras de Aldeaseca de la Frontera')
+      let r = recintos.value.find(x => x.ine === c.ine && ['pol', 'par', 'rec'].every(k => x.ref[k] === c.ref[k]))
+      if (!r) {
+        r = await api.guardarRecinto(explotacionId.value, { ine: c.ine, ref: c.ref })
+        recintos.value = [...recintos.value, r]
+      }
+      await api.guardarLineaPlan(explotacionId.value, c.campaña, nuevoId(), { recintoId: r._id, superficie: c.superficie, geometria: c.geometria, origen: c.origen, cultivo: c.cultivo || null })
+      c.añadida = true
+      if (campaña.value !== c.campaña) await cambiarCampaña(c.campaña)
+      else await cargarPlanes()
+      abrirTierra(r._id)
+    })
     // Hectáreas a mano: si la parte estaba dibujada, el dibujo ya no vale
     function cambiarHa(d) {
       d.sucio = true
@@ -590,6 +627,7 @@ export default {
       return [...(datos.value?.avisosLinea?.[d.id] || []), ...(ev.value?.lineas?.[d.id]?.consejos || [])]
     }
     function estadoLinea(l) {
+      if (l.titular) return 'ajena'
       const x = ev.value?.lineas?.[l.id]
       if (!l.cultivo) return 'vacio'
       if (x?.tresAnios || x?.rota === false || datos.value?.avisosLinea?.[l.id]) return 'mal'
@@ -617,13 +655,15 @@ export default {
     // ---------- Mapa ----------
     // Mis tierras para el mapa, coloreadas por el cultivo que más superficie ocupa en la campaña
     const tierrasMapa = computed(() => recintos.value.map(r => {
-      const ls = [...lineasDe(r._id)].sort((a, b) => b.superficie - a.superficie)
+      const todas = [...lineasDe(r._id)].sort((a, b) => b.superficie - a.superficie)
+      const ls = todas.filter(l => !l.titular)
       const cat = (id) => catalogo.value.find(c => c.id === id)
       return {
         id: r._id, ref: r.ref, geometria: r.geometria, nombre: nombreTierra(r), superficie: r.superficieOficial.valor, uso: r.uso?.codigo,
         color: colorDe(cat(ls[0]?.cultivo)), mal: ls.some(l => estadoLinea(l) === 'mal'),
         lineas: ls.map(l => ({ nombre: nombreCultivo(l.cultivo) || 'Sin decidir', superficie: l.superficie, color: colorDe(cat(l.cultivo)) })),
-        partes: ls.filter(l => l.geometria).map(l => ({ geometria: l.geometria, color: colorDe(cat(l.cultivo)) }))
+        ajenas: todas.filter(l => l.titular).map(l => ({ nombre: `De ${l.titular.nombre || 'otra persona'}`, superficie: l.superficie, color: COLOR_AJENA })),
+        partes: todas.filter(l => l.geometria).map(l => ({ geometria: l.geometria, color: l.titular ? COLOR_AJENA : colorDe(cat(l.cultivo)) }))
       }
     }))
     // La campaña se nombra por sus dos años: la 2027 es la que se siembra en otoño de 2026 y se cosecha en 2027
@@ -652,7 +692,7 @@ export default {
       tierra, aliasEdit, sesiones, buscarEnMapa, volver, contadores, dividiendo, repetible, run, resumen, recintosOrdenados, recintosSinPlan, gruposTierras, lineasOrdenadas, gruposCultivo,
       alEntrar, crearExplotacion, cargarTodo, cambiarCampaña, nombreTierra, nombreTierraId, refCorta, lineasDe, anteriorDe, abrirTierra, guardarAlias, guardarRecinto,
       haNum, haTxt, borradoresDe, libreEn, nuevaLinea, descartar, guardarLinea, usarActual, borrarLinea, nombreCultivo, practicaTipo, practicaDe, consejosDe, estadoLinea,
-      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
+      ponerPractica, ponerBiodiversidad, codigoBonito, fecha, abrirCuenta, cerrarSesion, salir, imprimir, tierrasMapa, focoMapa, verEnMapa, camp, cambiarHa, guardarTodo, pendientesCompartidas, añadirCompartida, COLOR_AJENA, aplicarDivision, repetirDivision, colorCultivo, num, añosAgua,
       ICONO, USOS, SEGUROS, PRACTICAS
     }
   }
@@ -748,6 +788,10 @@ body { margin: 0; background: var(--bg-secondary); color: var(--text-primary); f
 .cp-agua th, .cp-agua td { padding: 6px 4px; border-bottom: 1px solid var(--border-primary); text-align: right; }
 .cp-agua th:first-child, .cp-agua td:first-child { text-align: left; }
 .cp-agua tr.total td { font-weight: 700; }
+.cp-sw { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.25); vertical-align: -2px; }
+.cp-chip.ajena { border-style: dashed; color: var(--text-secondary); }
+.cp-compartida { border-color: #1e88e5; }
+.cp-compartida p { margin: 0 0 10px; }
 .cp-totales { display: flex; flex-wrap: wrap; gap: 6px; }
 .cp-totales span { padding: 6px 12px; border-radius: 999px; background: var(--bg-primary); border: 1px solid var(--border-primary); font-size: 15px; }
 .cp-totales .regadio { border-color: #1e88e5; }

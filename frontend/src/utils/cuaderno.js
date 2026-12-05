@@ -70,6 +70,7 @@ export const api = {
   cerrarSesion: (id) => call(`/cuenta/sesiones/${id}`, { method: 'DELETE' }),
   // Plan PAC por campaña (las pasadas son el historial)
   catalogoCultivos: () => call('/catalogo/cultivos'),
+  partesCompartidas: () => call('/cuenta/partes-compartidas'),
   plan: (e, campaña) => call(`/explotaciones/${e}/planes/${campaña}`),
   guardarLineaPlan: (e, campaña, id, d) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}`, { method: 'PUT', body: d }),
   borrarLineaPlan: (e, campaña, id, version) => call(`/explotaciones/${e}/planes/${campaña}/lineas/${id}?version=${version}`, { method: 'DELETE' }),
