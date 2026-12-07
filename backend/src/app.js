@@ -46,7 +46,15 @@ app.get('/api/health', (req, res) => {
   res.status(200).json(health);
 });
 
+// Nada de /api/ debe salir en Google (el JSON que pinta las fichas sigue pudiéndose rastrear: robots.txt lo permite).
+// Salvo /api/sitio/pagina, que es la portada y las fichas que sirve nginx en «/».
+app.use('/api', (req, res, next) => {
+  if (req.path !== '/sitio/pagina') res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+
 // Routes
+app.use('/api', require('./routes/pagina')); // /api/sitio/pagina: la portada y las fichas con su título y su texto
 app.use('/api/towns', require('./routes/municipios'));
 app.use('/api/gastro', require('./routes/gastronomia'));
 app.use('/api/history', require('./routes/history'));
