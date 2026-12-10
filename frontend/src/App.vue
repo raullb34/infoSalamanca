@@ -318,7 +318,7 @@ export default {
     // el servidor en /?pueblo=… (backend/src/routes/pagina.js)
     const tituloWeb = 'Mapa Interactivo de Salamanca' // el de index.html (en una ficha, document.title ya es el del pueblo)
     watch(() => [townSidebar.isOpen, townSidebar.townName?.name], ([abierto, nombre]) => {
-      document.title = abierto && nombre ? `${nombre} (Salamanca) · infoSalamanca` : tituloWeb
+      document.title = abierto && nombre ? `${nombre} (Salamanca): fiestas, tiempo y qué ver` : tituloWeb
     })
 
     // Estado del dialog de eventos
