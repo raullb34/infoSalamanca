@@ -146,3 +146,24 @@ test('la ruta: pide el index.html al frontend, lo guarda, y da 502 si no lo cons
     server.close()
   }
 })
+
+test('/api/sitio/texto: el texto de la ficha para «Sobre el pueblo» de Vue, sin remitir a la ficha del mapa', async () => {
+  const fetchImpl = async (url) => ({ ok: true, json: async () => DATOS[url.slice(21)] })
+  const app = express()
+  app.use('/api', createRouter({ env: { PUBLIC_URL: BASE }, fetchImpl }))
+  const server = app.listen(0)
+  const url = `http://127.0.0.1:${server.address().port}/api/sitio/texto`
+  try {
+    const r = await fetch(`${url}?pueblo=37001`)
+    assert.strictEqual(r.status, 200)
+    const { ine, nombre, html } = await r.json()
+    assert.deepStrictEqual([ine, nombre], ['37001', 'Abusejo'])
+    const $ = cheerio.load(html)
+    assert.match($.text(), /comarca de Campo de Yeltes/)
+    assert.deepStrictEqual($('h4').map((i, e) => $(e).text()).get(), ['Fiestas de Abusejo'])
+    assert.ok(!/ficha del mapa|En infoSalamanca lo tienes/.test(html))
+    for (const q of ['37999', '<script>', '']) assert.strictEqual((await fetch(`${url}?pueblo=${encodeURIComponent(q)}`)).status, 404)
+  } finally {
+    server.close()
+  }
+})

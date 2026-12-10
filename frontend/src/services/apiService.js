@@ -192,6 +192,16 @@ apiService.getTownHistoria = async function(townId) {
   }
 }
 
+// «Sobre el pueblo»: el texto de la ficha que escribe el servidor con los datos del pueblo ({ ine, nombre, html })
+apiService.getTownTexto = async function(townId) {
+  try {
+    const response = await api.get('/sitio/texto', { params: { pueblo: townId } })
+    return response.data
+  } catch (error) {
+    return null
+  }
+}
+
 // Lonja de Salamanca: productos con su último precio, y el histórico de hasta 4 con su análisis
 apiService.getLonjaProducts = async function() {
   try {

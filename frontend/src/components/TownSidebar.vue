@@ -203,6 +203,13 @@
           />
         </div>
         
+        <!-- Sobre el pueblo: el texto que escribe el servidor con sus datos (backend/src/routes/pagina.js). Es lo que
+             lee Google: la ficha que sirve el servidor en /?pueblo=… la sustituye Vue al montar. -->
+        <section v-if="texto?.html" class="town-texto" aria-labelledby="town-texto-title">
+          <h3 id="town-texto-title">Sobre {{ texto.nombre }}</h3>
+          <div class="town-texto-body" v-html="texto.html"></div>
+        </section>
+
         <!-- Historia: línea del tiempo, patrimonio y texto (Wikipedia, Junta y web del ayuntamiento) -->
         <div id="history-container" v-if="historia && (historia.resumen || historia.historia?.length || historia.eventos?.length)">
           <h3 @click="historyExpanded = !historyExpanded" class="collapsible-header">
@@ -371,6 +378,16 @@ export default {
       } finally {
         municipalLoading.value = false
       }
+    }
+
+    // Sobre el pueblo (texto del servidor; el html va escapado allí)
+    const texto = ref(null)
+    const loadTexto = async (ineId) => {
+      texto.value = null
+      const ine = String(ineId || '').split('_')[0]
+      if (!/^37\d{3}$/.test(ine)) return
+      const data = await apiService.getTownTexto(ine)
+      if (props.townName?.id === ineId) texto.value = data
     }
 
     // Historia (Wikipedia)
@@ -590,8 +607,10 @@ export default {
         loadMunicipalFestivals(ineId)
         loadFestivalPosters(ineId)
         loadHistoria(ineId)
+        loadTexto(ineId)
       } else {
         historia.value = null
+        texto.value = null
         municipalInfo.value = null
         municipalFestivals.value = []
       }
@@ -726,6 +745,8 @@ export default {
       festivalPosters,
       eventPosters,
       posterWhen,
+      // Sobre el pueblo
+      texto,
       // Historia
       historia,
       historyExpanded,
@@ -1102,6 +1123,20 @@ h3 {
 
 .emblem-credits a[rel~="license"] {
   white-space: nowrap;
+}
+
+/* Sobre el pueblo */
+.town-texto-body {
+  line-height: 1.5;
+}
+
+.town-texto-body :deep(h4) {
+  font-size: 1rem;
+  margin: 0.9rem 0 0.3rem;
+}
+
+.town-texto-body :deep(p) {
+  margin: 0 0 0.6rem;
 }
 
 /* Historia */

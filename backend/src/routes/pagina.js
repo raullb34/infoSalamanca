@@ -106,7 +106,9 @@ function fraseCenso(nombre, { años, pop }) {
   return `${desde}; en el censo de ${ultimo.a} eran ${miles(ultimo.n)}` + (caida > 0 ? `, un ${caida} % menos que en ${max.a}.` : '.')
 }
 
-function textoFicha(m, d) {
+// h: la etiqueta de los apartados. enApp: el texto que muestra la propia ficha de Vue («Sobre el pueblo»), sin las
+// frases que remiten a la ficha del mapa.
+function textoFicha(m, d, { h = 'h2', enApp = false } = {}) {
   const n = esc(m.name)
   const partes = []
   const donde = d.comarca ? `de la comarca de ${esc(d.comarca)}, en la provincia de Salamanca` : 'de la provincia de Salamanca'
@@ -119,8 +121,9 @@ function textoFicha(m, d) {
   if (d.fiestas) {
     const dias = d.fiestas.dias === 1 ? 'El día de fiesta local de' : 'Los días de fiesta local de'
     const verbo = d.fiestas.dias === 1 ? 'es' : 'son'
-    partes.push(`<h2>Fiestas de ${n}</h2><p>${dias} ${n} ${verbo} el ${esc(d.fiestas.texto)}, según el calendario ` +
-      'de la Diputación de Salamanca. En la ficha del mapa tienes cuántos días faltan y, si los hay, los carteles de las fiestas.</p>')
+    partes.push(`<${h}>Fiestas de ${n}</${h}><p>${dias} ${n} ${verbo} el ${esc(d.fiestas.texto)}, según el calendario ` +
+      'de la Diputación de Salamanca.' +
+      (enApp ? '' : ' En la ficha del mapa tienes cuántos días faltan y, si los hay, los carteles de las fiestas.') + '</p>')
   }
 
   const queVer = []
@@ -129,7 +132,7 @@ function textoFicha(m, d) {
     const lema = r.lema.replace(/^"[^"]*":\s*/, '')
     queVer.push(`<p>${n} está en la ruta «${esc(r.nombre)}»: ${esc(lema.charAt(0).toLowerCase() + lema.slice(1))}.</p>`)
   }
-  if (queVer.length) partes.push(`<h2>Qué ver en ${n}</h2>${queVer.join('')}`)
+  if (queVer.length) partes.push(`<${h}>Qué ver en ${n}</${h}>${queVer.join('')}`)
 
   if (d.productores.length) {
     const nombres = d.productores.slice(0, MAX_PRODUCTORES).map(e => esc(e.nombre))
@@ -137,12 +140,12 @@ function textoFicha(m, d) {
     const tipos = unicos(d.productores.flatMap(e => (e.productos || []).map(p => p.categoria))).slice(0, 4).map(c => esc(c.toLowerCase()))
     const que = tipos.length ? `: ${enumera(tipos)}` : ''
     const uno = d.productores.length === 1
-    partes.push(`<h2>Productos de ${n}</h2><p>${uno ? 'Tiene un productor' : `Tiene ${d.productores.length} productores`} ` +
+    partes.push(`<${h}>Productos de ${n}</${h}><p>${uno ? 'Tiene un productor' : `Tiene ${d.productores.length} productores`} ` +
       `con la marca Tierra de Sabor${que}. ${uno ? 'Es' : 'Son'} ${enumera(nombres)}${mas}.</p>`)
   }
 
   if (d.web) partes.push(`<p>Web del ayuntamiento: <a href="${esc(d.web)}" rel="nofollow">${esc(d.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></p>`)
-  partes.push('<p>En infoSalamanca lo tienes en el mapa interactivo de la provincia, con el tiempo, la agenda de eventos, ' +
+  if (!enApp) partes.push('<p>En infoSalamanca lo tienes en el mapa interactivo de la provincia, con el tiempo, la agenda de eventos, ' +
     'su historia y cómo ha cambiado su población.</p>')
   return partes.join('')
 }
@@ -250,6 +253,18 @@ function createRouter({ env = process.env, municipios = MUNICIPIOS, fetchImpl } 
   const router = express.Router()
   const index = indexDelFrontend(env, fetchImpl)
   const datosFrontend = datosDelFrontend(env, fetchImpl)
+  // El mismo texto para la sección «Sobre el pueblo» de la ficha de Vue: al montar, Vue sustituye lo que sirve el
+  // servidor en #app, y así el texto sigue en la página que guarda Google.
+  //   GET /api/sitio/texto?pueblo=37001 → { ine, nombre, html }
+  router.get('/sitio/texto', async (req, res) => {
+    const ine = String(req.query.pueblo || '').match(/^37\d{3}$/)?.[0]
+    const validos = municipios.filter(m => /^37\d{3}$/.test(String(m.ine)))
+    const m = ine && validos.find(x => String(x.ine) === ine)
+    if (!m) return res.status(404).json({ error: 'Pueblo no encontrado' })
+    const html = textoFicha(m, datosDe(m, validos, await datosFrontend()), { h: 'h4', enApp: true })
+    res.set('Cache-Control', 'public, max-age=3600').json({ ine: String(m.ine), nombre: m.name, html })
+  })
+
   router.get('/sitio/pagina', async (req, res) => {
     let html
     try {
