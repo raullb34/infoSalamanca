@@ -15,9 +15,9 @@ const abrir = (query) => cheerio.load(pagina(INDEX, { base: BASE, query }))
 
 test('ficha: su título, su descripción, su canónica y su nombre en un h1', () => {
   const $ = abrir({ pueblo: '37001' })
-  assert.strictEqual($('title').text(), 'Abusejo (Salamanca) · infoSalamanca')
+  assert.strictEqual($('title').text(), 'Abusejo (Salamanca): fiestas, tiempo y qué ver')
   assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/?pueblo=37001`)
-  assert.match($('meta[name=description]').attr('content'), /^Abusejo, en la provincia de Salamanca/)
+  assert.match($('meta[name=description]').attr('content'), /^Fiestas, agenda de eventos, el tiempo y qué ver en Abusejo \(Salamanca\)/)
   assert.strictEqual($('#app h1').text(), 'Abusejo')
   assert.match($('#app p').first().text(), /148 habitantes/)
   assert.strictEqual($('script[type=module]').length, 1, 'el JavaScript de la web sigue ahí')

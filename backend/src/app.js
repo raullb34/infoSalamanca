@@ -47,9 +47,11 @@ app.get('/api/health', (req, res) => {
 });
 
 // Nada de /api/ debe salir en Google (el JSON que pinta las fichas sigue pudiéndose rastrear: robots.txt lo permite).
-// Salvo /api/sitio/pagina, que es la portada y las fichas que sirve nginx en «/».
+// Salvo lo que nginx sirve fuera de /api/: la portada y las fichas («/»), /sitemap.xml y /robots.txt.
+// (Con noindex, Search Console daba el sitemap por «No se ha podido obtener».)
+const SERVIDO_FUERA_DE_API = new Set(['/sitio/pagina', '/sitio/sitemap.xml', '/sitio/robots.txt']);
 app.use('/api', (req, res, next) => {
-  if (req.path !== '/sitio/pagina') res.set('X-Robots-Tag', 'noindex');
+  if (!SERVIDO_FUERA_DE_API.has(req.path)) res.set('X-Robots-Tag', 'noindex');
   next();
 });
 

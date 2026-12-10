@@ -70,8 +70,9 @@ function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS }) {
   const m = ine && validos.find(x => String(x.ine) === ine)
   let head, cuerpo
   if (m) {
-    const titulo = `${m.name} (Salamanca) · infoSalamanca`
-    const desc = `${m.name}, en la provincia de Salamanca: información del pueblo, el tiempo, qué ver y la agenda de eventos y fiestas en el mapa interactivo.`
+    // Lo que se busca de un pueblo: «fiestas de X», «X tiempo», «qué ver en X». Google ya pone el nombre del sitio aparte.
+    const titulo = `${m.name} (Salamanca): fiestas, tiempo y qué ver`
+    const desc = `Fiestas, agenda de eventos, el tiempo y qué ver en ${m.name} (Salamanca), con los carteles de las fiestas y los pueblos cercanos en el mapa interactivo.`
     head = { titulo, desc, canonica: `${base}/?pueblo=${m.ine}` }
     cuerpo = fichaHtml(m, validos)
   } else if (Object.keys(query).every(k => /^(utm_.*|fbclid|gclid)$/.test(k))) { // la portada, aunque venga de una campaña
