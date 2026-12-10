@@ -5,12 +5,27 @@
 // Lo que va dentro de #app lo sustituye Vue al montar la página: quien tiene JavaScript ve la web de siempre.
 // nginx sirve aquí «location = /»; si el backend no responde, sirve el index.html tal cual.
 // El index.html se pide al contenedor del frontend (FRONTEND_INTERNAL_URL) y se guarda un minuto.
+//
+// El texto de la ficha se escribe con los datos de cada pueblo, para que Google vea en cada una algo propio y no solo
+// lo que la ficha copia de Wikipedia: comarca, distancia a la capital, censos, fiestas locales, monumentos, ruta
+// cultural, productores de Tierra de Sabor y web del ayuntamiento. Cada frase sale solo si hay dato.
+// La comarca y los censos son los JSON que ya sirve el frontend (/data/comarcas.json y /data/poblacion.json): se
+// piden a su contenedor y se guardan una hora; si no llegan, la ficha sale sin esas dos frases.
 const express = require('express')
 const MUNICIPIOS = require('../data/municipios-salamanca.json').municipios
+const FIESTAS = require('../data/fiestas-diputacion.json').towns
+const HISTORIA = require('../data/town-history.json').towns
+const RUTAS = require('../data/rutas-culturales.json').rutas
+const TIERRA_SABOR = require('../data/tierra-sabor.json').empresas
+const AYUNTAMIENTOS = require('../data/ayuntamientos-web.json')
 const { baseUrl } = require('./sitio')._test
 
 const CERCANOS = 8
 const CACHE_MS = 60 * 1000
+const CACHE_DATOS_MS = 60 * 60 * 1000
+const INE_CAPITAL = '37274'
+const MAX_MONUMENTOS = 6
+const MAX_PRODUCTORES = 4
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const miles = (n) => Number(n).toLocaleString('es-ES')
@@ -35,14 +50,109 @@ function cercanos(m, municipios, n = CERCANOS) {
 
 const ESTILO = 'max-width:42rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5;color:#222'
 
-function fichaHtml(m, municipios) {
-  const hab = Number.isFinite(m.poblacion) ? ` con ${miles(m.poblacion)} habitantes` : ''
+// «a, b y c»
+const enumera = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`
+const unicos = (xs) => [...new Set(xs.filter(Boolean))]
+
+// Por pueblo (código INE): las rutas culturales que pasan por él y los productores de Tierra de Sabor
+const RUTAS_POR_PUEBLO = new Map()
+for (const r of RUTAS) {
+  for (const p of r.tramos.flatMap(t => t.paradas || [])) {
+    const ine = String(p.ine)
+    if (!RUTAS_POR_PUEBLO.has(ine)) RUTAS_POR_PUEBLO.set(ine, [])
+    if (!RUTAS_POR_PUEBLO.get(ine).includes(r)) RUTAS_POR_PUEBLO.get(ine).push(r)
+  }
+}
+const PRODUCTORES_POR_PUEBLO = new Map()
+for (const e of TIERRA_SABOR) {
+  const ine = String(e.cod_ine)
+  if (!PRODUCTORES_POR_PUEBLO.has(ine)) PRODUCTORES_POR_PUEBLO.set(ine, [])
+  PRODUCTORES_POR_PUEBLO.get(ine).push(e)
+}
+
+// Los datos de un pueblo que usa el texto. extra: { comarcas, poblacion } del frontend (pueden faltar).
+function datosDe(m, municipios, extra = {}) {
+  const ine = String(m.ine)
+  const capital = municipios.find(o => String(o.ine) === INE_CAPITAL)
+  const censo = extra.poblacion?.towns?.[ine]?.pop
+  const fiesta = FIESTAS[ine]
+  const web = AYUNTAMIENTOS[ine]?.web
+  return {
+    comarca: extra.comarcas?.[ine] || null,
+    kmCapital: capital && ine !== INE_CAPITAL && Number.isFinite(m.lat) ? Math.round(km(m, capital)) : null,
+    censo: Array.isArray(censo) && Array.isArray(extra.poblacion?.years) ? { años: extra.poblacion.years, pop: censo } : null,
+    fiestas: fiesta?.text ? { texto: fiesta.text, dias: (fiesta.dates || []).length } : null,
+    monumentos: unicos((HISTORIA[ine]?.monuments || []).map(x => x.name)).slice(0, MAX_MONUMENTOS),
+    rutas: RUTAS_POR_PUEBLO.get(ine) || [],
+    productores: PRODUCTORES_POR_PUEBLO.get(ine) || [],
+    web: /^https?:\/\//.test(web || '') ? web : null
+  }
+}
+
+// «En 1842 tenía 252 habitantes y llegó a 1.058 en 1950; en el censo de 2021 eran 167.»
+function fraseCenso(nombre, { años, pop }) {
+  const puntos = años.map((a, i) => ({ a, n: pop[i] })).filter(p => Number.isFinite(p.n) && p.n > 0)
+  if (puntos.length < 3) return ''
+  const primero = puntos[0]
+  const ultimo = puntos[puntos.length - 1]
+  const max = puntos.reduce((x, p) => (p.n > x.n ? p : x))
+  if (max === ultimo) {
+    return `En el censo de ${primero.a} ${nombre} tenía ${miles(primero.n)} habitantes, y en el de ${ultimo.a}, ${miles(ultimo.n)}: ` +
+      'nunca había tenido tantos.'
+  }
+  const caida = Math.round((1 - ultimo.n / max.n) * 100)
+  const desde = max === primero ? `En ${primero.a} tenía ${miles(primero.n)} habitantes` :
+    `En ${primero.a} tenía ${miles(primero.n)} habitantes y llegó a ${miles(max.n)} en ${max.a}`
+  return `${desde}; en el censo de ${ultimo.a} eran ${miles(ultimo.n)}` + (caida > 0 ? `, un ${caida} % menos que en ${max.a}.` : '.')
+}
+
+function textoFicha(m, d) {
+  const n = esc(m.name)
+  const partes = []
+  const donde = d.comarca ? `de la comarca de ${esc(d.comarca)}, en la provincia de Salamanca` : 'de la provincia de Salamanca'
+  const lejos = d.kmCapital != null ? `, a ${d.kmCapital} km de la capital` : ''
+  const hab = Number.isFinite(m.poblacion) ? ` Tiene ${miles(m.poblacion)} habitantes.` : ''
+  partes.push(`<p>${n} es un municipio ${donde}${lejos}.${hab}</p>`)
+  const censo = d.censo && fraseCenso(n, d.censo)
+  if (censo) partes.push(`<p>${censo}</p>`)
+
+  if (d.fiestas) {
+    const dias = d.fiestas.dias === 1 ? 'El día de fiesta local de' : 'Los días de fiesta local de'
+    const verbo = d.fiestas.dias === 1 ? 'es' : 'son'
+    partes.push(`<h2>Fiestas de ${n}</h2><p>${dias} ${n} ${verbo} el ${esc(d.fiestas.texto)}, según el calendario ` +
+      'de la Diputación de Salamanca. En la ficha del mapa tienes cuántos días faltan y, si los hay, los carteles de las fiestas.</p>')
+  }
+
+  const queVer = []
+  if (d.monumentos.length) queVer.push(`<p>Patrimonio de ${n}: ${esc(enumera(d.monumentos))}.</p>`)
+  for (const r of d.rutas) {
+    const lema = r.lema.replace(/^"[^"]*":\s*/, '')
+    queVer.push(`<p>${n} está en la ruta «${esc(r.nombre)}»: ${esc(lema.charAt(0).toLowerCase() + lema.slice(1))}.</p>`)
+  }
+  if (queVer.length) partes.push(`<h2>Qué ver en ${n}</h2>${queVer.join('')}`)
+
+  if (d.productores.length) {
+    const nombres = d.productores.slice(0, MAX_PRODUCTORES).map(e => esc(e.nombre))
+    const mas = d.productores.length > MAX_PRODUCTORES ? ` y ${d.productores.length - MAX_PRODUCTORES} más` : ''
+    const tipos = unicos(d.productores.flatMap(e => (e.productos || []).map(p => p.categoria))).slice(0, 4).map(c => esc(c.toLowerCase()))
+    const que = tipos.length ? `: ${enumera(tipos)}` : ''
+    const uno = d.productores.length === 1
+    partes.push(`<h2>Productos de ${n}</h2><p>${uno ? 'Tiene un productor' : `Tiene ${d.productores.length} productores`} ` +
+      `con la marca Tierra de Sabor${que}. ${uno ? 'Es' : 'Son'} ${enumera(nombres)}${mas}.</p>`)
+  }
+
+  if (d.web) partes.push(`<p>Web del ayuntamiento: <a href="${esc(d.web)}" rel="nofollow">${esc(d.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></p>`)
+  partes.push('<p>En infoSalamanca lo tienes en el mapa interactivo de la provincia, con el tiempo, la agenda de eventos, ' +
+    'su historia y cómo ha cambiado su población.</p>')
+  return partes.join('')
+}
+
+function fichaHtml(m, municipios, extra) {
   const lista = cercanos(m, municipios)
     .map(o => `<li><a href="/?pueblo=${o.ine}">${esc(o.name)}</a> (${Math.round(o.km)} km)</li>`).join('')
   return `<main style="${ESTILO}">` +
     `<h1>${esc(m.name)}</h1>` +
-    `<p>${esc(m.name)} es un municipio de la provincia de Salamanca${hab}. En infoSalamanca lo tienes en el mapa ` +
-    'interactivo de la provincia, con su información, el tiempo y la agenda de eventos y fiestas.</p>' +
+    textoFicha(m, datosDe(m, municipios, extra)) +
     (lista ? `<h2>Pueblos cercanos</h2><ul>${lista}</ul>` : '') +
     '<p><a href="/">Mapa de todos los pueblos de Salamanca</a></p>' +
     '</main>'
@@ -64,7 +174,8 @@ const DESC_PORTADA = 'Mapa interactivo de los pueblos de Salamanca: el tiempo, l
 
 // Pone en el index.html de Vue la cabecera y el contenido de la página que se pide.
 // query: el de la petición. Con un pueblo válido, su ficha; sin nada, la portada; con otra cosa (?carteles, ?juego…), tal cual.
-function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS }) {
+// datos: { comarcas, poblacion } del frontend, para el texto de las fichas (puede faltar).
+function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS, datos = {} }) {
   const validos = municipios.filter(m => /^37\d{3}$/.test(String(m.ine)))
   const ine = String(query.pueblo || '').match(/^37\d{3}$/)?.[0]
   const m = ine && validos.find(x => String(x.ine) === ine)
@@ -74,7 +185,7 @@ function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS }) {
     const titulo = `${m.name} (Salamanca): fiestas, tiempo y qué ver`
     const desc = `Fiestas, agenda de eventos, el tiempo y qué ver en ${m.name} (Salamanca), con los carteles de las fiestas y los pueblos cercanos en el mapa interactivo.`
     head = { titulo, desc, canonica: `${base}/?pueblo=${m.ine}` }
-    cuerpo = fichaHtml(m, validos)
+    cuerpo = fichaHtml(m, validos, datos)
   } else if (Object.keys(query).every(k => /^(utm_.*|fbclid|gclid)$/.test(k))) { // la portada, aunque venga de una campaña
     head = { titulo: null, desc: DESC_PORTADA, canonica: `${base}/` }
     cuerpo = portadaHtml(validos)
@@ -109,9 +220,36 @@ function indexDelFrontend(env, fetchImpl = fetch) {
   }
 }
 
+// /data/comarcas.json y /data/poblacion.json del frontend, guardados una hora. Si fallan, {} durante cinco minutos:
+// la ficha sale igual, sin la comarca ni los censos.
+function datosDelFrontend(env, fetchImpl = fetch) {
+  let guardado = null
+  let hasta = 0
+  const pedir = async (ruta) => {
+    const url = `${String(env.FRONTEND_INTERNAL_URL || 'http://frontend').replace(/\/+$/, '')}${ruta}`
+    const res = await fetchImpl(url, { signal: AbortSignal.timeout(5000) })
+    if (!res.ok) throw new Error(`${url}: ${res.status}`)
+    return res.json()
+  }
+  return async () => {
+    if (guardado && Date.now() < hasta) return guardado
+    try {
+      const [comarcas, poblacion] = await Promise.all([pedir('/data/comarcas.json'), pedir('/data/poblacion.json')])
+      guardado = { comarcas, poblacion }
+      hasta = Date.now() + CACHE_DATOS_MS
+    } catch (e) {
+      console.error('[pagina] sin comarcas ni censos del frontend:', e.message)
+      guardado = {}
+      hasta = Date.now() + 5 * 60 * 1000
+    }
+    return guardado
+  }
+}
+
 function createRouter({ env = process.env, municipios = MUNICIPIOS, fetchImpl } = {}) {
   const router = express.Router()
   const index = indexDelFrontend(env, fetchImpl)
+  const datosFrontend = datosDelFrontend(env, fetchImpl)
   router.get('/sitio/pagina', async (req, res) => {
     let html
     try {
@@ -120,12 +258,13 @@ function createRouter({ env = process.env, municipios = MUNICIPIOS, fetchImpl } 
       console.error('[pagina] sin index.html del frontend:', e.message)
       return res.status(502).type('text/plain').send('') // nginx sirve entonces el index.html tal cual
     }
+    const datos = req.query.pueblo ? await datosFrontend() : {}
     res.set('Cache-Control', 'no-cache').type('text/html; charset=utf-8')
-      .send(pagina(html, { base: baseUrl(env, req), query: req.query, municipios }))
+      .send(pagina(html, { base: baseUrl(env, req), query: req.query, municipios, datos }))
   })
   return router
 }
 
 module.exports = createRouter()
 module.exports.createRouter = createRouter
-module.exports._test = { pagina, cercanos, km }
+module.exports._test = { pagina, cercanos, km, fraseCenso }
