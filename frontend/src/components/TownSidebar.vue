@@ -1132,6 +1132,8 @@ h3 {
 
 .town-texto-body :deep(h4) {
   font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-color);
   margin: 0.9rem 0 0.3rem;
 }
 
