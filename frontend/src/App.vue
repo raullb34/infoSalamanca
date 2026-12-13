@@ -316,7 +316,7 @@ export default {
     })
     // El título de la pestaña (y el que lee Google al ejecutar la página): el del pueblo abierto, como el que pone
     // el servidor en /?pueblo=… (backend/src/routes/pagina.js)
-    const tituloWeb = 'Mapa Interactivo de Salamanca' // el de index.html (en una ficha, document.title ya es el del pueblo)
+    const tituloWeb = 'infoSalamanca · Mapa interactivo de los pueblos de Salamanca' // el de index.html (en una ficha, document.title ya es el del pueblo)
     watch(() => [townSidebar.isOpen, townSidebar.townName?.name], ([abierto, nombre]) => {
       document.title = abierto && nombre ? `${nombre} (Salamanca): fiestas, tiempo y qué ver` : tituloWeb
     })

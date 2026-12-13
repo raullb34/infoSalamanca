@@ -97,6 +97,20 @@ test('portada: canónica a /, descripción y un enlace a cada uno de los 362 pue
   }
 })
 
+test('nombre del sitio para Google, imagen al compartir y enlace a la privacidad', () => {
+  const $ = abrir({})
+  const ld = JSON.parse($('script[type="application/ld+json"]').html())
+  assert.deepStrictEqual([ld['@type'], ld.name, ld.url], ['WebSite', 'infoSalamanca', `${BASE}/`])
+  assert.strictEqual($('meta[property="og:site_name"]').attr('content'), 'infoSalamanca')
+  assert.strictEqual($('meta[property="og:image"]').attr('content'), `${BASE}/icons/web-512.png`)
+  assert.ok($('#app a[href="/privacidad.html"]').length)
+  // En las fichas, el nombre y la imagen sí; los datos del sitio (WebSite) solo en la portada
+  const $f = abrir({ pueblo: '37022' })
+  assert.strictEqual($f('meta[property="og:site_name"]').attr('content'), 'infoSalamanca')
+  assert.strictEqual($f('script[type="application/ld+json"]').length, 0)
+  assert.ok($f('#app a[href="/privacidad.html"]').length)
+})
+
 test('otras páginas (?carteles, ?juego, pueblo que no existe o mal escrito): el index.html tal cual', () => {
   for (const query of [{ carteles: '' }, { juego: '' }, { pueblo: '37999' }, { pueblo: '<script>' }, { tiempo: 'abusejo' }]) {
     assert.strictEqual(pagina(INDEX, { base: BASE, query }), INDEX)

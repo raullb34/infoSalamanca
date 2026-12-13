@@ -158,6 +158,7 @@ function fichaHtml(m, municipios, extra) {
     textoFicha(m, datosDe(m, municipios, extra)) +
     (lista ? `<h2>Pueblos cercanos</h2><ul>${lista}</ul>` : '') +
     '<p><a href="/">Mapa de todos los pueblos de Salamanca</a></p>' +
+    PIE +
     '</main>'
 }
 
@@ -170,8 +171,13 @@ function portadaHtml(municipios) {
     `<p>Los ${municipios.length} municipios de la provincia de Salamanca en un mapa: el tiempo, la agenda de eventos, ` +
     'los carteles de las fiestas y la información de cada pueblo.</p>' +
     `<h2>Pueblos</h2><ul>${lista}</ul>` +
+    PIE +
     '</main>'
 }
+
+// Enlaces fijos al pie: el tiempo y la privacidad (quién es el responsable, el contacto y los anuncios)
+const PIE = '<p><a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
+const NOMBRE = 'infoSalamanca'
 
 const DESC_PORTADA = 'Mapa interactivo de los pueblos de Salamanca: el tiempo, la agenda de eventos, los carteles de las fiestas y la información de cada municipio.'
 
@@ -190,7 +196,7 @@ function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS, datos = 
     head = { titulo, desc, canonica: `${base}/?pueblo=${m.ine}` }
     cuerpo = fichaHtml(m, validos, datos)
   } else if (Object.keys(query).every(k => /^(utm_.*|fbclid|gclid)$/.test(k))) { // la portada, aunque venga de una campaña
-    head = { titulo: null, desc: DESC_PORTADA, canonica: `${base}/` }
+    head = { titulo: null, desc: DESC_PORTADA, canonica: `${base}/`, portada: true }
     cuerpo = portadaHtml(validos)
   } else {
     return indexHtml
@@ -201,7 +207,11 @@ function pagina(indexHtml, { base, query = {}, municipios = MUNICIPIOS, datos = 
     `<link rel="canonical" href="${esc(head.canonica)}">` +
     (head.titulo ? `<meta property="og:title" content="${esc(head.titulo)}">` : '') +
     `<meta property="og:description" content="${esc(head.desc)}">` +
-    `<meta property="og:url" content="${esc(head.canonica)}">`
+    `<meta property="og:url" content="${esc(head.canonica)}">` +
+    // El nombre del sitio (Google lo pone encima del título en lugar del dominio) y la imagen al compartir
+    `<meta property="og:site_name" content="${NOMBRE}"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES">` +
+    `<meta property="og:image" content="${esc(base)}/icons/web-512.png"><meta name="twitter:card" content="summary">` +
+    (head.portada ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: NOMBRE, alternateName: 'Info Salamanca', url: `${base}/` }).replace(/</g, '\\u003c')}</script>` : '')
   html = html.replace('</head>', `${metas}</head>`)
   return html.replace('<div id="app"></div>', `<div id="app">${cuerpo}</div>`)
 }
