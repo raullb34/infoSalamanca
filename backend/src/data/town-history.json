@@ -1049,11 +1049,51 @@
    "summary": "Alconada es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda. Pertenece al partido judicial de Peñaranda y a la Mancomunidad de Peñaranda.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Alconada figuraba como Arconada en el registro de rentas del arcediano de Alba de Tormes. Junto con sus anejos debía aportar once fanegas y tres celemines de cebada.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 322",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró 78 vecinos pecheros en Alconada y otros 21 en San Vicente, dentro de la tierra de Alba de Tormes.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=89"
+    },
+    {
+     "year": 1750,
+     "label": "Siglo XVIII",
+     "text": "A mediados del siglo XVIII, Alconada pertenecía al señorío del duque de Alba, que dominaba buena parte del sureste salmantino.",
+     "source": "investigacion",
+     "fuente": "Ana Carabias, Apuntes para una historia por hacer. Tierra de Peñaranda, 1990",
+     "url": "https://gredos.usal.es/bitstream/handle/10366/74463/DHMMC_Carabias_Apuntes%20para%20una%20historia%20por%20hacer-%20Pe%C3%B1aranda.pdf?isAllowed=y&sequence=1"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Alconada quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido de Peñaranda de Bracamonte.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Alconada"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de San Pablo pertenecía al arciprestazgo de Peñaranda y estaba atendida por el párroco Tomás Peña.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=19"
+    },
+    {
+     "year": 1964,
+     "label": "1964",
+     "text": "El 5 de noviembre se declaró de utilidad pública la concentración parcelaria de Alconada.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 3730/1964",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1964-20845"
     }
    ],
    "monuments": [],
@@ -1766,11 +1806,59 @@
    "summary": "Aldeaseca de la Frontera es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda. Pertenece al partido judicial de Peñaranda y a la Mancomunidad de Peñaranda.",
    "events": [
     {
+     "year": 1150,
+     "label": "Siglo XII",
+     "text": "A finales del siglo se levantó la iglesia románica de ladrillo, de la que se conservan el ábside semicircular, parte del muro meridional y la portada.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico, Aldeaseca de la Frontera",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_ALDEASECA_DE_LA_FRONTERA.pdf"
+    },
+    {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Aldeaseca pertenecía al cuarto de Villoria, en el extremo oriental del arcedianato de Salamanca, próximo al límite con la diócesis de Ávila.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_ALDEASECA_DE_LA_FRONTERA.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de pecheros contabilizó 73 vecinos contribuyentes en Aldeaseca de la Frontera, dentro del cuarto de Val de Villoria.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=64"
+    },
+    {
+     "year": 1550,
+     "label": "Siglo XVI",
+     "text": "La iglesia medieval experimentó una importante reforma. Se modificó la cabecera y probablemente se levantó entonces la torre sobre el presbiterio.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_ALDEASECA_DE_LA_FRONTERA.pdf"
+    },
+    {
+     "year": 1750,
+     "label": "Siglo XVIII",
+     "text": "A mediados del siglo, Aldeaseca formaba parte de los dominios del conde de Peñaranda, junto con Bóveda, Cantaracillo y la propia villa de Peñaranda.",
+     "source": "investigacion",
+     "fuente": "Ana Carabias, Apuntes para una historia por hacer. Tierra de Peñaranda, 1990",
+     "url": "https://gredos.usal.es/bitstream/handle/10366/74463/DHMMC_Carabias_Apuntes%20para%20una%20historia%20por%20hacer-%20Pe%C3%B1aranda.pdf?isAllowed=y&sequence=1"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Aldeaseca de la Frontera quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido de Peñaranda de Bracamonte.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Aldeaseca_de_la_Frontera"
+    },
+    {
+     "year": 1965,
+     "label": "1965",
+     "text": "El Ministerio de Agricultura aprobó el plan de mejoras territoriales y obras asociado a la concentración parcelaria del municipio.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 22 de febrero de 1965",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1965-5915"
     }
    ],
    "monuments": [],
@@ -2696,11 +2784,51 @@
    "summary": "Barbadillo es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Barbadillo aparece documentado como Barvadiello en la relación de lugares del cuarto de Baños del obispado de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 411",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró 46 vecinos pecheros en Barbadillo, denominado entonces Barvadillo.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=66"
+    },
+    {
+     "year": 1594,
+     "label": "1594",
+     "text": "De este año datan los primeros registros bautismales conservados en el archivo parroquial de Barbadillo.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=704"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Barbadillo quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Barbadillo"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "El párroco de Santo Domingo de Barbadillo, Manuel Jorge Vázquez, ejercía también como arcipreste de Baños.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf"
+    },
+    {
+     "year": 1966,
+     "label": "1966",
+     "text": "Se declaró urgente la concentración parcelaria de Barbadillo. Quedaron inicialmente excluidos Carrascal de San Benito, Valverde de la Valmuza, Muñovela y Gejo de Doña Mencía.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto de 6 de octubre de 1966",
+     "url": "https://www.boe.es/boe/dias/1966/10/26/pdfs/A13542-13542.pdf"
     }
    ],
    "monuments": [],
@@ -2725,11 +2853,43 @@
    "summary": "Barbalos es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro) y la subcomarca de La Huebra. Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "Barbalos, registrado como Varbalo, sumaba 34 vecinos pecheros junto con Alcazarén. El censo situaba ambos núcleos en el cuarto de Peña de Rey.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=61"
+    },
+    {
+     "year": 1673,
+     "label": "1673",
+     "text": "Comienzan las series conservadas de bautismos, matrimonios y defunciones de la parroquia de Barbalos.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=704"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Barbalos quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Barbalos"
+    },
+    {
+     "year": 1903,
+     "label": "1903",
+     "text": "El 13 de abril se formalizó el deslinde entre Barbalos y Naharros de Matalayegua. El acta se conserva en el archivo de los marqueses de Perales del Río.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico de la Nobleza, PARES, PERALES DEL RÍO, C.91, D.6",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/12899542"
+    },
+    {
+     "year": 1926,
+     "label": "1926",
+     "text": "Los vecinos de Corralito consiguieron que sus hijos pudieran escolarizarse en Hondura. El recorrido hasta la escuela de Barbalos era peligroso y alcanzaba cuatro kilómetros.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, Real Orden de 15 de septiembre de 1926",
+     "url": "https://www.boe.es/gazeta/dias/1926/10/06/pdfs/GMD-1926-279.pdf#page=6"
     }
    ],
    "monuments": [],
@@ -3295,11 +3455,59 @@
    "summary": "Berrocal de Huebra es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro) y la subcomarca de La Huebra. Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "Berrocal de Huebra tenía 40 vecinos pecheros. El censo también registró por separado Coquilla, Gallinero y Torre de Velayos, actualmente integrados en su término.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=68"
+    },
+    {
+     "year": 1692,
+     "label": "1692",
+     "text": "De este año arrancan los libros de fábrica conservados de la parroquia, que documentaban la administración económica y el mantenimiento del templo.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=704"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Berrocal de Huebra quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Berrocal_de_Huebra"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Santo Tomás formaba parte del arciprestazgo de la Valdobla. Su párroco, Pedro Izarra, atendía también la iglesia de Coca.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=26"
+    },
+    {
+     "year": 1979,
+     "label": "1979",
+     "text": "Se suprimió la escuela unitaria de niñas y la de niños pasó a ser mixta, dentro de la reorganización educativa de la comarca de Tamames.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 30 de julio de 1979",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1979-22372"
+    },
+    {
+     "year": 1981,
+     "label": "1981",
+     "text": "El Gobierno declaró de utilidad pública y urgente ejecución la concentración parcelaria de Berrocal de Huebra.",
+     "source": "investigacion",
+     "fuente": "BOE, Real Decreto 3178/1981",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1981-30191"
+    },
+    {
+     "year": 1983,
+     "label": "1983",
+     "text": "Se aprobó el plan de obras para construir la red de caminos rurales vinculada a la concentración parcelaria.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 23 de abril de 1983",
+     "url": "https://www.boe.es/boe/dias/1983/05/30/pdfs/A15097-15098.pdf#page=2"
     }
    ],
    "monuments": [],
@@ -3862,11 +4070,51 @@
    "summary": "Cabezabellosa de la Calzada es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de La Armuña. Pertenece al partido judicial de Salamanca y a la Mancomunidad La Armuña.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "La documentación catedralicia salmantina recoge el pueblo con el nombre de Cabeça Vellosa, dentro del cuarto de Villoria.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 406",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I contabilizó 55 vecinos pecheros en la localidad, registrada con la grafía Caveça Vellosa.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=64"
+    },
+    {
+     "year": 1619,
+     "label": "1619",
+     "text": "De este año datan los primeros registros matrimoniales conservados en el archivo parroquial de Cabezabellosa.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=705"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Cabezabellosa de la Calzada quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Cabezabellosa_de_la_Calzada"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Nuestra Señora de la Asunción figuraba integrada en el arciprestazgo de la Armuña.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=12"
+    },
+    {
+     "year": 1916,
+     "label": "1916",
+     "text": "La reforma de la nomenclatura municipal añadió el complemento «de la Calzada» al nombre de Cabeza Vellosa, antecedente de su denominación actual.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 2 de julio de 1916, p. 15",
+     "url": "https://www.boe.es/gazeta/dias/1916/07/02/pdfs/GMD-1916-184.pdf#page=7"
     }
    ],
    "monuments": [],
@@ -4370,11 +4618,43 @@
    "summary": "Campillo de Azaba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de Ciudad Rodrigo y la subcomarca del Campo de Argañán. Pertenece al partido judicial de Ciudad Rodrigo.",
    "events": [
     {
+     "year": 1505,
+     "label": "1505",
+     "text": "El concejo de Campillo y el de Ituero mantuvieron hasta 1506 un pleito con Ciudad Rodrigo por cuestiones de límites y daños en los terrenos.",
+     "source": "investigacion",
+     "fuente": "Archivo General de Simancas, PARES, CRC,42,4",
+     "url": "https://pares.mcu.es/ParesBusquedas20/catalogo/find?archivo=2&idAut=107647&idD=N&idFF=16&nomAut=Montes&tipoAsocAut=1"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Campillo pertenecía al Campo de Azaba de la tierra de Ciudad Rodrigo. El censo registró 30 vecinos pecheros en el pueblo y otros dos en Martihernando.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=76"
+    },
+    {
+     "year": 1633,
+     "label": "1633",
+     "text": "Comienza la serie de bautismos conservada en el archivo parroquial de Campillo de Azaba, perteneciente a la diócesis de Ciudad Rodrigo.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Aunque dentro del término de Campillo el actual despoblado de Martinfernando fue fundado en el proceso de repoblación efectuado por los reyes de León en la Edad Media, la actual localidad de Campillo de Azaba responde a un poblamiento…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Campillo_de_Azaba"
+    },
+    {
+     "year": 1927,
+     "label": "1927",
+     "text": "El 21 de diciembre se creó una escuela unitaria destinada a una maestra. La documentación oficial atribuía entonces 549 habitantes a la localidad.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 24 de enero de 1928, anexo único, p. 399",
+     "url": "https://www.boe.es/gazeta/dias/1928/01/24/pdfs/C00393-00416.pdf#page=7"
     }
    ],
    "monuments": [],
@@ -4979,11 +5259,51 @@
    "summary": "Carpio de Azaba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de Ciudad Rodrigo y la subcomarca del Campo de Argañán. Pertenece al partido judicial de Ciudad Rodrigo.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I situó a Carpio en el Campo de Azaba, dependiente de Ciudad Rodrigo, y registró 17 vecinos pecheros. Fonseca contaba entonces con 28.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=76"
+    },
+    {
+     "year": 1594,
+     "label": "1594",
+     "text": "De este año se conservan los primeros registros parroquiales de bautismos, matrimonios y defunciones de Carpio de Azaba.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
+     "year": 1643,
+     "label": "1643",
+     "text": "Durante la guerra con Portugal, una comisión militar inspeccionó Carpio y consideró que reunía condiciones para levantar un fuerte. El elevado coste dificultó el proyecto.",
+     "source": "investigacion",
+     "fuente": "Juan Tomás Muñoz Garzón, Centro de Estudios Mirobrigenses, 2020, p. 212",
+     "url": "https://centrodeestudiosmirobrigenses.es/wp-content/uploads/2023/09/2020Juan_Tom%C3%A1s_Mu%C3%B1oz.pdf#page=32"
+    },
+    {
+     "year": 1650,
+     "label": "1650",
+     "text": "En julio, el concejo de Ciudad Rodrigo recibió noticia del incendio de la atalaya de Fonseca y acordó solicitar su reparación y exigir responsabilidades a los guardias.",
+     "source": "investigacion",
+     "fuente": "Juan Tomás Muñoz Garzón, Centro de Estudios Mirobrigenses, 2020, p. 212",
+     "url": "https://centrodeestudiosmirobrigenses.es/wp-content/uploads/2023/09/2020Juan_Tom%C3%A1s_Mu%C3%B1oz.pdf#page=32"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Carpio de Azaba quedó encuadrado en la provincia de Salamanca, que junto con las de León y Zamora, formaba parte de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Carpio_de_Azaba"
+    },
+    {
+     "year": 1968,
+     "label": "1968",
+     "text": "El Ministerio de Agricultura aprobó el plan de mejoras territoriales y obras de la zona de concentración parcelaria de Carpio de Azaba.",
+     "source": "investigacion",
+     "fuente": "BOE, 30 de marzo de 1968",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1968-36338"
     }
    ],
    "monuments": [],
@@ -5008,11 +5328,59 @@
    "summary": "Carrascal de Barregas es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1162,
+     "label": "1162",
+     "text": "En el arroyo de la Valmuza se enfrentaron las fuerzas de Fernando II de León y los nobles salmantinos, enfrentados por la reorganización territorial de Ledesma y Ciudad Rodrigo. Venció el rey.",
+     "source": "investigacion",
+     "fuente": "Ayuntamiento de Carrascal de Barregas, Historia del municipio",
+     "url": "https://carrascaldebarregas.com/historia-del-municipio/"
+    },
+    {
+     "year": 1488,
+     "label": "1488",
+     "text": "La Real Chancillería de Valladolid expidió una ejecutoria del pleito de Alfonso Mancebo y otros vecinos de Carrascal contra Cristóbal del Águila por robo de ganado y otros agravios.",
+     "source": "investigacion",
+     "fuente": "Archivo de la Real Chancillería de Valladolid, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/499282"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Carrascal, Barregas y Palacio Villalones figuraban como núcleos diferenciados que sumaban 35 vecinos pecheros en el cuarto de Baños.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=65"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Carrascal de Barregas quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Carrascal_de_Barregas"
+    },
+    {
+     "year": 1948,
+     "label": "1948",
+     "text": "Entró en funcionamiento el sanatorio antituberculoso de Los Montalvos, equipado con granja, huertas y panadería para reducir el contacto de los pacientes con el exterior.",
+     "source": "investigacion",
+     "fuente": "Ayuntamiento de Carrascal de Barregas, Historia del municipio",
+     "url": "https://carrascaldebarregas.com/historia-del-municipio/"
+    },
+    {
+     "year": 1950,
+     "label": "1950",
+     "text": "El Ayuntamiento y el Patronato Nacional Antituberculoso acordaron establecer un cementerio específico para los fallecidos del sanatorio en el paraje de Las Encinas.",
+     "source": "investigacion",
+     "fuente": "Ayuntamiento de Carrascal de Barregas, Historia del municipio",
+     "url": "https://carrascaldebarregas.com/historia-del-municipio/"
+    },
+    {
+     "year": 1985,
+     "label": "1985",
+     "text": "El 2 de abril tuvo lugar el último enterramiento en el cementerio del sanatorio, donde se habían realizado 1.071 inhumaciones. Su clausura definitiva se autorizó en 1999.",
+     "source": "investigacion",
+     "fuente": "Ayuntamiento de Carrascal de Barregas, Historia del municipio",
+     "url": "https://carrascaldebarregas.com/historia-del-municipio/"
     }
    ],
    "monuments": [],
@@ -6751,11 +7119,51 @@
    "summary": "Chagarcía Medianero es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Alba. Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "Chagarcía figuraba en el censo de la tierra de Alba de Tormes. Compartía con Carpio y Horcajo Medianero un recuento conjunto de 73 vecinos pecheros.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=90"
+    },
+    {
+     "year": 1757,
+     "label": "1757",
+     "text": "Comienza la documentación de fábrica conservada de la iglesia de Chagarcía, anterior a las series sacramentales locales que han llegado hasta nuestros días.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=705"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Chagarcía Medianero quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido judicial de Alba de Tormes hasta la desaparición de este y su…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Chagarc%C3%ADa_Medianero"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de Nuestra Señora del Rosario dependía de la parroquia de Horcajo Medianero, dentro del arciprestazgo de Alba.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=11"
+    },
+    {
+     "year": 1975,
+     "label": "1975",
+     "text": "El 9 de septiembre se acordó realizar la concentración parcelaria de Chagarcía Medianero, dentro de la ordenación rural de la comarca de Alba de Tormes.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 9 de septiembre de 1975",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1975-20317"
+    },
+    {
+     "year": 1977,
+     "label": "1977",
+     "text": "Se aprobó el plan de mejoras territoriales destinado a construir la nueva red de caminos agrícolas del municipio.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 17 de marzo de 1977",
+     "url": "https://www.boe.es/boe/dias/1977/04/28/pdfs/A09207-09208.pdf#page=1"
     }
    ],
    "monuments": [],
@@ -6981,11 +7389,43 @@
    "summary": "Éjeme es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Alba. Pertenece al partido judicial de Salamanca y a la Mancomunidad Tierras del Tormes.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Éjeme aparece como Exeme en el registro de rentas del arcedianato de Alba. Su iglesia y sus anejos debían entregar nueve fanegas de cebada.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 323",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de pecheros registró 16 vecinos contribuyentes en Éjeme, nueve en Martín Vicente y doce en Portillo, dentro de la tierra de Alba.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=90"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Éjeme quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido judicial de Alba de Tormes hasta la desaparición de éste y su integración en…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/%C3%89jeme"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Nuestra Señora del Rosario pertenecía al arciprestazgo de Alba de Tormes y tenía categoría de primer ascenso.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=10"
+    },
+    {
+     "year": 1968,
+     "label": "1968",
+     "text": "El 14 de septiembre se declaró de utilidad pública la concentración parcelaria de Éjeme.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 2572/1968",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1968-48628"
     }
    ],
    "monuments": [],
@@ -7172,11 +7612,43 @@
    "summary": "Encinas de Arriba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Alba. Pertenece al partido judicial de Salamanca y a la Pantano de Sta. Teresa.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "Encinas de Arriba aparece como Enzinas en el censo de la tierra de Alba de Tormes, con 37 vecinos pecheros.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=90"
+    },
+    {
+     "year": 1798,
+     "label": "1798",
+     "text": "Comienzan las series de matrimonios y defunciones conservadas en el archivo parroquial de Encinas de Arriba.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=706"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Encinas de Arriba quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido judicial de Alba de Tormes hasta la desaparición de éste y su…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Encinas_de_Arriba"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de San Esteban dependía de la parroquia de Siete Iglesias y formaba parte del arciprestazgo de Fuenterroble.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=17"
+    },
+    {
+     "year": 1956,
+     "label": "1956",
+     "text": "En febrero se declaró urgente la concentración parcelaria. En julio se aprobó la primera fase de las obras, que incluía una red de acequias secundarias y desagües.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 14 de julio de 1956",
+     "url": "https://www.boe.es/gazeta/dias/1956/08/18/pdfs/BOE-1956-231.pdf#page=9"
     }
    ],
    "monuments": [],
@@ -7296,11 +7768,59 @@
    "summary": "Escurial de la Sierra es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Sierra de Francia, la subcomarca de Las Quilamas y la microcomarca de La Calería.",
    "events": [
     {
+     "year": 1497,
+     "label": "1497",
+     "text": "Los concejos de Escurial de la Sierra y Navarredonda de la Rinconada aparecen enfrentados en un pleito conservado en la Real Chancillería de Valladolid.",
+     "source": "investigacion",
+     "fuente": "PARES, Pleitos Civiles, Pérez Alonso (F), caja 437,4",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/find?idDescContiene=184089&idFI=15"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "La localidad, denominada Escorial, contaba con 126 vecinos pecheros y pertenecía al cuarto de Peña de Rey de la jurisdicción salmantina.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=62"
+    },
+    {
+     "year": 1633,
+     "label": "1633",
+     "text": "De este año datan los primeros registros conservados de matrimonios y defunciones. La serie de bautismos comienza en 1634.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf#page=706"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Escurial de la Sierra fue incluido en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Escurial_de_la_Sierra"
+    },
+    {
+     "year": 1845,
+     "label": "1845",
+     "text": "En su diccionario, publicado entre 1845 y 1850, Madoz describe Escurial como villa de 170 casas, con cárcel, escuela para 60 niños y un antiguo pósito cuyos fondos se habían destinado a caminos y puentes.",
+     "source": "investigacion",
+     "fuente": "Pascual Madoz, Diccionario geográfico-estadístico-histórico de España, 1845-1850",
+     "url": "https://www.diccionariomadoz.com/escurial-o-escorial-de-la-sierra/Salamanca/"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Santa Marina figuraba dentro del arciprestazgo de Linares.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=19"
+    },
+    {
+     "year": 1924,
+     "label": "1924",
+     "text": "La Gaceta de Madrid incluyó Escurial de la Sierra entre las localidades donde se autorizaba provisionalmente la creación de nuevas escuelas.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 16 de noviembre de 1924, p. 769",
+     "url": "https://www.boe.es/gazeta/dias/1924/11/16/pdfs/GMD-1924-321.pdf#page=9"
     }
    ],
    "monuments": [],
@@ -10040,11 +10560,59 @@
    "summary": "Ituero de Azaba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de Ciudad Rodrigo y la subcomarca del Campo de Argañán. Pertenece al partido judicial de Ciudad Rodrigo.",
    "events": [
     {
+     "year": 1505,
+     "label": "1505",
+     "text": "Los concejos de Ituero y Campillo mantuvieron hasta 1506 un litigio con Ciudad Rodrigo relacionado con sus términos y los daños ocasionados en ellos.",
+     "source": "investigacion",
+     "fuente": "Archivo General de Simancas, PARES, CRC,42,4",
+     "url": "https://pares.mcu.es/ParesBusquedas20/catalogo/find?archivo=2&idAut=107647&idD=N&idFF=16&nomAut=Montes&tipoAsocAut=1"
+    },
+    {
+     "year": 1525,
+     "label": "1525",
+     "text": "Comenzó la construcción de la iglesia de San Silvestre, atribuida al cantero Hernando de Güemes. Las obras duraron quince años y la espadaña es su elemento más antiguo conservado.",
+     "source": "investigacion",
+     "fuente": "Diócesis de Ciudad Rodrigo, V centenario de la iglesia de Ituero",
+     "url": "https://www.diocesisciudadrodrigo.org/blog4/ituero-de-azaba-celebra-el-quinto-centenario-de-su-iglesia-parroquial/"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo registró 29 vecinos pecheros en Ituero, denominado Hatuero, y otros 13 en Dueña, dentro del Campo de Azaba de Ciudad Rodrigo.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=76"
+    },
+    {
+     "year": 1750,
+     "label": "Siglo XVIII",
+     "text": "Tras los daños sufridos durante las guerras con Portugal y la Guerra de Sucesión española, la iglesia fue reconstruida en gran parte durante el episcopado de Cayetano Cuadrillero, entre 1763 y 1777.",
+     "source": "investigacion",
+     "fuente": "Diócesis de Ciudad Rodrigo",
+     "url": "https://www.diocesisciudadrodrigo.org/blog4/ituero-de-azaba-celebra-el-quinto-centenario-de-su-iglesia-parroquial/"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Ituero de Azaba quedó encuadrado en la provincia de Salamanca, que junto con las de León y Zamora, formaba parte de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Ituero_de_Azaba"
+    },
+    {
+     "year": 1967,
+     "label": "1967",
+     "text": "El 19 de enero se declaró de utilidad pública la concentración parcelaria de Ituero de Azaba.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 123/1967",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1967-1366"
+    },
+    {
+     "year": 2025,
+     "label": "2025",
+     "text": "La localidad conmemoró el quinto centenario del inicio de la construcción de su iglesia mediante una programación de actividades religiosas y culturales.",
+     "source": "investigacion",
+     "fuente": "Diócesis de Ciudad Rodrigo",
+     "url": "https://www.diocesisciudadrodrigo.org/blog4/ituero-de-azaba-celebra-el-quinto-centenario-de-su-iglesia-parroquial/"
     }
    ],
    "monuments": [],
@@ -12285,11 +12853,43 @@
    "summary": "Molinillo es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Sierra de Francia. Pertenece al partido judicial de Béjar y a las mancomunidades Embalse de Béjar y Entresierras.",
    "events": [
     {
+     "year": 1528,
+     "label": "1528",
+     "text": "Molinillo pertenecía a la tierra de Miranda del Castañar. El censo de Carlos I registró 19 vecinos pecheros en la localidad.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=84"
+    },
+    {
+     "year": 1606,
+     "label": "1606",
+     "text": "Una visita eclesiástica registró quince vecinos y una iglesia de San Bartolomé dependiente de Miranda. El visitador ordenó reparar un arco defectuoso antes de pagar a los constructores.",
+     "source": "investigacion",
+     "fuente": "Antonio Casaseca y José Ramón Nieto, Libro de los lugares y aldeas del Obispado de Salamanca, 1982",
+     "url": "https://eusal.es/producto/libro-de-los-lugares-y-aldeas-del-obispado-de-salamanca-manuscrito-de-1604-1629/"
+    },
+    {
+     "year": 1644,
+     "label": "1644",
+     "text": "Comienza la serie documental de la parroquia de Molinillo conservada en el Archivo Diocesano de Salamanca, cuyos fondos catalogados alcanzan hasta 1890.",
+     "source": "investigacion",
+     "fuente": "Ministerio de Cultura, Censo-Guía de Archivos de España e Iberoamérica",
+     "url": "https://censoarchivos.cultura.gob.es/CensoGuia/fondosDoc.htm?generalArchivo=parroquiales&page=118&sort=tituloNombreAtribuido&sortASC=0"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Molinillo fue incluido en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Molinillo"
+    },
+    {
+     "year": 2007,
+     "label": "2007",
+     "text": "Dejó de funcionar la bodega cooperativa del pueblo, dedicada a elaborar y comercializar vino con las uvas cultivadas en la zona.",
+     "source": "investigacion",
+     "fuente": "Sierras de Salamanca, Molinillo",
+     "url": "https://www.sierrasdesalamanca.es/molinillo/"
     }
    ],
    "monuments": [],
@@ -12843,11 +13443,43 @@
    "summary": "Monterrubio de la Sierra es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Monterrubio figura en la relación de lugares del cuarto de Peña de Rey del obispado salmantino, junto con Santa María de Salcedón y Miguel Muñoz.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 408",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo agrupó Monterrubio, Cortos, Segovihuela de Salcedón y Torre de Pedro Vela en un recuento conjunto de 30 vecinos pecheros.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=61"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Monterrubio de la Sierra quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Monterrubio_de_la_Sierra"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de San Miguel pertenecía al arciprestazgo de Alba de Tormes y tenía categoría parroquial de primer ascenso.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=10"
+    },
+    {
+     "year": 1970,
+     "label": "1970",
+     "text": "El 26 de febrero se declaró de utilidad pública la concentración parcelaria de Monterrubio de la Sierra, solicitada por los agricultores ante la dispersión de sus fincas.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 746/1970",
+     "url": "https://www.boe.es/boe/dias/1970/03/24/pdfs/A04697-04698.pdf#page=2"
     }
    ],
    "monuments": [],
@@ -13077,11 +13709,59 @@
    "summary": "Moríñigo es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de Las Villas. Pertenece al partido judicial de Peñaranda y a la Mancomunidad Zona de Cantalapiedra y Las Villas.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "El pueblo aparece identificado como Moronegro en la relación medieval de lugares del cuarto de Villoria, junto a Babilafuente.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 406",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Moríñigo contaba con 33 vecinos pecheros y continuaba integrado en el cuarto de Val de Villoria de la jurisdicción de Salamanca.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=64"
+    },
+    {
+     "year": 1647,
+     "label": "1647",
+     "text": "Comienzan los registros conservados de matrimonios y defunciones de la parroquia. Los primeros bautismos documentados en su archivo son de 1648.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
+     "year": 1750,
+     "label": "Siglo XVIII",
+     "text": "A mediados del siglo, Moríñigo formaba parte de las posesiones de los condes de Monterrey, integradas en la Casa de Alba, junto con Babilafuente, Huerta y otras localidades vecinas.",
+     "source": "investigacion",
+     "fuente": "Ana Carabias, Apuntes para una historia por hacer. Tierra de Peñaranda, 1990",
+     "url": "https://gredos.usal.es/bitstream/handle/10366/74463/DHMMC_Carabias_Apuntes%20para%20una%20historia%20por%20hacer-%20Pe%C3%B1aranda.pdf?isAllowed=y&sequence=1"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Moríñigo quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Mor%C3%AD%C3%B1igo"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de San Pedro se encontraba bajo el arciprestazgo de Cantalpino y estaba atendida por Juan Boyero.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=16"
+    },
+    {
+     "year": 1978,
+     "label": "1978",
+     "text": "El Gobierno declaró de utilidad pública y urgente ejecución la concentración parcelaria de Moríñigo.",
+     "source": "investigacion",
+     "fuente": "BOE, Real Decreto 1199/1978",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1978-14302"
     }
    ],
    "monuments": [],
@@ -13836,11 +14516,51 @@
    "summary": "Navarredonda de la Rinconada es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Sierra de Francia, la subcomarca de Las Quilamas y la microcomarca de La Calería.",
    "events": [
     {
+     "year": 1497,
+     "label": "1497",
+     "text": "El concejo de Navarredonda mantuvo un pleito con el vecino Escurial de la Sierra, documentado en los fondos judiciales de la Real Chancillería de Valladolid.",
+     "source": "investigacion",
+     "fuente": "PARES, Pleitos Civiles, Pérez Alonso (F), caja 437,4",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/find?idDescContiene=184089&idFI=15"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I consignó 63 vecinos pecheros en Navaredonda, identificada con la actual Navarredonda de la Rinconada, dentro del cuarto de Baños.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=68"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, fue incluida en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Navarredonda_de_la_Rinconada"
+    },
+    {
+     "year": 1845,
+     "label": "1845",
+     "text": "Madoz describió entre 1845 y 1850 un pueblo de cien casas, con una escuela para 24 alumnos y un molino harinero impulsado por el agua de los manantiales locales.",
+     "source": "investigacion",
+     "fuente": "Pascual Madoz, Diccionario geográfico-estadístico-histórico de España, 1845-1850",
+     "url": "https://www.diccionariomadoz.com/navarredonda-de-la-rinconada/Salamanca/"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de San Andrés formaba parte del arciprestazgo de la Valdobla, jurisdicción eclesiástica diferenciada dentro del territorio salmantino.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=27"
+    },
+    {
+     "year": 1979,
+     "label": "1979",
+     "text": "La escuela graduada quedó reducida a dos unidades mixtas de Educación General Básica tras la supresión de una de las aulas femeninas.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 30 de julio de 1979",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1979-22372"
     }
    ],
    "monuments": [
@@ -14438,11 +15158,51 @@
    "summary": "Parada de Arriba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "La localidad aparece documentada como Parada de Suso en el cuarto de Baños del obispado de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 412",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Parada de Arriba, denominada entonces Parada de Encima, sumaba 36 vecinos pecheros junto con el lugar de Los Escobos.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=65"
+    },
+    {
+     "year": 1606,
+     "label": "1606",
+     "text": "El convento dominico de San Esteban de Salamanca realizó un apeo de las propiedades que poseía en Parada de Encima y su término.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico Dominicano de la Provincia de España, A-A-SAL-34",
+     "url": "https://archivo.dominicoshispania.org/index.php/parada-de-arriba"
+    },
+    {
+     "year": 1695,
+     "label": "1695",
+     "text": "Los dominicos elaboraron una nueva relación de sus tierras en Parada de Arriba. La documentación conservada permite seguir su explotación hasta 1752.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico Dominicano de la Provincia de España, A-B-SAL-19-2",
+     "url": "https://archivo.dominicoshispania.org/index.php/parada-de-arriba"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Parada de Arriba quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Parada_de_Arriba"
+    },
+    {
+     "year": 1845,
+     "label": "1845",
+     "text": "Según Madoz, entre 1845 y 1850 el ayuntamiento comprendía Carrascal de Pericalbo y los despoblados de Palacios de los Ovalles y Zaratán. La parroquia estaba dedicada a Santa Cruz.",
+     "source": "investigacion",
+     "fuente": "Pascual Madoz, Diccionario geográfico-estadístico-histórico de España, 1845-1850",
+     "url": "https://www.diccionariomadoz.com/parada-de-arriba-3/Salamanca/"
     }
    ],
    "monuments": [],
@@ -14725,11 +15485,59 @@
    "summary": "Pedraza de Alba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Alba. Pertenece al partido judicial de Salamanca y a la Mancomunidad Tierras del Tormes.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Gómez Velasco, actualmente despoblado del término de Pedraza de Alba, figuraba entre los lugares que entregaban rentas de cebada al arcediano de Alba.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, pp. 322 y 419",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Pedraza contaba con 19 vecinos pecheros y el entonces poblado Gómez Velasco con otros 18. Ambos pertenecían a la tierra de Alba de Tormes.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=90"
+    },
+    {
+     "year": 1721,
+     "label": "1721",
+     "text": "Comienza la serie de bautismos conservada en el archivo parroquial de Pedraza de Alba. Los registros matrimoniales arrancan en 1722.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Pedraza de Alba quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido judicial de Alba de Tormes hasta la desaparición de éste y su…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Pedraza_de_Alba"
+    },
+    {
+     "year": 1845,
+     "label": "1845",
+     "text": "Madoz describió entre 1845 y 1850 una localidad de unas cincuenta casas, con cárcel municipal y escuela para 48 niños. Gómez Velasco ya figuraba como despoblado.",
+     "source": "investigacion",
+     "fuente": "Pascual Madoz, Diccionario geográfico-estadístico-histórico de España, 1845-1850",
+     "url": "https://www.diccionariomadoz.com/pedraza-de-alba/Salamanca/"
+    },
+    {
+     "year": 1969,
+     "label": "1969",
+     "text": "El 11 de diciembre se declaró de utilidad pública la concentración parcelaria de Pedraza de Alba.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 3374/1969",
+     "url": "https://www.boe.es/boe/dias/1970/01/13/pdfs/BOE-S-1970-11.pdf#page=9"
+    },
+    {
+     "year": 1970,
+     "label": "1970",
+     "text": "Se aprobó el plan de mejoras territoriales y obras que desarrollaba la concentración parcelaria del municipio.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden publicada el 11 de noviembre de 1970",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1970-51502"
     }
    ],
    "monuments": [],
@@ -15214,11 +16022,59 @@
    "summary": "Pelarrodríguez es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1500,
+     "label": "1500",
+     "text": "El Consejo Real ordenó al canónigo Alonso Albarán remitir el proceso que había iniciado contra los vecinos de Pelarrodríguez por cuestiones de términos sujetas a la jurisdicción real.",
+     "source": "investigacion",
+     "fuente": "Archivo General de Simancas, Registro del Sello de Corte, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/6149882"
+    },
+    {
+     "year": 1501,
+     "label": "1501",
+     "text": "Los concejos de Ledesma y Pelarrodríguez defendieron ante el Consejo sus derechos sobre tierras, prados y pastos comunales frente al cabildo catedralicio de Salamanca y otros particulares.",
+     "source": "investigacion",
+     "fuente": "Archivo General de Simancas, Registro del Sello de Corte, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/6146252"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Pelarrodríguez pertenecía a la roda de Garcirrey de la tierra de Ledesma. El censo contabilizó 34 vecinos pecheros en la localidad.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf"
+    },
+    {
+     "year": 1598,
+     "label": "1598",
+     "text": "De este año datan los primeros bautismos conservados en el archivo parroquial de Pelarrodríguez.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, queda encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Pelarrodr%C3%ADguez"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de San Esteban estaba integrada en el arciprestazgo de la Valdobla y atendida por Francisco Abarca.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=27"
+    },
+    {
+     "year": 1965,
+     "label": "1965",
+     "text": "El 11 de noviembre se declaró de utilidad pública la concentración parcelaria del municipio.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 3512/1965",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1965-20890"
     }
    ],
    "monuments": [],
@@ -15991,11 +16847,51 @@
    "summary": "El Pino de Tormes es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro). Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "El Pino y el cercano Zaratán aparecen en la relación medieval de lugares del cuarto de Baños del obispado de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 412",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El Pino compartía con Zaratán, Palacio y Huelga una unidad de recuento fiscal que sumaba 46 vecinos pecheros.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=65"
+    },
+    {
+     "year": 1797,
+     "label": "1797",
+     "text": "El concejo litigó hasta 1799 con el convento de San Agustín de Salamanca por el derecho a utilizar una fuente y un regato para regar una huerta de los religiosos.",
+     "source": "investigacion",
+     "fuente": "Archivo de la Real Chancillería de Valladolid, PARES",
+     "url": "https://pares.mcu.es/ParesBusquedas20/catalogo/description/215265"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, El Pino quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/El_Pino_de_Tormes"
+    },
+    {
+     "year": 1916,
+     "label": "1916",
+     "text": "La reforma estatal de los nombres municipales cambió oficialmente la denominación de El Pino por El Pino de Tormes.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 2 de julio de 1916, p. 15",
+     "url": "https://www.boe.es/gazeta/dias/1916/07/02/pdfs/GMD-1916-184.pdf#page=7"
+    },
+    {
+     "year": 1968,
+     "label": "1968",
+     "text": "Se aprobó conjuntamente con Florida de Liébana el plan de mejoras territoriales y obras de la concentración parcelaria.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden publicada el 5 de noviembre de 1968",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1968-49656"
     }
    ],
    "monuments": [],
@@ -16222,11 +17118,59 @@
    "summary": "Poveda de las Cintas es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda y la subcomarca de Las Guareñas. Pertenece al partido judicial de Peñaranda.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Poveda aparece en la relación medieval de lugares del cuarto de Villoria del obispado de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 406",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1503,
+     "label": "1503",
+     "text": "El concejo y los vecinos de Poveda litigaron con Antonio de Paz y sus hermanos, residentes en Salamanca, por el aprovechamiento de varios prados.",
+     "source": "investigacion",
+     "fuente": "Archivo de la Real Chancillería de Valladolid, PARES, Fernando Alonso (F), caja 3436,6",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/12712092"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró 69 vecinos pecheros en la localidad, denominada entonces Pobeda.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=64"
+    },
+    {
+     "year": 1750,
+     "label": "Siglo XVIII",
+     "text": "A mediados del siglo, Poveda conservaba su condición de realengo pese a encontrarse rodeada de territorios sometidos a señoríos nobiliarios.",
+     "source": "investigacion",
+     "fuente": "Ana Carabias, Apuntes para una historia por hacer. Tierra de Peñaranda, 1990",
+     "url": "https://gredos.usal.es/bitstream/handle/10366/74463/DHMMC_Carabias_Apuntes%20para%20una%20historia%20por%20hacer-%20Pe%C3%B1aranda.pdf?isAllowed=y&sequence=1"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Poveda de las Cintas quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Poveda_de_las_Cintas"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de Nuestra Señora del Castillo pertenecía al arciprestazgo de Cantalpino.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=16"
+    },
+    {
+     "year": 2019,
+     "label": "2019",
+     "text": "El 23 de junio se presentó la renovación del presbiterio de la iglesia parroquial, presidido por un retablo neogótico donado por las Esclavas del Sagrado Corazón de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Diócesis de Salamanca, 28 de junio de 2019",
+     "url": "https://www.diocesisdesalamanca.com/noticias/las-esclavas-ceden-un-retablo-a-la-iglesia-de-poveda-de-las-cintas/"
     }
    ],
    "monuments": [],
@@ -16294,11 +17238,51 @@
    "summary": "Puebla de Azaba es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de Ciudad Rodrigo y la subcomarca del Campo de Argañán. Pertenece al partido judicial de Ciudad Rodrigo.",
    "events": [
     {
+     "year": 150,
+     "label": "Siglo II",
+     "text": "Entre finales del siglo II y comienzos del III se fecha la estela funeraria romana localizada en Puebla de Azaba, que conserva dos inscripciones y varios nombres indígenas.",
+     "source": "investigacion",
+     "fuente": "María Jesús Fernández Fonseca y Juan Santos Yanguas, Nuevos datos sobre la estela romana de Puebla de Azaba, Veleia, 2001-2002",
+     "url": "https://addi.ehu.es/bitstream/handle/10810/17717/Nuevos%20datos%20sobre%20estela%20romana.pdf?isAllowed=y&sequence=1"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Puebla pertenecía al Campo de Azaba de la tierra de Ciudad Rodrigo y contaba con 37 vecinos pecheros. Castillejo de Azaba tenía entonces otros once.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=76"
+    },
+    {
+     "year": 1787,
+     "label": "1787",
+     "text": "Cuatro vecinos protagonizaron un pleito que se prolongó hasta 1788 por los derechos de cultivo sobre terrenos baldíos roturados en el pinar de Azaba.",
+     "source": "investigacion",
+     "fuente": "Archivo de la Real Chancillería de Valladolid, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/13489980"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Puebla de Azaba quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Puebla_de_Azaba"
+    },
+    {
+     "year": 1970,
+     "label": "1970",
+     "text": "El arqueólogo Ricardo Martín Valls publicó el primer estudio de la inscripción romana de Puebla de Azaba, posteriormente revisada al descubrirse nuevas líneas grabadas.",
+     "source": "investigacion",
+     "fuente": "Ricardo Martín Valls, Inscripción romana de Puebla de Azaba, 1970, citado en Veleia, 2001-2002",
+     "url": "https://addi.ehu.es/bitstream/handle/10810/17717/Nuevos%20datos%20sobre%20estela%20romana.pdf?isAllowed=y&sequence=1"
+    },
+    {
+     "year": 1974,
+     "label": "1974",
+     "text": "El 28 de noviembre se aprobó la incorporación voluntaria del municipio de Castillejo de Azaba al de Puebla de Azaba.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 3378/1974",
+     "url": "https://www.boe.es/boe/dias/1974/12/11/pdfs/A25187-25188.pdf#page=2"
     }
    ],
    "monuments": [],
@@ -16806,6 +17790,54 @@
    "summary": "Rágama es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda. Pertenece al partido judicial de Peñaranda y a la Mancomunidad de Peñaranda.",
    "events": [
     {
+     "year": 1157,
+     "label": "1157",
+     "text": "Tras la división de los dominios de Alfonso VII, Rágama quedó en el reino de Castilla, junto a la frontera leonesa y en el extremo occidental de la tierra de Arévalo.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico, Rágama",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_R%C3%81GAMA.pdf"
+    },
+    {
+     "year": 1250,
+     "label": "Siglo XIII",
+     "text": "A comienzos del siglo se construyó la iglesia románica de El Salvador, originalmente de una sola nave y con un ábside semicircular de ladrillo sobre zócalo de granito.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_R%C3%81GAMA.pdf"
+    },
+    {
+     "year": 1250,
+     "label": "1250",
+     "text": "El registro parroquial de la diócesis de Ávila sitúa a Rágama al frente de uno de los tres tercios eclesiásticos del arcedianato de Arévalo.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_R%C3%81GAMA.pdf"
+    },
+    {
+     "year": 1443,
+     "label": "1443",
+     "text": "Una cédula de Juan II de Castilla documenta su estancia en Rágama junto a la reina María, el rey de Navarra, el príncipe Enrique y el almirante Fadrique Enríquez.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico de la Nobleza, PARES, OSUNA, C.1860, D.4",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/3933558"
+    },
+    {
+     "year": 1550,
+     "label": "Siglo XVI",
+     "text": "La iglesia de El Salvador se amplió hasta configurar un templo de tres naves. De la construcción románica sobrevivieron la capilla mayor y el hastial occidental.",
+     "source": "investigacion",
+     "fuente": "Fundación Santa María la Real, Enciclopedia del Románico",
+     "url": "https://www.romanicodigital.com/sites/default/files/pdfs/files/salamanca_R%C3%81GAMA.pdf"
+    },
+    {
+     "year": 1587,
+     "label": "1587",
+     "text": "El censo parroquial documentaba el sexmo de Rágama, una de las divisiones territoriales de la tierra de Arévalo, que vuelve a aparecer en el censo civil de 1594.",
+     "source": "investigacion",
+     "fuente": "Ayuntamiento de Rágama, Historia de Rágama",
+     "url": "https://ayuntamientoragama.es/historia-de-ragama/"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Rágama estuvo ligada a la Comunidad de Villa y Tierra de Arévalo desde la repoblación de los siglos XI-XII hasta 1833, cuando pasó a pertenecer a la provincia de Salamanca y la Región Leonesa, integrándose en el partido judicial de…",
@@ -16907,11 +17939,51 @@
    "summary": "La Rinconada de la Sierra es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Sierra de Francia, la subcomarca de Las Quilamas y la microcomarca de La Calería.",
    "events": [
     {
+     "year": 1150,
+     "label": "Siglo XII",
+     "text": "La historia comarcal sitúa el origen de la localidad en las repoblaciones promovidas por los reyes de León, bajo la jurisdicción de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Turismo Sierra de Francia, La Rinconada de la Sierra",
+     "url": "https://turismosierradefrancia.es/nuestros-pueblos/la-rinconada-de-la-sierra/"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I identifica la localidad con Las Aceñas de la Rynconada, que contaba con 33 vecinos pecheros dentro del cuarto de Baños.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=68"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, La Rinconada de la Sierra fue incluida en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/La_Rinconada_de_la_Sierra"
+    },
+    {
+     "year": 1916,
+     "label": "1916",
+     "text": "El municipio, denominado anteriormente La Rinconada, recibió oficialmente el nombre de La Rinconada de la Sierra.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 2 de julio de 1916, p. 15",
+     "url": "https://www.boe.es/gazeta/dias/1916/07/02/pdfs/GMD-1916-184.pdf#page=7"
+    },
+    {
+     "year": 1958,
+     "label": "1958",
+     "text": "El Ministerio de Educación autorizó provisionalmente una escuela mixta en Ventas del Garriel, núcleo del municipio denominado Ventas de Gabriel en la orden ministerial.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 30 de julio de 1958",
+     "url": "https://www.boe.es/gazeta/dias/1958/09/20/pdfs/BOE-1958-226.pdf#page=15"
+    },
+    {
+     "year": 1979,
+     "label": "1979",
+     "text": "La reorganización escolar vinculada al colegio comarcal de Tamames suprimió la escuela unitaria de niños y convirtió la de niñas en mixta.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 30 de julio de 1979",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1979-22372"
     }
    ],
    "monuments": [],
@@ -18448,11 +19520,43 @@
    "summary": "Sanchón de la Sagrada es un municipio español de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca del Campo de Salamanca (Campo Charro) y la subcomarca de La Huebra. Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "La documentación medieval del obispado de Salamanca identifica la localidad como Velasco Sanchón, dentro del cuarto de Corbacera y próxima a La Sagrada.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 409",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró 31 vecinos pecheros en Sanchón, integrado entonces en el cuarto de Baños de la tierra de Salamanca.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=67"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Sanchón de la Sagrada quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Sanch%C3%B3n_de_la_Sagrada"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de San Miguel pertenecía al arciprestazgo de Linares y tenía categoría de primer ascenso.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=19"
+    },
+    {
+     "year": 1979,
+     "label": "1979",
+     "text": "El Ministerio de Educación suprimió la unidad escolar mixta de Sanchón de la Sagrada dentro de la reorganización educativa vinculada al colegio comarcal de Tamames.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 30 de julio de 1979",
+     "url": "https://boe.es/diario_boe/txt.php?id=BOE-A-1979-22372"
     }
    ],
    "monuments": [],
@@ -21581,11 +22685,59 @@
    "summary": "Tordillos es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda. Pertenece al partido judicial de Peñaranda y a la Mancomunidad Margañán.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Tordillos y sus anejos figuraban entre los beneficios del arciprestazgo de Alba obligados a entregar cebada al arcediano. Su contribución ascendía a quince fanegas y nueve celemines.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 322",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Tordillos tenía 136 vecinos pecheros, una de las cifras más elevadas entre las localidades de su entorno en la tierra de Alba de Tormes.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=89"
+    },
+    {
+     "year": 1599,
+     "label": "1599",
+     "text": "Comienzan las series conservadas de bautismos, matrimonios y defunciones de la parroquia de Tordillos.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
+     "year": 1674,
+     "label": "1674",
+     "text": "El 6 de enero, Álvaro Villapecellín otorgó en Alba de Tormes una escritura de arrendamiento de una renta situada en Tordillos.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico de la Nobleza, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/6562485"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido de Peñaranda de Bracamonte.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Tordillos"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Nuestra Señora de la Asunción formaba parte del arciprestazgo de Peñaranda. El registro diocesano le atribuía 458 vecinos según el recuento de 1854.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=20"
+    },
+    {
+     "year": 1965,
+     "label": "1965",
+     "text": "El 8 de abril se declaró de utilidad pública la concentración parcelaria de Tordillos.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 1009/1965",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1965-8353"
     }
    ],
    "monuments": [],
@@ -21774,11 +22926,59 @@
    "summary": "Tremedal de Tormes es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Ledesma. Pertenece al partido judicial de Salamanca.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Tremedal aparece en la relación medieval de lugares del término de la villa de Ledesma, junto con Peñalvo y Trabadillo.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 413",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "Tremedal, registrado como Tremenal, contaba con 22 vecinos pecheros. Peñalvo tenía trece y Trabadillo ocho, dentro del Campo de Ledesma.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf"
+    },
+    {
+     "year": 1647,
+     "label": "1647",
+     "text": "De este año datan los primeros bautismos conservados en el archivo parroquial. Las series de matrimonios y defunciones comienzan en 1648.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Tremedal quedó integrado en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Tremedal_de_Tormes"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de San Pedro figuraba como vicaría del arciprestazgo de Ledesma, atendida por Miguel Guerra.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=18"
+    },
+    {
+     "year": 1916,
+     "label": "1916",
+     "text": "La reforma de la nomenclatura municipal sustituyó oficialmente el nombre de Tremedal por Tremedal de Tormes.",
+     "source": "investigacion",
+     "fuente": "Gaceta de Madrid, 2 de julio de 1916, p. 15",
+     "url": "https://www.boe.es/gazeta/dias/1916/07/02/pdfs/GMD-1916-184.pdf#page=7"
+    },
+    {
+     "year": 1996,
+     "label": "1996",
+     "text": "La revista Zephyrus publicó el estudio de una estatua-menhir de la Edad del Bronce descubierta por Ramón Grande del Brío a pocos metros de la iglesia parroquial.",
+     "source": "investigacion",
+     "fuente": "Socorro López Plaza, Carmen Sevillano y Ramón Grande del Brío, Estatua-menhir de Tremedal de Tormes, 1996",
+     "url": "https://gredos.usal.es/bitstream/handle/10366/70488/Estatua-menhir_de_Tremedal_de_Tormes_%28Sa.pdf?isAllowed=y&sequence=1"
     }
    ],
    "monuments": [],
@@ -21803,11 +23003,51 @@
    "summary": "Valdecarros es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Alba. Pertenece al partido judicial de Salamanca y a la Mancomunidad Tierras del Tormes.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Valdecarros aparece entre los lugares del arciprestazgo de Alba de Tormes que contribuían a las rentas del arcediano, con una obligación de cuatro fanegas y media de cebada.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 323",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró 86 vecinos pecheros en Valdecarros, dentro de la demarcación de Alba de Tormes y su tierra.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=90"
+    },
+    {
+     "year": 1651,
+     "label": "1651",
+     "text": "Comienza la serie de defunciones conservada en el archivo parroquial de Valdecarros. Los registros matrimoniales conservados arrancan en 1684.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Valdecarros quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido judicial de Alba de Tormes hasta la desaparición de éste y su…",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Valdecarros"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La iglesia de San Vicente pertenecía al arciprestazgo de Alba y tenía categoría parroquial de segundo ascenso.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=11"
+    },
+    {
+     "year": 1965,
+     "label": "1965",
+     "text": "El 15 de abril se declaró de utilidad pública la concentración parcelaria de Valdecarros.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 1024/1965",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1965-8368"
     }
    ],
    "monuments": [],
@@ -22384,6 +23624,54 @@
    "summary": "Valverdón es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de La Armuña. Pertenece al partido judicial de Salamanca y a la Mancomunidad Comarca de Ledesma.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Valverdón, Zorita y Valcuevo aparecen documentados en la relación de lugares del cuarto de la Armuña del obispado de Salamanca.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 404",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1459,
+     "label": "1459",
+     "text": "El convento de San Esteban de Salamanca arrendó Zorita de los Frailes a Diego González durante seis años, a cambio de una renta en trigo, cerdos y pescado.",
+     "source": "investigacion",
+     "fuente": "Adolfo Olivera Sánchez, Juan Gómez, el rentero del lugar de Valcuevo abre a los dominicos de Salamanca las puertas de Valverdón, Archivo Dominicano",
+     "url": "https://archivodominicano.dominicos.org/ojs/issue/download/15/44"
+    },
+    {
+     "year": 1483,
+     "label": "1483",
+     "text": "Los dominicos de San Esteban arrendaron el lugar y término de Valcuevo a Juan Gómez, vecino de Valverdón, y a Francisco García, vecino de Valcuevo.",
+     "source": "investigacion",
+     "fuente": "Adolfo Olivera Sánchez, Archivo Dominicano, p. 147",
+     "url": "https://archivodominicano.dominicos.org/ojs/issue/download/15/44#page=147"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de pecheros registró 45 vecinos contribuyentes en Valverdón y otros cinco en el conjunto formado por Valcuevo y la aceña de Zorita.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=59"
+    },
+    {
+     "year": 1545,
+     "label": "1545",
+     "text": "El concejo y los pecheros de Valverdón litigaron hasta 1546 con el convento de San Esteban de Salamanca por el derecho de los religiosos a poseer una yugada de tierra en la localidad.",
+     "source": "investigacion",
+     "fuente": "Archivo de la Real Chancillería de Valladolid, PARES",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/216621"
+    },
+    {
+     "year": 1607,
+     "label": "1607",
+     "text": "Comienzan los libros de fábrica conservados de la parroquia de Valverdón. Los registros bautismales conservados arrancan en 1612.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Valverdón quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa.",
@@ -22507,11 +23795,51 @@
    "summary": "Vega de Tirados es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Ledesma. Pertenece al partido judicial de Salamanca y a la Mancomunidad Comarca de Ledesma.",
    "events": [
     {
+     "year": 1265,
+     "label": "Hacia 1265",
+     "text": "Vega y Tirados aparecen como lugares diferenciados en la relación medieval del término de Ledesma, junto con los actuales Baños de Ledesma.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 416",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de la roda de Tirados contabilizó diez vecinos pecheros en La Vega, diecinueve en Tirados y siete en Baños de Ledesma.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf"
+    },
+    {
+     "year": 1663,
+     "label": "1663",
+     "text": "De este año datan los primeros libros de fábrica conservados de la parroquia de Vega de Tirados, dedicados a la administración económica del templo.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, quedan encuadrados en la provincia de Salamanca, dentro de la Región Leonesa.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Vega_de_Tirados"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La Vega y Tirados mantenían parroquias diferenciadas, dedicadas a la Asunción y a San Miguel. La iglesia de Santa Inés de los Baños dependía de la primera.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=18"
+    },
+    {
+     "year": 1968,
+     "label": "1968",
+     "text": "El 14 de marzo se declaró de utilidad pública y urgente ejecución la concentración parcelaria de Vega de Tirados.",
+     "source": "investigacion",
+     "fuente": "BOE, Decreto 605/1968",
+     "url": "https://boe.es/boe/dias/1968/04/01/pdfs/A04872-04872.pdf"
     }
    ],
    "monuments": [],
@@ -22615,11 +23943,59 @@
    "summary": "Ventosa del Río Almar es un municipio y localidad española de la provincia de Salamanca, en la comunidad autónoma de Castilla y León. Se integra dentro de la comarca de la Tierra de Peñaranda. Pertenece al partido judicial de Peñaranda y a la Mancomunidad Margañán.",
    "events": [
     {
+     "year": 1450,
+     "label": "Siglo XV",
+     "text": "Ventosa y Arauzo figuraban conjuntamente entre los lugares que debían entregar cebada al arcediano de Alba de Tormes. Su contribución ascendía a dieciocho fanegas.",
+     "source": "investigacion",
+     "fuente": "Casimiro Muñoz Martín (coord.), Los estatutos medievales de la Catedral de Salamanca, 2024, p. 322",
+     "url": "https://catedralsalamanca.org/wp-content/uploads/Estatutos-medievales-EDICION.pdf"
+    },
+    {
+     "year": 1528,
+     "label": "1528",
+     "text": "El censo de Carlos I registró cien vecinos pecheros en Ventosa, integrada en la tierra de Alba de Tormes.",
+     "source": "investigacion",
+     "fuente": "INE, Censo de Pecheros de Carlos I, tomo II, 2008",
+     "url": "https://www.ine.es/prodyser/pubweb/censo_pecheros/tomo2.pdf#page=89"
+    },
+    {
+     "year": 1566,
+     "label": "1566",
+     "text": "Comienza la serie de matrimonios conservada en el archivo parroquial de Ventosa. Los registros de confirmaciones arrancan en 1571.",
+     "source": "investigacion",
+     "fuente": "José María Martí Bonet (dir.), Guía de los archivos de la Iglesia en España, 2001",
+     "url": "https://www.uned.es/universidad/facultades/dam/jcr%3A228e7d6a-8d7e-4d4b-8755-430675069ad1/archivosiglesia.pdf"
+    },
+    {
+     "year": 1582,
+     "label": "1582",
+     "text": "Entre 1582 y 1594 se formalizaron varias compraventas a favor de Antonio Rodríguez de las Varillas que documentan la existencia de una casa, una bodega, una viña y un pajar en Ventosa.",
+     "source": "investigacion",
+     "fuente": "Archivo Histórico de la Nobleza, PARES, fondo Villagonzalo",
+     "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/12697577"
+    },
+    {
      "year": 1833,
      "label": "1833",
      "text": "Con la creación de las actuales provincias en 1833, Ventosa del Río Almar quedó encuadrado en la provincia de Salamanca, dentro de la Región Leonesa, formando parte del partido de Peñaranda de Bracamonte.",
      "source": "wikipedia",
      "url": "https://es.wikipedia.org/wiki/Ventosa_del_R%C3%ADo_Almar"
+    },
+    {
+     "year": 1856,
+     "label": "1856",
+     "text": "La parroquia de Nuestra Señora de la Asunción pertenecía al arciprestazgo de Peñaranda y estaba atendida por Ambrosio Gómez.",
+     "source": "investigacion",
+     "fuente": "Obispado de Salamanca, Estado del personal eclesiástico, 1856",
+     "url": "https://summa.upsa.es/high.raw?attachment=Bolet%C3%ADn+Oficial+del+Obispado+de+Salamanca.+31%2F12%2F1856%2C+estado.pdf&id=0000008217&name=00000001.original.pdf#page=20"
+    },
+    {
+     "year": 1963,
+     "label": "1963",
+     "text": "El 23 de enero se aprobó la primera parte del plan de obras y mejoras territoriales de la concentración parcelaria de Ventosa del Río Almar.",
+     "source": "investigacion",
+     "fuente": "BOE, Orden de 23 de enero de 1963",
+     "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1963-4322"
     }
    ],
    "monuments": [],

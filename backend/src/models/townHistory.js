@@ -3,7 +3,8 @@
 // La lee GET /api/towns/:townId/historia para la ficha (línea del tiempo, patrimonio y texto).
 const mongoose = require('mongoose');
 
-const source = { type: String, enum: ['wikipedia', 'jcyl', 'ayuntamiento'] };
+// investigacion: hitos con fuente documental puestos a mano (src/data/hitos-investigados.md)
+const source = { type: String, enum: ['wikipedia', 'jcyl', 'ayuntamiento', 'investigacion'] };
 
 const townHistorySchema = new mongoose.Schema({
   cod_ine: { type: String, required: true, unique: true },
@@ -16,6 +17,8 @@ const townHistorySchema = new mongoose.Schema({
     label: String,
     text: String,
     source,
+    // Con source 'investigacion': la fuente documental (libro, archivo, BOE…)
+    fuente: String,
     url: String
   }],
   // Bienes de Interés Cultural y monumentos (Junta de Castilla y León)

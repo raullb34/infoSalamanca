@@ -18,6 +18,7 @@ const path = require('path')
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') })
 const { wikipedia, jcylMonuments, diputacionWebs, ayuntamientoHistory, JCYL_PAGE } = require('./history/sources')
 const { extractEvents, pickEvents } = require('./history/extractEvents')
+const hitosInvestigados = require('./history/hitosInvestigados')
 
 const OUT = path.resolve(__dirname, '../src/data/town-history.json')
 const WEBS = path.resolve(__dirname, '../src/data/ayuntamientos-web.json')
@@ -63,6 +64,9 @@ async function build() {
   const { byIne: monuments, total } = await jcylMonuments()
   console.log(`   ${total} monumentos en ${Object.keys(monuments).length} pueblos`)
 
+  // Hitos investigados a mano (src/data/hitos-investigados.md): siempre entran, además de los de las fuentes
+  const investigados = hitosInvestigados.leer()
+
   const town = {}
   // undefined = web no visitada; null = visitada sin página de historia
   for (const ine of ines) town[ine] = { ayuntamiento: aytoCache[ine] }
@@ -102,7 +106,7 @@ async function build() {
       ...(ayto ? extractEvents(ayto.paragraphs).map(e => ({ ...e, source: 'ayuntamiento', url: ayto.url })) : []),
       ...extractEvents(w.heritage).map(e => ({ ...e, source: 'wikipedia', url: w.url }))
     ]
-    const picked = pickEvents(events, MAX_EVENTS)
+    const picked = hitosInvestigados.mezclar(pickEvents(events, MAX_EVENTS), investigados[ine])
     if (picked.length) withEvents++
     const used = new Set(['wikipedia', ...(mons.length ? ['jcyl'] : []), ...(ayto ? ['ayuntamiento'] : [])])
     towns[ine] = {

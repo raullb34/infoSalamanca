@@ -2,7 +2,8 @@
   <div class="town-history">
     <p v-if="historia.resumen" class="th-summary">{{ historia.resumen }}</p>
 
-    <!-- Mini línea del tiempo: hitos con fecha sacados de Wikipedia, la Junta y la web del ayuntamiento -->
+    <!-- Mini línea del tiempo: hitos con fecha sacados de Wikipedia, la Junta, la web del ayuntamiento y fuentes
+         documentales (libros, archivos, BOE…) puestas a mano -->
     <section v-if="eventos.length" class="th-block" aria-label="Línea del tiempo">
       <h4 class="th-heading">Línea del tiempo</h4>
       <ol class="th-timeline">
@@ -10,7 +11,8 @@
           <span class="th-dot" aria-hidden="true"></span>
           <span class="th-year">{{ e.label }}</span>
           <p class="th-text">{{ e.text }}</p>
-          <a v-if="e.url" :href="e.url" target="_blank" rel="noopener noreferrer" class="th-src">{{ sourceName(e.source) }}</a>
+          <a v-if="e.url" :href="e.url" target="_blank" rel="noopener noreferrer" class="th-src" :title="e.fuente || null">{{ sourceName(e) }}</a>
+          <span v-else-if="e.fuente" class="th-src">{{ sourceName(e) }}</span>
         </li>
       </ol>
       <button v-if="eventos.length > FIRST" type="button" class="th-more" @click="allEvents = !allEvents">
@@ -92,7 +94,11 @@ export default {
     const fuentes = computed(() => (props.historia.fuentes?.length
       ? props.historia.fuentes
       : [{ name: 'Wikipedia', url: props.historia.fuente, license: 'CC BY-SA' }]).filter(f => f.url))
-    const sourceName = (s) => SOURCE_NAMES[s] || s
+    // Con fuente documental, la fuente (abreviada: el autor o la institución y la obra); si no, de dónde sale
+    const sourceName = (e) => {
+      if (!e.fuente) return SOURCE_NAMES[e.source] || e.source
+      return e.fuente.length > 70 ? `${e.fuente.slice(0, e.fuente.lastIndexOf(' ', 68))}…` : e.fuente
+    }
 
     return { FIRST, FIRST_MONUMENTS, allEvents, allMonuments, openMonument, fullText, eventos, monumentos, visibleEvents, visibleMonuments, fuentes, sourceName }
   }
