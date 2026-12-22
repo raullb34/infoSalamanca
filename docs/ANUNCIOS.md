@@ -1,10 +1,15 @@
 # Anuncios (Google AdSense)
 
-Pocos y donde no estorban: un bloque al final de la ficha del pueblo y otro al pie de la galería de carteles,
-siempre con la etiqueta «Publicidad». Nada en el mapa, el asistente, el cuaderno ni el panel de administración.
+Pocos y solo donde se lee: un bloque en la página de cada pueblo (`/pueblo/la-alberca`, `backend/src/routes/pueblo.js`),
+después de los dos primeros apartados y con la etiqueta «Publicidad». Nada en el mapa, las fichas, la galería de
+carteles, el juego, el asistente, el cuaderno ni el panel de administración.
+
+El 22 de diciembre de 2026 AdSense rechazó el sitio por «anuncios en pantallas sin contenido del editor» y «contenido
+de poco valor»: la web era un mapa sin apenas texto. Por eso los anuncios salieron del mapa y están esas páginas. No
+pedir otra revisión hasta que Google las haya indexado (Search Console → Páginas).
 
 Sin configurar, la web no carga nada de Google. El script de AdSense solo se pide cuando el bloque va a verse, y si
-Google no tiene anuncio para él (o hay un bloqueador), el bloque desaparece sin dejar hueco (`AdSlot.vue`).
+Google no tiene anuncio para él (o hay un bloqueador), el bloque desaparece sin dejar hueco.
 
 ## Activarlo
 
@@ -20,11 +25,10 @@ Google no tiene anuncio para él (o hay un bloqueador), el bloque desaparece sin
    ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
    ```
    y `docker compose up -d backend`. Con eso ya se sirve el `ads.txt` y AdSense puede verificar el sitio.
-4. Cuando AdSense apruebe el sitio: «Anuncios» → «Por bloque de anuncios» → dos bloques **de display**
-   adaptables («Ficha del pueblo» y «Carteles»), y su id (el número de `data-ad-slot`) al `.env`:
+4. Cuando AdSense apruebe el sitio: «Anuncios» → «Por bloque de anuncios» → un bloque **de display**
+   adaptable («Página del pueblo»), y su id (el número de `data-ad-slot`) al `.env`:
    ```
-   ADSENSE_SLOT_FICHA=1234567890
-   ADSENSE_SLOT_CARTELES=1234567890
+   ADSENSE_SLOT_PUEBLO=1234567890
    ```
    y otra vez `docker compose up -d backend`. No hace falta volver a construir el frontend.
 

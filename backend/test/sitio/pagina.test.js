@@ -22,10 +22,10 @@ const abrir = (query, conDatos = false) => cheerio.load(pagina(INDEX, { base: BA
 const texto = ($) => $('#app').text()
 const $h2 = ($) => $('#app h2').map((i, e) => $(e).text()).get()
 
-test('ficha: su título, su descripción, su canónica y su nombre en un h1', () => {
+test('ficha: su título, su descripción, su canónica (la página de lectura) y su nombre en un h1', () => {
   const $ = abrir({ pueblo: '37001' })
   assert.strictEqual($('title').text(), 'Abusejo (Salamanca): fiestas, tiempo y qué ver')
-  assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/?pueblo=37001`)
+  assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/pueblo/abusejo`)
   assert.match($('meta[name=description]').attr('content'), /^Fiestas, agenda de eventos, el tiempo y qué ver en Abusejo \(Salamanca\)/)
   assert.strictEqual($('#app h1').text(), 'Abusejo')
   assert.match($('#app p').first().text(), /148 habitantes/)
@@ -36,11 +36,12 @@ test('ficha: enlaza los pueblos más cercanos (de verdad cercanos) y la portada'
   const $ = abrir({ pueblo: '37001' })
   const enlaces = $('#app li a').map((i, a) => $(a).attr('href')).get()
   assert.strictEqual(enlaces.length, 8)
-  for (const h of enlaces) assert.match(h, /^\/\?pueblo=37\d{3}$/)
-  assert.ok(!enlaces.includes('/?pueblo=37001'), 'no se enlaza a sí misma')
+  for (const h of enlaces) assert.match(h, /^\/pueblo\/[a-z0-9-]+$/)
+  assert.ok(!enlaces.includes('/pueblo/abusejo'), 'no se enlaza a sí misma')
   const abusejo = MUNICIPIOS.find(m => m.ine === '37001')
   for (const o of cercanos(abusejo, MUNICIPIOS)) assert.ok(o.km < 30, `${o.name} a ${o.km} km`)
   assert.ok($('#app a[href="/"]').length === 1)
+  assert.strictEqual($('#app a[href="/pueblo/abusejo"]').length, 1, 'y a su página de lectura')
 })
 
 test('ficha: texto propio con comarca, distancia a la capital, censos y fiestas locales', () => {
@@ -49,7 +50,7 @@ test('ficha: texto propio con comarca, distancia a la capital, censos y fiestas 
   assert.match(t, /Abusejo es un municipio de la comarca de Campo de Yeltes, en la provincia de Salamanca, a \d+ km de la capital\. Tiene 148 habitantes\./)
   assert.match(t, /En 1842 tenía 252 habitantes y llegó a 1058 en 1950; en el censo de 2021 eran 167, un 84 % menos que en 1950\./)
   assert.strictEqual($('#app h2').first().text(), 'Fiestas de Abusejo')
-  assert.match(t, /Los días de fiesta local de Abusejo son el 20 de enero y 5 de mayo, según el calendario de la Diputación/)
+  assert.match(t, /Fiestas locales de \d{4}: \d+ (de [a-z]+ )?y \d+ de [a-z]+, según el calendario de la Junta/)
 })
 
 test('ficha: qué ver (monumentos y rutas culturales) y productores de Tierra de Sabor, solo donde los hay', () => {
@@ -66,7 +67,7 @@ test('ficha: qué ver (monumentos y rutas culturales) y productores de Tierra de
 })
 
 test('ficha: sin datos del frontend ni fiestas, sale igual sin esas frases', () => {
-  const $ = abrir({ pueblo: '37126' }) // Espadaña: sin fiestas en el calendario de la Diputación
+  const $ = abrir({ pueblo: '37126' }) // Espadaña: sin fiestas en los datos de la Junta
   const t = texto($)
   assert.match(t, /Espadaña es un municipio de la provincia de Salamanca, a \d+ km de la capital\./)
   assert.ok(!/Fiestas de/.test(t))
@@ -82,7 +83,7 @@ test('censos: si nunca tuvo tantos habitantes como ahora, lo dice', () => {
 
 test('ficha: una canónica por pueblo, aunque la URL traiga más parámetros', () => {
   const $ = abrir({ pueblo: '37274', utm_source: 'whatsapp' })
-  assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/?pueblo=37274`)
+  assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/pueblo/salamanca`)
   assert.strictEqual($('link[rel=canonical]').length, 1)
 })
 
@@ -129,6 +130,7 @@ test('la ruta: pide el index.html al frontend, lo guarda, y da 502 si no lo cons
   let falla = false
   const fetchImpl = async (url) => {
     if (url.startsWith('http://frontend/data/')) return falla ? { ok: false, status: 500 } : { ok: true, json: async () => DATOS[url.slice(21)] }
+    if (url === 'http://frontend/assets/emblems.json') return { ok: false, status: 404 } // sin escudos, lo demás sale
     pedidas++
     assert.strictEqual(url, 'http://frontend/index.html')
     if (falla) return { ok: false, status: 500 }
@@ -175,6 +177,7 @@ test('/api/sitio/texto: el texto de la ficha para «Sobre el pueblo» de Vue, si
     const $ = cheerio.load(html)
     assert.match($.text(), /comarca de Campo de Yeltes/)
     assert.deepStrictEqual($('h4').map((i, e) => $(e).text()).get(), ['Fiestas de Abusejo'])
+    assert.strictEqual($('a[href="/pueblo/abusejo"]').length, 1, 'lleva a la página de lectura')
     assert.ok(!/ficha del mapa|En infoSalamanca lo tienes/.test(html))
     for (const q of ['37999', '<script>', '']) assert.strictEqual((await fetch(`${url}?pueblo=${encodeURIComponent(q)}`)).status, 404)
   } finally {

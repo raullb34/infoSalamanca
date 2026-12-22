@@ -2,9 +2,9 @@
 //   GET /api/sitio              → responsable y contacto (para la política de privacidad) y los anuncios, si los hay
 //   GET /api/sitio/ads.txt      → el ads.txt de AdSense (nginx lo sirve en /ads.txt)
 //   GET /api/sitio/robots.txt   → robots.txt (nginx lo sirve en /robots.txt)
-//   GET /api/sitio/sitemap.xml  → sitemap.xml: portada, páginas fijas y la ficha de cada pueblo (nginx: /sitemap.xml)
-// Los anuncios solo salen con ADSENSE_CLIENT (ca-pub-…) y el id de cada bloque (ADSENSE_SLOT_FICHA,
-// ADSENSE_SLOT_CARTELES): sin ellos, la web no carga nada de Google.
+//   GET /api/sitio/sitemap.xml  → sitemap.xml: portada, privacidad y la página de cada pueblo (nginx: /sitemap.xml)
+// Los anuncios solo salen con ADSENSE_CLIENT (ca-pub-…) y el id del bloque (ADSENSE_SLOT_PUEBLO), y solo en las
+// páginas de lectura /pueblo/… (routes/pueblo.js): sin ellos, la web no carga nada de Google.
 // El dominio de robots y sitemap sale de PUBLIC_URL (o, si falta, de la petición).
 const express = require('express')
 const MUNICIPIOS = require('../data/municipios-salamanca.json').municipios
@@ -16,7 +16,7 @@ function anuncios(env = process.env) {
   const client = String(env.ADSENSE_CLIENT || '').trim()
   if (!CLIENT.test(client)) return null
   const slots = {}
-  for (const [k, v] of Object.entries({ ficha: env.ADSENSE_SLOT_FICHA, carteles: env.ADSENSE_SLOT_CARTELES })) {
+  for (const [k, v] of Object.entries({ pueblo: env.ADSENSE_SLOT_PUEBLO })) {
     if (SLOT.test(String(v || '').trim())) slots[k] = String(v).trim()
   }
   return { client, slots }
@@ -57,18 +57,16 @@ function robotsTxt(base) {
 
 const xmlEscape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
+// Solo páginas con texto: la galería de carteles, el juego y /tiempo.html (que sin pueblo está vacía) no se ofrecen a
+// Google. La ficha del mapa (/?pueblo=…) tampoco: su canónica es /pueblo/…
 function sitemapXml(base, municipios = MUNICIPIOS) {
   const urls = [
     `${base}/`,
-    `${base}/?carteles`,
-    `${base}/?juego`,
-    `${base}/tiempo.html`,
     `${base}/privacidad.html`,
     ...municipios
-      .map(m => String(m.ine))
-      .filter(ine => /^37\d{3}$/.test(ine))
+      .filter(m => /^37\d{3}$/.test(String(m.ine)) && /^[a-z0-9-]+$/.test(m.slug || ''))
+      .map(m => `${base}/pueblo/${m.slug}`)
       .sort()
-      .map(ine => `${base}/?pueblo=${ine}`)
   ]
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

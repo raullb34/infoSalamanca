@@ -16,8 +16,9 @@ test('sin ADSENSE_CLIENT (o con uno mal escrito), ni anuncios ni ads.txt', () =>
 })
 
 test('con ADSENSE_CLIENT: el cliente, solo los bloques con id válido, y el ads.txt de Google', () => {
-  const env = { ADSENSE_CLIENT: ' ca-pub-1234567890123456 ', ADSENSE_SLOT_FICHA: '1234567890', ADSENSE_SLOT_CARTELES: 'abc' }
-  assert.deepStrictEqual(anuncios(env), { client: 'ca-pub-1234567890123456', slots: { ficha: '1234567890' } })
+  const env = { ADSENSE_CLIENT: ' ca-pub-1234567890123456 ', ADSENSE_SLOT_PUEBLO: '1234567890' }
+  assert.deepStrictEqual(anuncios(env), { client: 'ca-pub-1234567890123456', slots: { pueblo: '1234567890' } })
+  assert.deepStrictEqual(anuncios({ ...env, ADSENSE_SLOT_PUEBLO: 'abc' }).slots, {})
   assert.strictEqual(adsTxt(env), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n')
 })
 
@@ -28,7 +29,7 @@ test('el dominio sale de PUBLIC_URL (sin barra final); si falta o está mal, de 
   assert.strictEqual(baseUrl({ PUBLIC_URL: 'no es una url' }, req), 'https://ejemplo.test')
 })
 
-test('sitemap.xml: XML válido, la portada, las páginas fijas y una ficha por cada uno de los 362 pueblos', () => {
+test('sitemap.xml: XML válido, la portada, la privacidad y una página por cada uno de los 362 pueblos', () => {
   const xml = sitemapXml(BASE)
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'))
   const $ = cheerio.load(xml, { xmlMode: true })
@@ -36,20 +37,21 @@ test('sitemap.xml: XML válido, la portada, las páginas fijas y una ficha por c
   assert.strictEqual($('url').length, $('url > loc').length, 'cada <url> con su <loc>')
   const locs = $('loc').map((i, e) => $(e).text()).get()
   assert.strictEqual(new Set(locs).size, locs.length, 'sin repetidas')
-  for (const u of [`${BASE}/`, `${BASE}/?carteles`, `${BASE}/?juego`, `${BASE}/tiempo.html`, `${BASE}/privacidad.html`]) {
+  for (const u of [`${BASE}/`, `${BASE}/privacidad.html`]) {
     assert.ok(locs.includes(u), `falta ${u}`)
   }
   assert.strictEqual(MUNICIPIOS.length, 362)
-  for (const m of MUNICIPIOS) assert.ok(locs.includes(`${BASE}/?pueblo=${m.ine}`), `falta ${m.name}`)
-  assert.strictEqual(locs.length, 5 + 362)
+  for (const m of MUNICIPIOS) assert.ok(locs.includes(`${BASE}/pueblo/${m.slug}`), `falta ${m.name}`)
+  assert.strictEqual(locs.length, 2 + 362)
+  assert.ok(!locs.some(u => u.includes('?')), 'ni fichas del mapa ni pantallas sin texto')
   assert.ok(locs.every(u => u.startsWith(`${BASE}/`)), 'todo en el mismo dominio')
   assert.ok(xml.length < 50 * 1024 * 1024 && locs.length < 50000, 'dentro de los límites de un sitemap')
 })
 
 test('sitemap.xml: nada privado y nada que no sea un pueblo de Salamanca', () => {
-  const raros = [{ ine: '37046' }, { ine: '37046' }, { ine: '28079' }, { ine: '37x<&' }, { ine: '' }]
+  const raros = [{ ine: '37046', slug: 'bejar' }, { ine: '37046', slug: 'bejar' }, { ine: '28079', slug: 'madrid' }, { ine: '37047', slug: 'x<&' }, { ine: '37x', slug: 'x' }, { ine: '' }]
   const locs = cheerio.load(sitemapXml(BASE, raros), { xmlMode: true })('loc').map((i, e) => cheerio.load(e).text()).get()
-  assert.deepStrictEqual(locs.filter(u => u.includes('pueblo=')), [`${BASE}/?pueblo=37046`])
+  assert.deepStrictEqual(locs.filter(u => u.includes('pueblo')), [`${BASE}/pueblo/bejar`])
   const xml = sitemapXml(BASE)
   assert.doesNotMatch(xml, /explotacion|\/admin|\/api\/|parte=/)
 })
@@ -79,7 +81,7 @@ test('las rutas: tipo, caché y dominio de PUBLIC_URL', async () => {
     assert.strictEqual(sm.status, 200)
     assert.match(sm.headers.get('content-type'), /^application\/xml/)
     assert.match(sm.headers.get('cache-control'), /max-age=86400/)
-    assert.ok((await sm.text()).includes(`<loc>${BASE}/?pueblo=37046</loc>`))
+    assert.ok((await sm.text()).includes(`<loc>${BASE}/pueblo/bejar</loc>`))
     const rb = await fetch(`${url}/robots.txt`)
     assert.strictEqual(rb.status, 200)
     assert.match(rb.headers.get('content-type'), /^text\/plain/)
