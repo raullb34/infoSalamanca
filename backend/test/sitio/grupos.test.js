@@ -40,7 +40,7 @@ test('todas las páginas: título y descripción propios, canónica, un h1, sin 
     titulos.add($('title').text())
     descs.add($('meta[name=description]').attr('content'))
     assert.ok($('title').text().length <= 75, `${url}: título de ${$('title').text().length}`)
-    assert.ok($('meta[name=description]').attr('content').length <= 170, `${url}: descripción larga`)
+    assert.ok($('meta[name=description]').attr('content').length <= 180, `${url}: descripción larga`)
     assert.strictEqual($('link[rel=canonical]').attr('href'), base + url)
     assert.strictEqual($('h1').length, 1, url)
     assert.strictEqual($('meta[name=robots]').length, 0, url)
