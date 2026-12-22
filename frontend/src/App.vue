@@ -502,11 +502,11 @@ export default {
         legend.push({ color: FILTER_COLORS.tierraSabor, label: types.length ? `Con productores de ${types.join(', ')}` : 'Con productores Tierra de Sabor' })
       }
       if (eventFilters['Fiestas Patronales']) {
-        // Solo las fiestas cercanas: colorear las 357 no diría nada
+        // Solo las fiestas cercanas: colorear las 362 no diría nada. Las que no tienen próxima fecha conocida no se colorean
         for (const f of filterResults.fiestasPatronales) {
           if (f.cod_ine && f.daysUntil != null && f.daysUntil >= 0 && f.daysUntil <= 30) out[String(f.cod_ine)] = FILTER_COLORS.fiestas
         }
-        legend.push({ color: FILTER_COLORS.fiestas, label: 'Fiestas en los próximos 30 días' })
+        legend.push({ color: FILTER_COLORS.fiestas, label: 'Fiestas en los próximos 30 días (confirmadas o previstas)' })
       }
       if (eventFilters['Bibliotecas y Bibliobuses']) {
         // Las paradas del bibliobús se ven como puntos del color de su ruta (InteractiveMap)
@@ -773,8 +773,8 @@ export default {
       try {
         console.log('🎉 Cargando datos de fiestas patronales...')
         const response = await apiService.getAllFestivalsWithMunicipalities()
-        // daysUntil se calcula aquí con las dos fechas (el servidor solo miraba la primera)
-        filterResults.fiestasPatronales = (response.data || []).map(f => ({ ...f, daysUntil: daysUntilFestival(f.celebration_dates) }))
+        // Los días que faltan se cuentan aquí, con la fecha de quien mira. null: aún no se sabe la próxima
+        filterResults.fiestasPatronales = (response.data || []).map(f => ({ ...f, daysUntil: daysUntilFestival(f) }))
         console.log(`✅ ${filterResults.fiestasPatronales.length} municipios con fiestas cargados`)
       } catch (error) {
         console.error('Error loading Fiestas Patronales data:', error)

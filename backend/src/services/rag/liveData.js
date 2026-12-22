@@ -4,7 +4,7 @@
 const fs = require('fs')
 const path = require('path')
 const axios = require('axios')
-const { formatFestivalDays, nextFestival } = require('./dates')
+const fiestasLocales = require('../../helpers/fiestasLocales')
 const { parseWhen } = require('./cuando')
 const { findTown } = require('../../helpers/townIndex')
 const agendas = require('../agendas')
@@ -82,29 +82,29 @@ const WEEKDAY = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeri
 const fmtDate = (d) => WEEKDAY.format(d)
 const inDays = (n) => (n === 0 ? 'hoy' : n === 1 ? 'mañana' : `dentro de ${n} días`)
 
+const textoFiestas = (f) => `Fiestas locales de ${f.municipality_name}${f.año ? ` en ${f.año}` : ''}: ${f.texto}${f.nombres.length ? ` (${f.nombres.join(' y ')})` : ''}.`
+
 async function fiestas(towns) {
-  const all = await get('/all-festivals')
-  const withNext = all.map(f => ({ ...f, next: nextFestival(f.celebration_dates) })).filter(f => f.next)
+  const hoy = fiestasLocales.hoyMadrid()
+  const faltan = (f) => Math.round((Date.parse(f.proxima.fecha) - Date.parse(hoy)) / 86400000)
+  const all = fiestasLocales.todas(hoy)
   if (towns.length) {
     const ines = new Set(towns.map(t => t.ine))
-    return withNext.filter(f => ines.has(String(f.cod_ine))).map(f => ({
+    return all.filter(f => ines.has(f.cod_ine)).map(f => ({
       town: f.municipality_name, kind: 'fiestas', title: `Fiestas de ${f.municipality_name}`,
-      text: `Fiestas locales de ${f.municipality_name}: ${formatFestivalDays(f.celebration_dates)}. La próxima es el ${fmtDate(f.next.date)} (${inDays(f.next.days)}).`,
-      source: 'Diputación de Salamanca', url: null
+      text: textoFiestas(f) + (f.proxima ? ` La próxima es el ${f.proxima.texto} de ${f.proxima.fecha.slice(0, 4)} (${inDays(faltan(f))}).` : '') +
+        (f.nota ? ` ${f.nota}` : ''),
+      source: f.fuente, url: null
     }))
   }
-  const soon = withNext.filter(f => f.next.days <= 30).sort((a, b) => a.next.days - b.next.days).slice(0, 12)
+  const soon = all.filter(f => f.proxima && faltan(f) <= 30).sort((a, b) => a.proxima.fecha.localeCompare(b.proxima.fecha)).slice(0, 12)
   if (!soon.length) return []
   return [{
     town: null, kind: 'fiestas', title: 'Fiestas en los próximos 30 días',
-    text: 'Fiestas locales en los próximos 30 días: ' + soon.map(f => `${f.municipality_name} (${fmtDate(f.next.date)})`).join('; ') + '.',
-    source: 'Diputación de Salamanca', url: null
+    text: 'Fiestas locales en los próximos 30 días: ' +
+      soon.map(f => `${f.municipality_name} (${f.proxima.texto}${f.proxima.confirmada ? '' : ', fecha prevista sin confirmar'})`).join('; ') + '.',
+    source: 'Junta de Castilla y León', url: null
   }]
-}
-
-const shortDay = (dia) => {
-  const m = String(dia || '').match(/(\d{2})\/(\d{2})\/\d{4}\s*\(([^)]+)\)/)
-  return m ? `${m[3]} ${Number(m[1])}/${Number(m[2])}` : dia || ''
 }
 
 async function bibliobus(towns) {

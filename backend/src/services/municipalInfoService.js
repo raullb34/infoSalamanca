@@ -140,49 +140,6 @@ class MunicipalInfoService {
   }
 
   /**
-   * Get upcoming festivals across all municipalities
-   */
-  async getUpcomingFestivals(limit = 10) {
-    try {
-      const municipalities = await MunicipalInfo.find({ 
-        public: true,
-        'patron_festivals.0': { $exists: true }
-      });
-
-      const now = new Date();
-      const currentMonth = now.getMonth() + 1;
-      const currentDay = now.getDate();
-
-      const upcomingFestivals = [];
-
-      municipalities.forEach(muni => {
-        const upcoming = muni.getUpcomingFestivals();
-        upcoming.forEach(festival => {
-          upcomingFestivals.push({
-            municipality_name: muni.municipality_name,
-            cod_ine: muni.cod_ine,
-            ...festival.toObject()
-          });
-        });
-      });
-
-      // Sort by date
-      upcomingFestivals.sort((a, b) => {
-        const [aMonth, aDay] = a.celebration_dates.start_date.split('-').map(Number);
-        const [bMonth, bDay] = b.celebration_dates.start_date.split('-').map(Number);
-        
-        if (aMonth !== bMonth) return aMonth - bMonth;
-        return aDay - bDay;
-      });
-
-      return upcomingFestivals.slice(0, limit);
-    } catch (error) {
-      console.error('Error getting upcoming festivals:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Search municipal info by text
    */
   async searchMunicipalInfo(searchText) {
@@ -252,57 +209,6 @@ class MunicipalInfoService {
       return info;
     } catch (error) {
       console.error(`Error deleting festival poster:`, error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get all patron festivals with days until next occurrence
-   */
-  async getAllFestivalsWithDaysUntil() {
-    try {
-      const municipalities = await MunicipalInfo.find({
-        public: true,
-        'patron_festivals.0': { $exists: true }
-      }).select('municipality_name cod_ine patron_festivals')
-        // Objetos simples: la ruta guarda el resultado en node-cache, que copia lo que guarda
-        // y se caía al copiar documentos de Mongoose (502 a partir de la segunda petición)
-        .lean();
-
-      const allFestivals = [];
-      const today = new Date();
-      const currentYear = today.getFullYear();
-
-      for (const municipality of municipalities) {
-        for (const festival of municipality.patron_festivals) {
-          if (!festival.celebration_dates?.start_date) continue;
-
-          // start_date y end_date son dos días sueltos de fiesta ("20 de enero y 5 de mayo"),
-          // no un intervalo: cuenta el más cercano. Fechas a medianoche para que hoy sea 0.
-          const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-          let daysUntil = null;
-          for (const mmdd of [festival.celebration_dates.start_date, festival.celebration_dates.end_date]) {
-            const [month, day] = String(mmdd || '').split('-').map(Number);
-            if (!month || !day) continue;
-            let festivalDate = new Date(currentYear, month - 1, day);
-            if (festivalDate < midnight) festivalDate = new Date(currentYear + 1, month - 1, day);
-            const days = Math.round((festivalDate - midnight) / 86400000);
-            if (daysUntil === null || days < daysUntil) daysUntil = days;
-          }
-
-          allFestivals.push({
-            municipality_name: municipality.municipality_name,
-            cod_ine: municipality.cod_ine,
-            festival_name: festival.name,
-            celebration_dates: festival.celebration_dates,
-            daysUntil
-          });
-        }
-      }
-
-      return allFestivals;
-    } catch (error) {
-      console.error('Error getting all festivals with days until:', error);
       throw error;
     }
   }

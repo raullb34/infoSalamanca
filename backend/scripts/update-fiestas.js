@@ -2,6 +2,8 @@
 // Fiestas locales de cada municipio según la Diputación de Salamanca (ficha municipal de lasalina.es).
 // Las fechas que había en la base venían de un PDF antiguo y algunas no coinciden (Ledesma: 19 y 23 de
 // junio en la base, 27 y 31 de mayo según la Diputación).
+// OJO: la web ya no usa estas fechas salvo en los pueblos que faltan en los datos de la Junta
+// (update-fiestas-junta.js): no dicen de qué año son.
 //
 // Uso (desde backend/):
 //   node scripts/update-fiestas.js            descarga las fichas → src/data/fiestas-diputacion.json

@@ -6,7 +6,7 @@ Panel: `https://infosalamanca.info/admin/` (Inicio · Difusión · Carteles), co
 
 1. **Difusión** → elige la semana (por defecto, desde hoy y 7 días) y escribe una introducción si quieres.
 2. Desmarca lo que no quieras contar. El resumen sale de lo que ya tiene la web: espectáculos (Junta,
-   Diputación y Turismo de Salamanca), fiestas, ciencia (eventos y noticias de la USAL) y el tiempo de Salamanca.
+   Diputación y Turismo de Salamanca), fiestas (solo las fechas que ha publicado la Junta), ciencia (eventos y noticias de la USAL) y el tiempo de Salamanca.
 3. **Cartel**: en la pestaña WhatsApp sale la imagen de la semana (1080 × 1350: espectáculos, fiestas, ciencia y
    el tiempo; las noticias no). *Descargar cartel* y publícalo en el canal; la newsletter lo lleva arriba solo.
    Las citas van **por municipio** (Salamanca primero, luego los pueblos con más citas), una por fila con el

@@ -172,14 +172,16 @@
 
             <!-- Fiestas Patronales -->
             <div class="description" v-if="festivalsText || daysUntilFestival !== null || festivalPosters.length">
-              <h4>Fiestas Patronales</h4>
+              <h4>Fiestas locales</h4>
               <p v-if="festivalsText">{{ festivalsText }}</p>
               <p v-if="daysUntilFestival !== null" class="festival-countdown">
-                <span v-if="daysUntilFestival === 0" class="countdown-today">🎉 ¡Hoy son las fiestas!</span>
+                <span v-if="daysUntilFestival === 0" class="countdown-today">{{ festivalExpected ? '🎉 Hoy, si no ha cambiado' : '🎉 ¡Hoy son las fiestas!' }}</span>
                 <span v-else-if="daysUntilFestival === 1" class="countdown-soon">🎊 Falta {{ daysUntilFestival }} día</span>
                 <span v-else-if="daysUntilFestival <= 30" class="countdown-soon">🎊 Faltan {{ daysUntilFestival }} días</span>
                 <span v-else class="countdown-normal">📅 Faltan {{ daysUntilFestival }} días</span>
               </p>
+              <p v-if="festivalExpected">{{ festivalExpected }}</p>
+              <p v-if="festivalDates?.nota" class="festival-nota">{{ festivalDates.nota }}</p>
               <p v-if="!festivalsText && daysUntilFestival === null">Sin información</p>
               <FestivalPoster :posters="festivalPosters" :townName="townName?.name || ''" />
             </div>
@@ -277,7 +279,7 @@ import TownEvolution from './TownEvolution.vue'
 import WeatherCard from './weather/WeatherCard.vue'
 import { apiService } from '@/services/apiService'
 import { emblems, loadEmblems, emblemSrc } from '@/services/emblems'
-import { daysUntilFestival as daysUntilFestival_, formatFestivalDays } from '@/utils/festivals'
+import { daysUntilFestival as daysUntilFestival_, formatFestivalDays, expectedFestival } from '@/utils/festivals'
 import { producersIn } from '@/utils/tierraSaborList'
 import { sigpacIndex } from '@/utils/sigpac'
 
@@ -646,9 +648,9 @@ export default {
       return website
     })
 
-    // Fiestas: dos días sueltos ("20 de enero y 5 de mayo"), no un intervalo (utils/festivals.js)
-    const festivalDates = computed(() =>
-      municipalFestivals.value?.[0]?.celebration_dates || municipalInfo.value?.patron_festivals?.[0]?.celebration_dates || null)
+    // Fiestas locales con su año, y la próxima si se sabe (utils/festivals.js)
+    const festivalDates = computed(() => municipalFestivals.value?.[0] || null)
+    const festivalExpected = computed(() => expectedFestival(festivalDates.value))
     const festivalsText = computed(() => formatFestivalDays(festivalDates.value))
     const daysUntilFestival = computed(() => daysUntilFestival_(festivalDates.value))
 
@@ -736,6 +738,8 @@ export default {
       municipalPhone,
       municipalWebsite,
       festivalsText,
+      festivalDates,
+      festivalExpected,
       daysUntilFestival,
       festivalPosters,
       eventPosters,
@@ -1473,6 +1477,10 @@ h3::before {
 }
 
 /* Festival countdown styles */
+.festival-nota {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
 .festival-countdown {
   margin-top: 0.5rem;
   font-weight: 500;

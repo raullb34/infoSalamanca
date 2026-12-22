@@ -56,7 +56,9 @@
       </div>
       <p v-if="localFestival" class="tp-local">
         <strong>Fiestas locales:</strong> {{ localFestival.text }}
-        <span class="tp-local-days">· {{ localFestival.days === 0 ? 'hoy' : localFestival.days === 1 ? 'mañana' : `faltan ${localFestival.days} días` }}</span>
+        <span v-if="localFestival.days !== null" class="tp-local-days">· {{ localFestival.days === 0 ? 'hoy' : localFestival.days === 1 ? 'mañana' : `faltan ${localFestival.days} días` }}</span>
+        <span v-if="localFestival.expected">. {{ localFestival.expected }}</span>
+        <span v-if="localFestival.nota" class="tp-local-nota">{{ localFestival.nota }}</span>
       </p>
       <ContributeButton
         v-if="!nearPoster"
@@ -245,7 +247,7 @@ import { nextDay, dayLabel, cineSummary } from '@/utils/cines'
 import { niceCase } from '@/utils/tierraSabor'
 import FestivalPoster from '@/components/FestivalPoster.vue'
 import ContributeButton from '@/components/ContributeButton.vue'
-import { daysUntilFestival, formatFestivalDays } from '@/utils/festivals'
+import { daysUntilFestival, formatFestivalDays, expectedFestival } from '@/utils/festivals'
 
 // Las fiestas van en su sección (por la categoría, no por el título: "Fiesta flamenca" es un taller)
 const isFiesta = (ev) => /fiesta/i.test(`${ev.categoria || ''} ${ev.tematica || ''}`)
@@ -282,7 +284,7 @@ export default {
     const cines = ref([])
     const selectedCine = ref(null)
     const news = ref([])
-    const festivalDates = ref(null) // fiestas locales (tabla de la Diputación)
+    const festivalDates = ref(null) // fiestas locales (Junta), con su año y la próxima
     const posters = ref([]) // carteles aprobados, el más reciente primero
     const eventPosters = ref([]) // carteles de los próximos eventos del pueblo (GET /api/posters/proximos?ine=)
     const busStop = ref(null) // la próxima parada del bibliobús en el pueblo
@@ -308,7 +310,7 @@ export default {
       })
       apiService.getCines(id).then(list => { if (props.town?.id === id) cines.value = list })
       apiService.getTownPrensa(id).then(list => { if (props.town?.id === id) news.value = list })
-      apiService.getMunicipalFestivals(ine).then(res => { if (props.town?.id === id) festivalDates.value = res?.data?.[0]?.celebration_dates || null })
+      apiService.getMunicipalFestivals(ine).then(res => { if (props.town?.id === id) festivalDates.value = res?.data?.[0] || null })
       apiService.getTownPosters(ine).then(list => { if (props.town?.id === id) posters.value = list })
       apiService.getUpcomingPosters(ine).then(list => { if (props.town?.id === id) eventPosters.value = list })
       loadingProducers.value = true
@@ -335,10 +337,10 @@ export default {
     const fiestaEvents = computed(() => upcomingAll.value.filter(ev => isFiesta(ev) && startOf(ev)))
     const upcoming = computed(() => upcomingAll.value.filter(ev => !fiestaEvents.value.includes(ev)))
 
-    // Fiestas locales: los dos días de la tabla y cuántos faltan
+    // Fiestas locales: las del último año publicado y, si se sabe la próxima, cuántos días faltan (si no, days es null)
     const localFestival = computed(() => {
-      const days = daysUntilFestival(festivalDates.value)
-      return days === null ? null : { days, text: formatFestivalDays(festivalDates.value) }
+      const f = festivalDates.value
+      return f ? { days: daysUntilFestival(f), text: formatFestivalDays(f), expected: expectedFestival(f), nota: f.nota } : null
     })
 
     // La fiesta más cercana (anunciada o local): cuántos días faltan y de qué año es
@@ -348,7 +350,7 @@ export default {
         const start = startOf(ev)
         return start <= today ? { days: 0, year: today.getFullYear() } : { days: Math.round((start - today) / DAY), year: start.getFullYear() }
       })
-      if (localFestival.value) {
+      if (localFestival.value && localFestival.value.days !== null) {
         const days = localFestival.value.days
         options.push({ days, year: new Date(+today + days * DAY).getFullYear() })
       }
@@ -459,6 +461,11 @@ export default {
   margin: 6px 2px 0;
   font-size: 13px;
   color: var(--text-secondary, inherit);
+}
+.tp-local-nota {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 .tp-local-days {
   white-space: nowrap;

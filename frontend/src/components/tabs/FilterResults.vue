@@ -150,8 +150,9 @@
           </div>
           <div class="rcard-body">
             <h4 class="rcard-title">{{ item.municipality_name || 'Sin nombre' }}</h4>
-            <p v-if="item.celebration_dates" class="rcard-meta">{{ capitalize(formatFestivalDates(item.celebration_dates)) }}</p>
-            <p v-if="item.festival_name && item.festival_name !== 'Fiestas Patronales'" class="rcard-sub">{{ item.festival_name }}</p>
+            <p class="rcard-meta">{{ expectedFestival(item) || (item.proxima ? capitalize(item.proxima.texto) : formatFestivalDays(item)) }}</p>
+            <p v-if="item.proxima" class="rcard-sub">{{ formatFestivalDays(item) }}</p>
+            <p v-if="item.nombres?.length" class="rcard-sub">{{ item.nombres.join(' y ') }}</p>
           </div>
         </article>
       </div>
@@ -253,7 +254,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
 import { mergeBibliobusRoutes, groupRoutesByComarca, loadComarcas } from '@/utils/bibliobusRoutes'
-import { formatFestivalDays } from '@/utils/festivals'
+import { formatFestivalDays, expectedFestival } from '@/utils/festivals'
 import TierraSaborShowcase from '@/components/TierraSaborShowcase.vue'
 import ProducerAvatar from '@/components/ProducerAvatar.vue'
 import CineDialog from '@/components/CineDialog.vue'
@@ -388,7 +389,7 @@ export default {
         case 'teatro': return 'Teatro, títeres, danza, circo, música y conciertos: agendas de la Junta, la Diputación y Turismo de Salamanca'
         case 'exposicion': return 'Exposiciones abiertas o próximas: agendas de la Junta, la Diputación, Turismo de Salamanca y la Universidad'
         case 'actividades': return 'Conferencias, cursos, talleres, clubes de lectura, cuentacuentos, juegos y visitas: agendas de la Junta, la Diputación, Turismo de Salamanca y la Universidad'
-        case 'fiestasPatronales': return 'De la más próxima a la más lejana'
+        case 'fiestasPatronales': return 'De la más próxima a la más lejana; al final, las que aún no tienen fecha publicada'
         case 'bibliotecas': return 'Rutas del bibliobús y sus paradas'
         default: return ''
       }
@@ -642,9 +643,6 @@ export default {
       return `${daysUntil}d`
     }
 
-    // Dos días sueltos de fiesta, no un intervalo (utils/festivals.js)
-    const formatFestivalDates = formatFestivalDays
-
     const formatPrice = (priceString) => {
       if (!priceString) return ''
       
@@ -731,7 +729,8 @@ export default {
       getFestivalColorClass,
       getFestivalBadgeClass,
       getFestivalText,
-      formatFestivalDates,
+      formatFestivalDays,
+      expectedFestival,
       // Bibliobuses
       groupedBibliobus,
       sortedBibliobusRoutes,

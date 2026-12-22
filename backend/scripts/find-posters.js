@@ -43,21 +43,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const DIPUTACION_WEBS = (() => {
   try { return require('../src/data/ayuntamientos-web.json'); } catch { return {}; }
 })();
+const fiestasLocales = require('../src/helpers/fiestasLocales');
 const plain = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // ---------- Fechas: próximo día de fiesta y su año ----------
-function nextFestival(dates, now = new Date()) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let best = null;
-  for (const mmdd of [dates?.start_date, dates?.end_date]) {
-    const [m, d] = String(mmdd || '').split('-').map(Number);
-    if (!m || !d) continue;
-    let date = new Date(today.getFullYear(), m - 1, d);
-    if (date < today) date = new Date(today.getFullYear() + 1, m - 1, d);
-    const days = Math.round((date - today) / 86400000);
-    if (!best || days < best.days) best = { days, year: date.getFullYear() };
+// Para saber cuándo buscar basta con una fecha aproximada: si la próxima no se sabe, la del último año
+function nextFestival(ine) {
+  const hoy = fiestasLocales.hoyMadrid();
+  let fecha = fiestasLocales.proxima(ine, hoy)?.fecha;
+  if (!fecha) {
+    const año = +hoy.slice(0, 4);
+    const dias = (fiestasLocales.fiestasDe(ine)[0]?.dias || []).map(d => d.iso.slice(5));
+    fecha = [año, año + 1].flatMap(a => dias.map(d => `${a}-${d}`)).filter(f => f >= hoy).sort()[0];
   }
-  return best;
+  return fecha ? { days: Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86400000), year: +fecha.slice(0, 4) } : null;
 }
 
 // ---------- Puntuación: cuánto parece un cartel de las fiestas de ese pueblo ----------
@@ -244,11 +243,11 @@ async function main() {
   if (!uri) throw new Error('Falta MONGODB_URI');
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
 
-  const query = { public: true, 'patron_festivals.0': { $exists: true } };
+  const query = { public: true };
   if (OPTS.ine) query.cod_ine = OPTS.ine;
   const towns = (await MunicipalInfo.find(query)
-    .select('municipality_name cod_ine patron_festivals contact_info.town_hall.website').lean())
-    .map(t => ({ ...t, next: nextFestival(t.patron_festivals[0]?.celebration_dates) }))
+    .select('municipality_name cod_ine contact_info.town_hall.website').lean())
+    .map(t => ({ ...t, next: nextFestival(t.cod_ine) }))
     .filter(t => t.next && (OPTS.all || OPTS.ine || t.next.days <= OPTS.days))
     .sort((a, b) => a.next.days - b.next.days)
     .slice(0, OPTS.limit);

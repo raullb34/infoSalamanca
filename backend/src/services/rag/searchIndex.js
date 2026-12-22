@@ -1,6 +1,6 @@
 // Índice de búsqueda del asistente: SQLite FTS5 en memoria (better-sqlite3), sin servicios aparte.
 // Se construye al primer uso a partir de src/data/town-history.json (Wikipedia, monumentos de la
-// Junta y webs de ayuntamientos) y de las fiestas de la base de datos, y se rehace cada 12 horas.
+// Junta y webs de ayuntamientos) y de las fiestas locales de la Junta, y se rehace cada 12 horas.
 // "Bejar" encuentra "Béjar" (tokenizer unicode61 sin tildes).
 const fs = require('fs')
 const path = require('path')
@@ -61,23 +61,12 @@ function addTownDocs(insert, t) {
   }
 }
 
-async function festivalDocs() {
-  // Fiestas locales (Mongo). Sin base de datos, el índice se queda sin ellas
-  try {
-    const mongoose = require('mongoose')
-    if (mongoose.connection.readyState !== 1) return []
-    const MunicipalInfo = require('../../models/municipalInfo')
-    const { formatFestivalDays } = require('./dates')
-    const docs = await MunicipalInfo.find({ public: true, 'patron_festivals.0': { $exists: true } })
-      .select('municipality_name cod_ine patron_festivals').lean()
-    return docs.map(d => ({
-      ine: d.cod_ine, town: d.municipality_name, kind: 'fiestas', title: `Fiestas de ${d.municipality_name}`,
-      text: `Fiestas locales de ${d.municipality_name}: ${d.patron_festivals.map(f => formatFestivalDays(f.celebration_dates)).filter(Boolean).join('; ')}.`,
-      source: 'Diputación de Salamanca', url: null
-    }))
-  } catch {
-    return []
-  }
+function festivalDocs() {
+  return require('../../helpers/fiestasLocales').todas().map(f => ({
+    ine: f.cod_ine, town: f.municipality_name, kind: 'fiestas', title: `Fiestas de ${f.municipality_name}`,
+    text: `Fiestas locales de ${f.municipality_name}${f.año ? ` en ${f.año}` : ''}: ${f.texto}.${f.nota ? ` ${f.nota}` : ''}`,
+    source: f.fuente, url: null
+  }))
 }
 
 async function build() {
@@ -90,7 +79,7 @@ async function build() {
   const insert = (d) => stmt.run({ url: null, ...d })
   const towns = fs.existsSync(DATA) ? Object.values(JSON.parse(fs.readFileSync(DATA, 'utf8')).towns || {}) : []
   next.transaction(() => { for (const t of towns) addTownDocs(insert, t) })()
-  const fiestas = await festivalDocs()
+  const fiestas = festivalDocs()
   next.transaction(() => { for (const d of fiestas) insert(d) })()
   const productores = tierraSaborDocs()
   next.transaction(() => { for (const d of productores) insert(d) })()

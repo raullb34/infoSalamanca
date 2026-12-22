@@ -353,30 +353,6 @@ municipalInfoSchema.methods.getCurrentFestivalPosters = function(year = new Date
   return posters;
 };
 
-// Instance method to get upcoming festivals
-municipalInfoSchema.methods.getUpcomingFestivals = function() {
-  const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const currentDay = now.getDate();
-  
-  return this.patron_festivals?.filter(festival => {
-    if (!festival.celebration_dates?.start_date) return false;
-    
-    const [month, day] = festival.celebration_dates.start_date.split('-').map(Number);
-    
-    if (month > currentMonth) return true;
-    if (month === currentMonth && day >= currentDay) return true;
-    
-    return false;
-  }).sort((a, b) => {
-    const [aMonth, aDay] = a.celebration_dates.start_date.split('-').map(Number);
-    const [bMonth, bDay] = b.celebration_dates.start_date.split('-').map(Number);
-    
-    if (aMonth !== bMonth) return aMonth - bMonth;
-    return aDay - bDay;
-  }) || [];
-};
-
 // Static method to find municipalities by festival
 municipalInfoSchema.statics.findByFestival = function(festivalName) {
   return this.find({

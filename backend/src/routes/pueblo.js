@@ -11,7 +11,7 @@ const MUNICIPIOS = require('../data/municipios-salamanca.json').municipios
 const HISTORIA = require('../data/town-history.json').towns
 const DIPUTACION = require('../data/fiestas-diputacion.json').towns
 const AYUNTAMIENTOS = require('../data/ayuntamientos-web.json')
-const { fiestasDe, dias, diasCortos, FUENTE: FUENTE_FIESTAS, ULTIMO_AÑO } = require('../helpers/fiestasLocales')
+const { fiestasDe, dias, diasCortos, resumen, FUENTE: FUENTE_FIESTAS, ULTIMO_AÑO } = require('../helpers/fiestasLocales')
 const { esc, miles, cercanos, enumera, unicos, datosDe, fraseCenso, datosDelFrontend, NOMBRE } = require('./pagina').comun
 const { baseUrl, anuncios } = require('./sitio')._test
 
@@ -93,6 +93,10 @@ function fiestasHtml(m, años, hoy) {
       `${uno ? (pasado ? 'fue' : 'es') : (pasado ? 'fueron' : 'son')} el ${dias(u.dias).replace(' y ', ' y el ')}` +
       `${nombres.length ? `: ${esc(enumera(nombres))}` : ''}.` +
       `${u.año < ULTIMO_AÑO ? ` Los de ${ULTIMO_AÑO} no están en los datos de la Junta.` : ''}</p>`)
+    const r = resumen(m.ine, hoy.toISOString().slice(0, 10))
+    if (r.proxima && pasado) {
+      partes.push(`<p>La próxima ${r.proxima.confirmada ? 'es' : 'sería'} el <strong>${r.proxima.texto} de ${r.proxima.fecha.slice(0, 4)}</strong>. ${r.nota ? esc(r.nota) : ''}</p>`)
+    } else if (pasado && r.nota && u.año === ULTIMO_AÑO) partes.push(`<p>${esc(r.nota)}</p>`)
     if (años.length > 1) {
       const clave = (a) => a.dias.map(d => `${d.mes}-${d.dia}`).join()
       const fijas = años.every(a => clave(a) === clave(años[0]))

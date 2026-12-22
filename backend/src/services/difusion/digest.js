@@ -1,14 +1,14 @@
 // Resumen de la semana para la difusión (canal de WhatsApp y newsletter): lo que hay en la provincia entre dos
 // fechas, ya con los datos que la web tiene (no pide nada nuevo a fuera):
 //   - Espectáculos (Junta, Diputación y Turismo de Salamanca): services/espectaculos
-//   - Fiestas locales: /api/towns/all-festivals
+//   - Fiestas locales publicadas por la Junta: helpers/fiestasLocales
 //   - Ciencia: eventos (Salamanca Tech, Convention Bureau…) y noticias de la USAL: services/agendas
 //   - El tiempo previsto en Salamanca: /api/v1/weather
 // Cada elemento lleva un id estable para que en el panel se pueda elegir qué entra.
 const axios = require('axios')
 const espectaculos = require('../espectaculos')
 const agendas = require('../agendas')
-const { nextFestival } = require('../rag/dates')
+const fiestasLocales = require('../../helpers/fiestasLocales')
 
 const SELF = `http://127.0.0.1:${process.env.PORT || 4000}/api`
 const TZ = 'Europe/Madrid'
@@ -58,23 +58,13 @@ async function shows(desde, hasta) {
 }
 
 async function fiestas(desde, hasta) {
-  const { data } = await axios.get(`${SELF}/towns/all-festivals`, { timeout: 20000 }).catch(() => ({ data: [] }))
-  const all = Array.isArray(data) ? data : data?.data || []
-  const from = new Date(`${desde}T00:00:00`)
-  const out = []
-  for (const f of all) {
-    const next = nextFestival(f.celebration_dates, from)
-    if (!next) continue
-    const day = `${next.date.getFullYear()}-${String(next.date.getMonth() + 1).padStart(2, '0')}-${String(next.date.getDate()).padStart(2, '0')}`
-    if (day > hasta) continue
-    out.push({
-      id: `fiestas:${f.cod_ine}-${day}`,
-      titulo: `${f.festival_name && !/^fiestas? patronales$/i.test(f.festival_name) ? f.festival_name : 'Fiesta local'} de ${f.municipality_name}`,
-      fecha: day, hasta: null, empezado: false, hora: null, lugar: null,
-      pueblo: f.municipality_name, ine: String(f.cod_ine), precio: null,
-      enlace: townLink(f.cod_ine), fuente: 'Diputación de Salamanca'
-    })
-  }
+  const out = fiestasLocales.confirmadas(desde, hasta).map(f => ({
+    id: `fiestas:${f.ine}-${f.fecha}`,
+    titulo: `${f.nombre && !/^fiestas? patronales$/i.test(f.nombre) ? f.nombre : 'Fiesta local'} de ${f.pueblo}`,
+    fecha: f.fecha, hasta: null, empezado: false, hora: null, lugar: null,
+    pueblo: f.pueblo, ine: f.ine, precio: null,
+    enlace: townLink(f.ine), fuente: 'Junta de Castilla y León'
+  }))
   // Y las matanzas del circuito de la Diputación de esa semana
   for (const e of require('../matanzas').events()) {
     if (overlaps(e, desde, hasta)) out.push(eventItem(e, 'fiestas', desde))

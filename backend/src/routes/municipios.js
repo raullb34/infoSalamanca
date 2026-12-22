@@ -388,6 +388,7 @@ router.get('/:townId/pois', async (req, res) => {
 // Lee de Mongo (townHistory, cargada con scripts/build-town-history.js --load); si no hay base de datos,
 // de src/data/town-history.json; y si tampoco, de src/data/historia.json (solo Wikipedia).
 const TownHistory = require('../models/townHistory');
+const fiestasLocales = require('../helpers/fiestasLocales');
 const mongoose = require('mongoose');
 const loadJson = (file) => {
   const p = path.resolve(__dirname, '../data', file);
@@ -1069,50 +1070,13 @@ router.get('/:townId/municipal-info', async (req, res) => {
   }
 });
 
-// GET /api/towns/:townId/festivals - Obtener fiestas del municipio
-router.get('/:townId/festivals', async (req, res) => {
-  const { townId } = req.params;
-  const cacheKey = `festivals-${townId}`;
-  
-  console.log(`🎉 Solicitando fiestas para ${townId}`);
-  
-  const cached = cache.get(cacheKey);
-  if (cached) {
-    return res.json(cached);
-  }
-
-  try {
-    const info = await municipalInfoService.getMunicipalInfo(townId);
-    
-    if (!info) {
-      return res.json({
-        success: true,
-        count: 0,
-        data: []
-      });
-    }
-    
-    // Convert Mongoose subdocuments to plain objects
-    const festivals = info.patron_festivals?.map(f => f.toObject ? f.toObject() : f) || [];
-    
-    const response = {
-      success: true,
-      count: festivals.length,
-      data: festivals,
-      municipality_name: info.municipality_name
-    };
-    
-    cache.set(cacheKey, response, 3600);
-    res.json(response);
-    
-  } catch (error) {
-    console.error(`❌ Error obteniendo fiestas:`, error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Error obteniendo fiestas', 
-      details: error.message
-    });
-  }
+// Fiestas locales: de los datos de la Junta, por años (helpers/fiestasLocales.js). No salen de patron_festivals de la base
+// de datos: son las fechas de la Diputación, que eran las de 2025 sin decirlo.
+// GET /api/towns/:townId/festivals → data: [{ municipality_name, cod_ine, año, texto, nombres, proxima, nota, fuente }]
+router.get('/:townId/festivals', (req, res) => {
+  const ine = String(req.params.townId).split('_')[0];
+  const data = fiestasLocales.todas().filter(f => f.cod_ine === ine);
+  res.set('Cache-Control', 'public, max-age=3600').json({ success: true, count: data.length, data });
 });
 
 // GET /api/towns/:townId/festivals/posters - Obtener carteles de fiestas
@@ -1239,78 +1203,18 @@ router.delete('/:townId/festivals/:festivalName/posters/:year', requireAdmin, as
   }
 });
 
-// GET /api/towns/upcoming-festivals - Obtener próximas fiestas de todos los municipios
-router.get('/upcoming-festivals', async (req, res) => {
-  const { limit = 10 } = req.query;
-  const cacheKey = `upcoming-festivals-${limit}`;
-  
-  console.log(`📅 Solicitando próximas ${limit} fiestas`);
-  
-  const cached = cache.get(cacheKey);
-  if (cached) {
-    return res.json(cached);
-  }
-
-  try {
-    const festivals = await municipalInfoService.getUpcomingFestivals(parseInt(limit));
-    
-    const response = {
-      success: true,
-      count: festivals.length,
-      data: festivals,
-      timestamp: new Date().toISOString()
-    };
-    
-    // Caché por 6 horas
-    cache.set(cacheKey, response, 21600);
-    res.json(response);
-    
-  } catch (error) {
-    console.error(`❌ Error obteniendo próximas fiestas:`, error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Error obteniendo próximas fiestas', 
-      details: error.message
-    });
-  }
+// GET /api/towns/upcoming-festivals?limit=10 - Las próximas, confirmadas o previstas (proxima.confirmada)
+router.get('/upcoming-festivals', (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 400);
+  const data = fiestasLocales.todas().filter(f => f.proxima)
+    .sort((a, b) => a.proxima.fecha.localeCompare(b.proxima.fecha)).slice(0, limit);
+  res.set('Cache-Control', 'public, max-age=3600').json({ success: true, count: data.length, data, timestamp: new Date().toISOString() });
 });
 
-// GET /api/towns/all-festivals - Obtener todas las fiestas patronales con datos de municipios
-router.get('/all-festivals', async (req, res) => {
-  const cacheKey = 'all-festivals';
-  
-  console.log('🎉 Solicitando todas las fiestas patronales');
-  
-  const cached = cache.get(cacheKey);
-  if (cached) {
-    console.log('📦 Devolviendo todas las fiestas desde caché');
-    return res.json(cached);
-  }
-
-  try {
-    const allFestivals = await municipalInfoService.getAllFestivalsWithDaysUntil();
-    
-    const response = {
-      success: true,
-      count: allFestivals.length,
-      data: allFestivals,
-      timestamp: new Date().toISOString()
-    };
-    
-    // Caché por 1 hora
-    cache.set(cacheKey, response, 3600);
-    
-    console.log(`✅ Devolviendo ${allFestivals.length} municipios con fiestas`);
-    res.json(response);
-    
-  } catch (error) {
-    console.error('❌ Error obteniendo todas las fiestas:', error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Error obteniendo todas las fiestas patronales', 
-      details: error.message
-    });
-  }
+// GET /api/towns/all-festivals - Las de todos los pueblos
+router.get('/all-festivals', (req, res) => {
+  const data = fiestasLocales.todas();
+  res.set('Cache-Control', 'public, max-age=3600').json({ success: true, count: data.length, data, timestamp: new Date().toISOString() });
 });
 
 // PUT /api/towns/:townId/contact - Actualizar información de contacto
