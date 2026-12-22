@@ -47,10 +47,10 @@ app.get('/api/health', (req, res) => {
 });
 
 // Nada de /api/ debe salir en Google (el JSON que pinta las fichas sigue pudiéndose rastrear: robots.txt lo permite).
-// Salvo lo que nginx sirve fuera de /api/: la portada y las fichas («/»), /pueblo/…, /sitemap.xml y /robots.txt.
-const SERVIDO_FUERA_DE_API = new Set(['/sitio/pagina', '/sitio/sitemap.xml', '/sitio/robots.txt']);
+// Salvo lo que nginx sirve fuera de /api/: la portada, las páginas de lectura… (routes/sitio.js, servidoFueraDeApi)
+const { servidoFueraDeApi } = require('./routes/sitio');
 app.use('/api', (req, res, next) => {
-  if (!SERVIDO_FUERA_DE_API.has(req.path) && !req.path.startsWith('/sitio/pueblo/')) res.set('X-Robots-Tag', 'noindex');
+  if (!servidoFueraDeApi(req.path)) res.set('X-Robots-Tag', 'noindex');
   next();
 });
 

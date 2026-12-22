@@ -91,3 +91,16 @@ test('las rutas: tipo, caché y dominio de PUBLIC_URL', async () => {
     server.close()
   }
 })
+
+test('todo lo del sitemap se puede indexar; el resto de /api/, no', () => {
+  const { servidoFueraDeApi } = require('../../src/routes/sitio')
+  const rutas = cheerio.load(sitemapXml(BASE), { xmlMode: true })('loc').map((i, e) => new URL(cheerio.load(e).text()).pathname).get()
+  // La portada sale de /api/sitio/pagina y la privacidad es un fichero del frontend
+  for (const r of rutas.filter(r => r !== '/' && r !== '/privacidad.html')) assert.ok(servidoFueraDeApi(`/sitio${r}`), r)
+  for (const r of ['/sitio/pagina', '/sitio/sitemap.xml', '/sitio/robots.txt']) assert.ok(servidoFueraDeApi(r), r)
+  for (const r of ['/sitio', '/sitio/texto', '/sitio/ads.txt', '/towns/all-festivals', '/posters/x']) assert.ok(!servidoFueraDeApi(r), r)
+  // Y nginx las pide todas
+  const nginx = require('fs').readFileSync(require('path').join(__dirname, '../../../nginx.conf'), 'utf8')
+  const lectura = new RegExp(nginx.match(/location ~ (\^\/\(pueblo\S+)/)[1])
+  for (const r of rutas.filter(r => r !== '/' && r !== '/privacidad.html')) assert.match(r, lectura)
+})
