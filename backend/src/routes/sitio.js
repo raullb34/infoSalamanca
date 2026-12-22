@@ -58,11 +58,11 @@ function robotsTxt(base) {
 }
 
 // Las que agrupan pueblos (routes/grupos.js)
-const GRUPOS = ['/pueblos', ...CON_PAGINA.map(c => c.url), '/fiestas', ...MESES.map(m => `/fiestas/${m}`)]
+const GRUPOS = ['/pueblos', ...CON_PAGINA.map(c => c.url), '/fiestas', ...MESES.map(m => `/fiestas/${m}`), '/quienes-somos']
 
 // Lo que nginx sirve fuera de /api/ (su ruta sin /api): lo único que puede salir en Google. app.js pone noindex al resto.
 // Las mismas rutas que en nginx.conf
-const servidoFueraDeApi = (ruta) => /^\/sitio\/(pagina|sitemap\.xml|robots\.txt|pueblos|(pueblo|comarca|fiestas)(\/.*)?)$/.test(ruta)
+const servidoFueraDeApi = (ruta) => /^\/sitio\/(pagina|sitemap\.xml|robots\.txt|pueblos|quienes-somos|(pueblo|comarca|fiestas)(\/.*)?)$/.test(ruta)
 
 const xmlEscape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 

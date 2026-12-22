@@ -11,6 +11,7 @@
       <button type="button" @click="subir">Volver al mapa</button>
       <a href="/pueblos">Pueblos por comarcas</a>
       <a href="/fiestas">Fiestas mes a mes</a>
+      <a href="/quienes-somos">Quiénes somos</a>
       <a href="/privacidad.html">Privacidad y contacto</a>
     </p>
   </section>

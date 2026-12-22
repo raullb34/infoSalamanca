@@ -3,7 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert')
 const express = require('express')
 const cheerio = require('cheerio')
-const { createRouter, _test: { paginaPueblos, paginaComarca, paginaMes, paginaFiestas, censoDe } } = require('../../src/routes/grupos')
+const { createRouter, _test: { paginaPueblos, paginaComarca, paginaMes, paginaFiestas, paginaQuienes, censoDe } } = require('../../src/routes/grupos')
 const { GRUPOS } = require('../../src/routes/sitio')._test
 const { COMARCAS, CON_PAGINA, comarcaDe } = require('../../src/helpers/comarcas')
 const { MESES, ULTIMO_AÑO, confirmadas } = require('../../src/helpers/fiestasLocales')
@@ -17,7 +17,8 @@ const todas = () => [
   ['/pueblos', paginaPueblos({ base })],
   ...CON_PAGINA.map(c => [c.url, paginaComarca(c, { base, datos })]),
   ['/fiestas', paginaFiestas({ base, hoy })],
-  ...MESES.map((m, i) => [`/fiestas/${m}`, paginaMes(i, { base, hoy })])
+  ...MESES.map((m, i) => [`/fiestas/${m}`, paginaMes(i, { base, hoy })]),
+  ['/quienes-somos', paginaQuienes({ base })]
 ]
 
 test('las comarcas del backend son las del mapa, y cada pueblo está en una', () => {
@@ -52,7 +53,7 @@ test('todas las páginas: título y descripción propios, canónica, un h1, sin 
     $('a[href^="#"]').each((i, a) => assert.ok($($(a).attr('href')).length, `${url}: ${$(a).attr('href')}`))
     $('main a[href^="/"]').each((i, a) => {
       const h = $(a).attr('href')
-      assert.ok(h === '/' || SLUGS.has(h) || GRUPOS.includes(h), `${url} enlaza a ${h}`)
+      assert.ok(h === '/' || h === '/privacidad.html' || SLUGS.has(h) || GRUPOS.includes(h), `${url} enlaza a ${h}`)
     })
   }
   assert.strictEqual(titulos.size, paginas.length)
@@ -87,13 +88,21 @@ test('un mes: todas sus fiestas con el año, y lo previsto del siguiente bien se
   }
 })
 
+test('quiénes somos: firma infoSalamanca, sin correo; el canal solo si está en el .env', () => {
+  const html = paginaQuienes({ base, canal: 'https://whatsapp.com/channel/x' })
+  assert.match(html, /canal de WhatsApp/)
+  assert.match(html, /href="\/privacidad\.html"/)
+  assert.doesNotMatch(html, /mailto:|@gmail|Responsable:/)
+  assert.doesNotMatch(paginaQuienes({ base }), /canal de WhatsApp/)
+})
+
 test('las rutas: 200, 301 con mayúsculas o tildes, y 404 sin indexar', async () => {
   const app = express()
   app.use('/api', createRouter({ env: { PUBLIC_URL: base }, fetchImpl: async () => { throw new Error('sin frontend') } }))
   const server = app.listen(0)
   const pedir = (r) => fetch(`http://127.0.0.1:${server.address().port}/api/sitio${r}`, { redirect: 'manual' })
   try {
-    for (const u of ['/pueblos', '/comarca/la-armuna', '/fiestas', '/fiestas/enero']) assert.strictEqual((await pedir(u)).status, 200, u)
+    for (const u of ['/pueblos', '/comarca/la-armuna', '/fiestas', '/fiestas/enero', '/quienes-somos']) assert.strictEqual((await pedir(u)).status, 200, u)
     for (const [u, a] of [['/fiestas/Agosto', '/fiestas/agosto'], ['/comarca/La-Armu%C3%B1a', '/comarca/la-armuna'], ['/comarca/socampana', '/pueblo/ciudad-rodrigo']]) {
       const r = await pedir(u)
       assert.deepStrictEqual([r.status, r.headers.get('location')], [301, a])

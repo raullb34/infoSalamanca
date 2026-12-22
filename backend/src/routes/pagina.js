@@ -227,7 +227,7 @@ function textoPortada(municipios, hoy = fiestas.hoyMadrid()) {
 const portadaHtml = (municipios) => `<main style="${ESTILO}"><div id="portada">${textoPortada(municipios)}</div>${PIE}</main>`
 
 // Enlaces fijos al pie: el tiempo y la privacidad (quién es el responsable, el contacto y los anuncios)
-const PIE = '<p><a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
+const PIE = '<p><a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/quienes-somos">Quiénes somos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
 const NOMBRE = 'infoSalamanca'
 
 const DESC_PORTADA = 'Mapa interactivo de los pueblos de Salamanca: el tiempo, la agenda de eventos, los carteles de las fiestas y la información de cada municipio.'

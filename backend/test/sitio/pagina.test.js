@@ -100,7 +100,7 @@ test('portada: texto propio con las próximas fiestas, las comarcas y las rutas;
   assert.doesNotMatch(t, /undefined|null|NaN|\.\.|: \./)
   const existen = new Set([...GRUPOS, ...MUNICIPIOS.map(m => `/pueblo/${m.slug}`)])
   $('a').each((i, a) => assert.ok(existen.has($(a).attr('href')), $(a).attr('href')))
-  for (const u of GRUPOS) assert.ok($(`a[href="${u}"]`).length, `falta ${u}`)
+  for (const u of GRUPOS.filter(u => u !== '/quienes-somos')) assert.ok($(`a[href="${u}"]`).length, `falta ${u}`)
 })
 
 test('portada: canónica a /, descripción y un enlace a cada uno de los 362 pueblos', () => {

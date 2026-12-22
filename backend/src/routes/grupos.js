@@ -2,6 +2,7 @@
 //   /pueblos              los 362 pueblos, por comarcas
 //   /comarca/:slug        una comarca: sus pueblos, su población, qué ver, rutas, productores y comarcas vecinas
 //   /fiestas              las próximas y el resumen de los doce meses
+//   /quienes-somos        qué es la web, de dónde salen los datos, cómo corregirlos y el contacto
 //   /fiestas/:mes         las fiestas locales de un mes, día a día (y las matanzas, en invierno)
 // Todo sale de cruzar los datos de los pueblos; las fechas, siempre con su año (helpers/fiestasLocales.js).
 const express = require('express')
@@ -285,6 +286,52 @@ function paginaFiestas({ base, hoy = fiestas.hoyMadrid() }) {
   })
 }
 
+// ---------- Quiénes somos ----------
+
+// Firma infoSalamanca, sin nombres ni correo: el responsable legal y el contacto están en /privacidad.html
+function paginaQuienes({ base, canal = null }) {
+  const total = MUNICIPIOS.length
+  const conFiestas = fiestas.todas().length
+  return pagina({
+    base,
+    ruta: '/quienes-somos',
+    titulo: 'Quiénes somos: qué es infoSalamanca y de dónde salen sus datos',
+    desc: 'infoSalamanca reúne la información pública de los 362 pueblos de Salamanca. Qué hay en la web, de dónde sale cada dato, cómo corregirlo y cómo contactar.',
+    pasos: [['Quiénes somos', '/quienes-somos']],
+    tipo: 'AboutPage',
+    cuerpo: '<h1 class="sola">Quiénes somos</h1>' +
+      `<p>infoSalamanca es una web sobre los ${total} pueblos de la provincia de Salamanca. Reúne información pública que está repartida por muchos sitios ` +
+      'y la ordena por pueblos, para que saber cuándo son las fiestas de uno o qué hay que ver en él no lleve media tarde.</p>' +
+      '<p>No es una web oficial: no es de la Diputación, ni de la Junta, ni de ningún ayuntamiento. Para un trámite o un dato con valor legal hay que ir a la fuente, y por eso la citamos.</p>' +
+      '<section id="que-hay"><h2>Qué hay en la web</h2><ul>' +
+      '<li><strong><a href="/">El mapa</a></strong>: la ficha de cada pueblo, el tiempo, la agenda cultural, los carteles de las fiestas y las rutas.</li>' +
+      '<li><strong><a href="/pueblos">Una página por pueblo</a></strong>: fiestas, qué ver, historia, población desde 1842 y pueblos cercanos.</li>' +
+      `<li><strong><a href="/fiestas">El calendario de fiestas</a></strong>, mes a mes. Tenemos fechas de ${conFiestas} de los ${total} pueblos.</li>` +
+      (canal ? `<li><strong>La agenda de la semana</strong>, por correo y en el ${enlace(canal, 'canal de WhatsApp')}.</li>` : '') +
+      '</ul></section>' +
+      '<section id="datos"><h2>De dónde salen los datos</h2>' + tabla(['Qué', 'Fuente'], [
+        ['Fiestas locales', enlace(FUENTE.url, 'Junta de Castilla y León')],
+        ['Monumentos', enlace('https://analisis.datosabiertos.jcyl.es/explore/dataset/relacion-monumentos/', 'Junta de Castilla y León')],
+        ['Productores', 'Tierra de Sabor, Junta de Castilla y León'],
+        ['Censos desde 1842', enlace('https://www.ine.es/intercensal/', 'INE')],
+        ['El tiempo', 'AEMET, InfoRiego, Meteoclimatic y Open-Meteo'],
+        ['Agenda cultural', 'Junta de Castilla y León, Diputación y Turismo de Salamanca'],
+        ['Historia', 'Extractos de Wikipedia, con enlace al artículo']
+      ]) + '</section>' +
+      '<section id="como"><h2>Cómo trabajamos</h2>' +
+      '<p>El texto de las páginas de los pueblos se compone a partir de esos datos, con el mismo esquema para todos. Si de un pueblo no hay un dato, ese apartado no sale: preferimos un hueco a rellenarlo.</p>' +
+      '<p>Las fiestas llevan siempre su año, porque muchos pueblos cambian de día. Cuando el calendario del año siguiente no está publicado, solo damos como «prevista» una fecha que se ha repetido los años anteriores, y lo decimos.</p>' +
+      '<p>El asistente del mapa (la rana) redacta sus respuestas con inteligencia artificial a partir de los datos de la web. Puede equivocarse: si la fecha o el horario importan, compruébalos en la ficha del pueblo o en el ayuntamiento.</p></section>' +
+      '<section id="corregir"><h2>Si algo está mal</h2>' +
+      '<p>Dínoslo, sobre todo si es tu pueblo. En la ficha de cada uno, en el mapa, puedes proponer un cambio o mandar el cartel de las fiestas. Lo revisamos a mano antes de publicarlo. ' +
+      'Para cualquier otra cosa, el correo de contacto está en <a href="/privacidad.html">Privacidad y contacto</a>.</p></section>' +
+      '<section id="dinero"><h2>Cómo se paga</h2>' +
+      '<p>Consultar la web es gratis y no hace falta registrarse. Para pagar el dominio y el servidor, las páginas de los pueblos pueden llevar un anuncio de Google, siempre marcado como «Publicidad». ' +
+      'Los productores que aparecen están ahí porque tienen la marca Tierra de Sabor, no porque paguen.</p>' +
+      '<p>Quién es el responsable de los datos personales y qué guardamos está en <a href="/privacidad.html">Privacidad</a>.</p></section>'
+  })
+}
+
 // ---------- Rutas ----------
 
 function createRouter({ env = process.env, fetchImpl } = {}) {
@@ -297,6 +344,9 @@ function createRouter({ env = process.env, fetchImpl } = {}) {
   }))
 
   router.get('/sitio/pueblos', (req, res) => enviar(res, paginaPueblos({ base: baseUrl(env, req) })))
+  router.get('/sitio/quienes-somos', (req, res) => enviar(res, paginaQuienes({
+    base: baseUrl(env, req), canal: httpUrl(String(env.WHATSAPP_CHANNEL_URL || '').trim())
+  })))
   router.get('/sitio/comarca', (req, res) => res.redirect(302, '/pueblos'))
   router.get('/sitio/comarca/:slug', async (req, res) => {
     const c = COMARCAS.find(x => x.slug === plano(req.params.slug))
@@ -317,4 +367,4 @@ function createRouter({ env = process.env, fetchImpl } = {}) {
 
 module.exports = createRouter()
 module.exports.createRouter = createRouter
-module.exports._test = { paginaPueblos, paginaComarca, paginaMes, paginaFiestas, censoDe }
+module.exports._test = { paginaPueblos, paginaComarca, paginaMes, paginaFiestas, paginaQuienes, censoDe }

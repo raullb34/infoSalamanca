@@ -133,7 +133,7 @@ function documento({ titulo, desc, canonica, base, ld, robots, cuerpo }) {
     '<meta name="twitter:card" content="summary"><link rel="icon" href="/favicon.ico">' +
     (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '') +
     `<style>${CSS}</style></head><body><header><a href="/">‹ ${NOMBRE}</a></header>${cuerpo}` +
-    '<footer><a href="/">Mapa de los pueblos de Salamanca</a> · <a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/privacidad.html">Privacidad y contacto</a></footer></body></html>'
+    '<footer><a href="/">Mapa de los pueblos de Salamanca</a> · <a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/quienes-somos">Quiénes somos</a> · <a href="/privacidad.html">Privacidad y contacto</a></footer></body></html>'
 }
 
 // Datos estructurados del camino hasta la página: [['Comarcas', '/pueblos'], ['La Alberca', '/pueblo/la-alberca']]
