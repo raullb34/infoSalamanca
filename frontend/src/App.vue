@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :class="{ 'con-portada': conPortada, leyendo: conPortada && leyendoPortada }">
 
     <!-- Barra superior: panel, marca, buscador, vista 2D/3D y tema -->
     <header class="app-topbar">
@@ -99,6 +99,9 @@
     />
     <MapControls @zoomIn="mapZoom('zoomIn')" @zoomOut="mapZoom('zoomOut')" @reset="mapZoom('resetView')" @startTour="id => startTour(id, { force: true })" />
 
+    <!-- El texto de la portada, debajo del mapa -->
+    <PortadaTexto :visible="mapaEnReposo" @listo="v => (portadaLista = v)" @leyendo="v => (leyendoPortada = v)" />
+
     <!-- Tooltip -->
     <Tooltip 
       :visible="tooltip.visible"
@@ -192,7 +195,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted, computed, watch, defineAsyncComponent } from 'vue'
+import { ref, reactive, inject, onMounted, computed, watch, defineAsyncComponent } from 'vue'
 import { apiService } from './services/apiService'
 import { useTownStore } from './store/townStore'
 import { useTheme } from './composables/useTheme'
@@ -222,8 +225,9 @@ const PostersGallery = defineAsyncComponent(() => import('./components/PostersGa
 const EmblemQuiz = defineAsyncComponent(() => import('./components/EmblemQuiz.vue'))
 import { loadPoblacion } from './utils/poblacion'
 import MapControls from './components/MapControls.vue'
+import PortadaTexto from './components/PortadaTexto.vue'
 import ProductTour from './components/tour/ProductTour.vue'
-import { provideTourContext, startTour, tourDone, tourActive } from './tour/tour'
+import { provideTourContext, startTour, tourDone, tourActive, tourState } from './tour/tour'
 import './tour/tours'
 import { weatherApi, TEMP_BINS } from './utils/weather'
 import { scienceEvents } from './utils/ciencia'
@@ -261,6 +265,7 @@ export default {
     RelieveMap,
     CategoryBar,
     MapControls,
+    PortadaTexto,
     WeatherDialog,
     StationDialog
   },
@@ -1279,6 +1284,15 @@ export default {
     // Panel izquierdo (filtros, rutas, agenda...): se abre con ☰ o al activar un filtro
     const leftPanelOpen = computed(() => !!filterSidebarRef.value?.isExpanded)
     const toggleLeftPanel = () => filterSidebarRef.value?.toggleSidebar()
+    // El texto de la portada sale bajo el mapa mientras no se está usando: con un pueblo, un filtro o un recorrido
+    // abiertos, el mapa ocupa toda la pantalla
+    const portadaLista = ref(Boolean(inject('textoPortada', ''))) // desde el primer pintado: que el mapa no cambie de alto al cargar
+    const leyendoPortada = ref(false)
+    const mapaEnReposo = computed(() => !townSidebar.isOpen && !showHistoryTimeline.value &&
+      !tourState.tour && !Object.values(eventFilters).some(Boolean))
+    const conPortada = computed(() => mapaEnReposo.value && portadaLista.value)
+    // Si se abre un pueblo o un filtro mientras se lee (desde el buscador o el panel), de vuelta al mapa
+    watch(conPortada, (v) => { if (!v) window.scrollTo({ top: 0, behavior: 'instant' }) }, { flush: 'post' })
     const openLeftPanel = () => { if (!leftPanelOpen.value) toggleLeftPanel() }
 
     // Nº de resultados del filtro activo, para "Ver lista (N)"
@@ -1473,6 +1487,10 @@ export default {
       relieveMounted,
       setMapMode,
       leftPanelOpen,
+      mapaEnReposo,
+      conPortada,
+      portadaLista,
+      leyendoPortada,
       toggleLeftPanel,
       openLeftPanel,
       activeResultCount,
@@ -1554,12 +1572,13 @@ export default {
   z-index: 1000;
 }
 
- #app {
+#app {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
-  height: 100vh;
+  overflow-x: clip; /* no «hidden»: haría de #app una caja con su propio scroll, y el que baja es el documento */
+  min-height: 100vh;
+  display: flow-root; /* que el margen del mapa (la barra superior) no se salga y deje scroll de más */
   background: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;

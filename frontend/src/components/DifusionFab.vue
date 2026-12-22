@@ -97,7 +97,7 @@ export default {
 .dfab-btn {
   position: fixed;
   right: 17px;
-  bottom: 276px; /* encima de la rana (204 px + 60 + margen) */
+  bottom: calc(276px + var(--bajo-mapa, 0px)); /* encima de la rana (204 px + 60 + margen) */
   z-index: 950;
   display: grid;
   place-items: center;

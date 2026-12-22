@@ -202,6 +202,16 @@ apiService.getTownTexto = async function(townId) {
   }
 }
 
+// El texto de la portada, cuando no venía ya en la página (se entró por una ficha o por ?carteles)
+apiService.getPortadaTexto = async function() {
+  try {
+    const response = await api.get('/sitio/texto', { params: { portada: 1 } })
+    return response.data?.html || ''
+  } catch (error) {
+    return ''
+  }
+}
+
 // Lonja de Salamanca: productos con su último precio, y el histórico de hasta 4 con su análisis
 apiService.getLonjaProducts = async function() {
   try {

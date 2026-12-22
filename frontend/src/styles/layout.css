@@ -15,6 +15,13 @@
   --topbar-h: 56px;
   --left-panel-w: 320px;
   --right-panel-w: 370px;
+  --asoma-h: 52px; /* la franja del texto de la portada que asoma bajo el mapa */
+  --bajo-mapa: 0px; /* lo que suben los botones flotantes para no taparla */
+  --enlace-texto: #2e7d32;
+}
+
+[data-theme="dark"] {
+  --enlace-texto: #7fc783;
 }
 
 @media (max-width: 767px) {
@@ -51,6 +58,40 @@
   #app:has(#sidebar.open) .relieve-container {
     height: calc(38vh - var(--topbar-h)) !important;
   }
+}
+
+/* ---------- Texto de la portada, bajo el mapa (PortadaTexto.vue) ---------- */
+#app.con-portada {
+  --bajo-mapa: var(--asoma-h);
+}
+
+#app.con-portada #map-container,
+#app.con-portada .relieve-container {
+  height: calc(100vh - var(--topbar-h) - var(--asoma-h)) !important;
+  height: calc(100svh - var(--topbar-h) - var(--asoma-h)) !important;
+}
+
+@media (min-width: 768px) {
+  #app:has(#filter-sidebar.expanded) .portada {
+    margin-left: var(--left-panel-w);
+  }
+}
+
+/* Leyendo: fuera lo que va fijo sobre el mapa, que taparía el texto */
+#app .category-bar,
+#app .map-controls,
+#app .asistente-fab,
+#app .dfab-btn {
+  transition: opacity 0.2s ease, visibility 0.2s, transform 0.2s ease, left 0.35s ease, right 0.35s ease, bottom 0.35s ease;
+}
+
+#app.leyendo .category-bar,
+#app.leyendo .map-controls,
+#app.leyendo .asistente-fab,
+#app.leyendo .dfab-btn,
+#app.leyendo .dfab-hint {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* ---------- Paneles: empiezan bajo la barra superior ---------- */

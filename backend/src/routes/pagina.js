@@ -1,8 +1,8 @@
 // La portada y las fichas (/?pueblo=37001) para los buscadores. El index.html de Vue es el mismo para todas y
 // llega vacío (<div id="app"></div>): Google veía 362 páginas con el mismo título y sin texto.
-//   GET /api/sitio/pagina             → la portada: canónica, descripción y la lista de todos los pueblos
+//   GET /api/sitio/pagina             → la portada: canónica, descripción y su texto (textoPortada)
 //   GET /api/sitio/pagina?pueblo=…    → la ficha: su título, su descripción, su canónica, un párrafo y los pueblos cercanos
-// Lo que va dentro de #app lo sustituye Vue al montar la página: quien tiene JavaScript ve la web de siempre.
+// Lo que va dentro de #app lo sustituye Vue al montar la página; el texto de la portada y el de la ficha los vuelve a poner.
 // nginx sirve aquí «location = /»; si el backend no responde, sirve el index.html tal cual.
 // El index.html se pide al contenedor del frontend (FRONTEND_INTERNAL_URL) y se guarda un minuto.
 //
@@ -19,7 +19,9 @@ const HISTORIA = require('../data/town-history.json').towns
 const RUTAS = require('../data/rutas-culturales.json').rutas
 const TIERRA_SABOR = require('../data/tierra-sabor.json').empresas
 const AYUNTAMIENTOS = require('../data/ayuntamientos-web.json')
-const { fiestasDe, dias } = require('../helpers/fiestasLocales')
+const fiestas = require('../helpers/fiestasLocales')
+const { COMARCAS } = require('../helpers/comarcas')
+const { fiestasDe, dias } = fiestas
 const { baseUrl } = require('./sitio')._test
 
 const CERCANOS = 8
@@ -169,18 +171,60 @@ function fichaHtml(m, municipios, extra) {
     '</main>'
 }
 
-function portadaHtml(municipios) {
-  const lista = [...municipios]
-    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
-    .map(m => `<li><a href="/pueblo/${m.slug}">${esc(m.name)}</a></li>`).join('')
-  return `<main style="${ESTILO}">` +
-    '<h1>Mapa interactivo de los pueblos de Salamanca</h1>' +
-    `<p>Los ${municipios.length} municipios de la provincia de Salamanca en un mapa: el tiempo, la agenda de eventos, ` +
-    'los carteles de las fiestas y la información de cada pueblo.</p>' +
-    `<h2>Pueblos</h2><ul>${lista}</ul>` +
-    PIE +
-    '</main>'
+// El texto de la portada. Lo sirve el servidor y lo conserva la web: main.js lo coge antes de que Vue vacíe #app y
+// PortadaTexto.vue lo pone debajo del mapa (si se entró por otro sitio, lo pide a /api/sitio/texto?portada).
+function textoPortada(municipios, hoy = fiestas.hoyMadrid()) {
+  const porIne = new Map(municipios.map(m => [String(m.ine), m]))
+  const a = (m, texto = m.name) => `<a href="/pueblo/${m.slug}">${esc(texto)}</a>`
+  const partes = []
+  const total = municipios.reduce((s, m) => s + (m.poblacion || 0), 0)
+  partes.push('<h1>Los pueblos de Salamanca, en un mapa y uno a uno</h1>' +
+    `<p>La provincia de Salamanca tiene ${municipios.length} municipios y ${miles(total)} habitantes. Aquí está cada uno con sus fiestas, su historia, ` +
+    'su patrimonio y cómo ha cambiado su población desde 1842. En el mapa se ven además el tiempo, la agenda cultural y los carteles de las fiestas.</p>' +
+    '<p>Pulsa un pueblo en el mapa, búscalo por su nombre o empieza por la <a href="/pueblos">lista de pueblos por comarcas</a>.</p>')
+
+  const prox = fiestas.todas(hoy).filter(f => f.proxima && porIne.has(f.cod_ine))
+    .sort((x, y) => x.proxima.fecha.localeCompare(y.proxima.fecha)).slice(0, 6)
+  if (prox.length) {
+    partes.push('<h2>Próximas fiestas en los pueblos</h2><ul>' + prox.map(f =>
+      `<li>${f.proxima.texto.charAt(0).toUpperCase() + f.proxima.texto.slice(1)}: ${a(porIne.get(f.cod_ine))}` +
+      `${f.proxima.nombre ? `, ${esc(f.proxima.nombre)}` : ''}${f.proxima.confirmada ? '' : ' (fecha prevista, sin confirmar)'}</li>`).join('') +
+      '</ul><p>Son los festivos locales que publica la Junta de Castilla y León. En el <a href="/fiestas">calendario de fiestas</a> están todos: ' +
+      `${enumera(fiestas.MESES.map(m => `<a href="/fiestas/${m}">${m}</a>`))}.</p>`)
+  }
+
+  partes.push(`<h2>La provincia por comarcas</h2><ul class="columnas">${COMARCAS.map(c =>
+    `<li><a href="${c.url}">${esc(c.nombre)}</a> (${c.pueblos.length === 1 ? esc(c.pueblos[0].name) : `${c.pueblos.length} pueblos`})</li>`).join('')}</ul>`)
+
+  const conMas = municipios.map(m => ({ m, mon: unicos((HISTORIA[m.ine]?.monuments || []).map(x => x.name)) }))
+    .filter(x => x.mon.length > 1).sort((x, y) => y.mon.length - x.mon.length || y.m.poblacion - x.m.poblacion)
+  const enCapital = conMas.find(x => String(x.m.ine) === INE_CAPITAL)
+  const fuera = conMas.filter(x => x !== enCapital).slice(0, 7)
+  if (fuera.length) {
+    partes.push('<h2>Pueblos con más patrimonio</h2><p>Son los que más monumentos tienen en el catálogo de la Junta de Castilla y León' +
+      `${enCapital ? `, sin contar la capital: ${a(enCapital.m)} reúne ${enCapital.mon.length}` : ''}.</p><ul>` +
+      fuera.map(({ m, mon }) => `<li>${a(m)}: ${esc(mon.length > 2 ? `${mon.slice(0, 2).join(', ')} y ${mon.length - 2} más` : enumera(mon))}.</li>`).join('') + '</ul>')
+  }
+
+  const rutas = RUTAS.map(r => ({ r, pueblos: unicos(r.tramos.flatMap(t => t.paradas || []).map(p => String(p.ine))).map(i => porIne.get(i)).filter(Boolean) }))
+    .filter(x => x.pueblos.length)
+  if (rutas.length) {
+    partes.push('<h2>Rutas culturales</h2><ul>' + rutas.map(({ r, pueblos }) =>
+      `<li><strong>${esc(r.nombre)}</strong>. ${esc(r.lema.replace(/^"[^"]*":\s*/, '').replace(/^./, c => c.toUpperCase()))}. ` +
+      `${pueblos.length > 4 ? `Pasa por ${pueblos.length} pueblos, entre ellos ${enumera(pueblos.slice(0, 3).map(m => a(m)))}` : `Pasa por ${enumera(pueblos.map(m => a(m)))}`}.</li>`).join('') +
+      '</ul><p>En el mapa se ven dibujadas: están en «Turismo», en «Rutas culturales».</p>')
+  }
+
+  partes.push('<h2>De dónde salen los datos</h2><p>Las fiestas, los monumentos y los productores de Tierra de Sabor son datos de la Junta de Castilla y León; ' +
+    'los censos, del INE; parte de la agenda, de la Diputación de Salamanca, y la historia de cada pueblo, de extractos de Wikipedia. ' +
+    'Cada página dice de dónde sale lo suyo. ¿Hay algo mal? En la ficha de cada pueblo puedes proponer el cambio.</p>')
+
+  const todos = [...municipios].sort((x, y) => x.name.localeCompare(y.name, 'es'))
+  partes.push(`<details><summary>Todos los pueblos, de la A a la Z</summary><ul class="columnas">${todos.map(m => `<li>${a(m)}</li>`).join('')}</ul></details>`)
+  return partes.join('')
 }
+
+const portadaHtml = (municipios) => `<main style="${ESTILO}"><div id="portada">${textoPortada(municipios)}</div>${PIE}</main>`
 
 // Enlaces fijos al pie: el tiempo y la privacidad (quién es el responsable, el contacto y los anuncios)
 const PIE = '<p><a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
@@ -274,9 +318,11 @@ function createRouter({ env = process.env, municipios = MUNICIPIOS, fetchImpl } 
   // El mismo texto para la sección «Sobre el pueblo» de la ficha de Vue: al montar, Vue sustituye lo que sirve el
   // servidor en #app, y así el texto sigue en la página que guarda Google.
   //   GET /api/sitio/texto?pueblo=37001 → { ine, nombre, html }
+  //   GET /api/sitio/texto?portada      → { html }
   router.get('/sitio/texto', async (req, res) => {
     const ine = String(req.query.pueblo || '').match(/^37\d{3}$/)?.[0]
     const validos = municipios.filter(m => /^37\d{3}$/.test(String(m.ine)))
+    if ('portada' in req.query) return res.set('Cache-Control', 'public, max-age=3600').json({ html: textoPortada(validos) })
     const m = ine && validos.find(x => String(x.ine) === ine)
     if (!m) return res.status(404).json({ error: 'Pueblo no encontrado' })
     const html = textoFicha(m, datosDe(m, validos, await datosFrontend()), { h: 'h4', enApp: true })
@@ -302,4 +348,4 @@ module.exports = createRouter()
 module.exports.createRouter = createRouter
 // Lo que comparte con la página de lectura de cada pueblo (routes/pueblo.js)
 module.exports.comun = { esc, miles, km, cercanos, enumera, unicos, datosDe, fraseCenso, datosDelFrontend, NOMBRE }
-module.exports._test = { pagina, cercanos, km, fraseCenso }
+module.exports._test = { pagina, textoPortada, cercanos, km, fraseCenso }

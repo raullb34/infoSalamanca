@@ -60,7 +60,7 @@ export default {
 .map-controls {
   position: fixed;
   right: 16px;
-  bottom: 24px;
+  bottom: calc(24px + var(--bajo-mapa, 0px));
   z-index: 900;
   display: flex;
   flex-direction: column;

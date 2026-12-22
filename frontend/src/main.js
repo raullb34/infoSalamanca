@@ -27,5 +27,9 @@ const app = createApp(App)
 app.use(pinia)
 app.use(createBootstrap())
 
+// El texto de la portada que sirve el servidor (backend/src/routes/pagina.js): Vue vacía #app al montar, así que se
+// guarda antes y PortadaTexto.vue lo pone debajo del mapa
+app.provide('textoPortada', document.getElementById('portada')?.innerHTML || '')
+
 // Montar la aplicación
 app.component('tabs', Tabs).component('tab', Tab).mount('#app')

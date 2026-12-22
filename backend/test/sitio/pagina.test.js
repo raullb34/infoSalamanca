@@ -3,7 +3,8 @@ const test = require('node:test')
 const assert = require('node:assert')
 const express = require('express')
 const cheerio = require('cheerio')
-const { createRouter, _test: { pagina, cercanos, fraseCenso } } = require('../../src/routes/pagina')
+const { createRouter, _test: { pagina, textoPortada, cercanos, fraseCenso } } = require('../../src/routes/pagina')
+const { GRUPOS } = require('../../src/routes/sitio')._test
 const { municipios: MUNICIPIOS } = require('../../src/data/municipios-salamanca.json')
 
 const BASE = 'https://infosalamanca.info'
@@ -87,13 +88,28 @@ test('ficha: una canónica por pueblo, aunque la URL traiga más parámetros', (
   assert.strictEqual($('link[rel=canonical]').length, 1)
 })
 
+test('portada: texto propio con las próximas fiestas, las comarcas y las rutas; todo enlaza a páginas que existen', () => {
+  const $ = cheerio.load(textoPortada(MUNICIPIOS, '2026-12-22'))
+  assert.strictEqual($('h1').length, 1)
+  assert.deepStrictEqual($('h2').map((i, e) => $(e).text()).get(),
+    ['Próximas fiestas en los pueblos', 'La provincia por comarcas', 'Pueblos con más patrimonio', 'Rutas culturales', 'De dónde salen los datos'])
+  assert.match($('ul').first().text(), /^Sábado 26 de diciembre: Encinas de Arriba.*Casillas de Flores, San Mauro \(fecha prevista, sin confirmar\)/)
+  $('details').remove()
+  const t = $.root().text()
+  assert.ok(t.split(/\s+/).length > 350, `solo ${t.split(/\s+/).length} palabras sin contar la lista`)
+  assert.doesNotMatch(t, /undefined|null|NaN|\.\.|: \./)
+  const existen = new Set([...GRUPOS, ...MUNICIPIOS.map(m => `/pueblo/${m.slug}`)])
+  $('a').each((i, a) => assert.ok(existen.has($(a).attr('href')), $(a).attr('href')))
+  for (const u of GRUPOS) assert.ok($(`a[href="${u}"]`).length, `falta ${u}`)
+})
+
 test('portada: canónica a /, descripción y un enlace a cada uno de los 362 pueblos', () => {
   for (const query of [{}, { utm_source: 'x', fbclid: 'y' }]) {
     const $ = abrir(query)
     assert.strictEqual($('title').text(), 'Mapa Interactivo de Salamanca')
     assert.strictEqual($('link[rel=canonical]').attr('href'), `${BASE}/`)
     assert.ok($('meta[name=description]').attr('content'))
-    const enlaces = new Set($('#app li a').map((i, a) => $(a).attr('href')).get())
+    const enlaces = new Set($('#app #portada details li a').map((i, a) => $(a).attr('href')).get())
     assert.strictEqual(enlaces.size, 362)
   }
 })

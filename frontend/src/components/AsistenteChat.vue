@@ -208,7 +208,7 @@ export default {
 .asistente-fab {
   position: fixed;
   right: 14px;
-  bottom: 204px; /* encima de los botones de zoom y ayuda (4 × 40 px + 24 + margen) */
+  bottom: calc(204px + var(--bajo-mapa, 0px)); /* encima de los botones de zoom y ayuda (4 × 40 px + 24 + margen) */
   z-index: 950;
   width: 60px;
   height: 60px;
