@@ -29,7 +29,7 @@ test('el dominio sale de PUBLIC_URL (sin barra final); si falta o está mal, de 
   assert.strictEqual(baseUrl({ PUBLIC_URL: 'no es una url' }, req), 'https://ejemplo.test')
 })
 
-test('sitemap.xml: XML válido, la portada, la privacidad y una página por cada uno de los 362 pueblos', () => {
+test('sitemap.xml: XML válido, la portada, la privacidad, las de comarcas y fiestas, y una por cada uno de los 362 pueblos', () => {
   const xml = sitemapXml(BASE)
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'))
   const $ = cheerio.load(xml, { xmlMode: true })
@@ -42,7 +42,8 @@ test('sitemap.xml: XML válido, la portada, la privacidad y una página por cada
   }
   assert.strictEqual(MUNICIPIOS.length, 362)
   for (const m of MUNICIPIOS) assert.ok(locs.includes(`${BASE}/pueblo/${m.slug}`), `falta ${m.name}`)
-  assert.strictEqual(locs.length, 2 + 362)
+  for (const u of ['/pueblos', '/comarca/la-armuna', '/fiestas', '/fiestas/agosto']) assert.ok(locs.includes(BASE + u), `falta ${u}`)
+  assert.strictEqual(locs.length, 2 + 1 + 23 + 1 + 12 + 362, 'Socampana es solo Ciudad Rodrigo: no tiene página')
   assert.ok(!locs.some(u => u.includes('?')), 'ni fichas del mapa ni pantallas sin texto')
   assert.ok(locs.every(u => u.startsWith(`${BASE}/`)), 'todo en el mismo dominio')
   assert.ok(xml.length < 50 * 1024 * 1024 && locs.length < 50000, 'dentro de los límites de un sitemap')
@@ -51,7 +52,7 @@ test('sitemap.xml: XML válido, la portada, la privacidad y una página por cada
 test('sitemap.xml: nada privado y nada que no sea un pueblo de Salamanca', () => {
   const raros = [{ ine: '37046', slug: 'bejar' }, { ine: '37046', slug: 'bejar' }, { ine: '28079', slug: 'madrid' }, { ine: '37047', slug: 'x<&' }, { ine: '37x', slug: 'x' }, { ine: '' }]
   const locs = cheerio.load(sitemapXml(BASE, raros), { xmlMode: true })('loc').map((i, e) => cheerio.load(e).text()).get()
-  assert.deepStrictEqual(locs.filter(u => u.includes('pueblo')), [`${BASE}/pueblo/bejar`])
+  assert.deepStrictEqual(locs.filter(u => u.includes('/pueblo/')), [`${BASE}/pueblo/bejar`])
   const xml = sitemapXml(BASE)
   assert.doesNotMatch(xml, /explotacion|\/admin|\/api\/|parte=/)
 })

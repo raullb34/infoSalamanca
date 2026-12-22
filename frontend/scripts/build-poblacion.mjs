@@ -37,7 +37,9 @@ function parse(html) {
   return { years: yearsRow.map(Number), pop, notes }
 }
 
-const ines = [...new Set(JSON.parse(fs.readFileSync(INE_JSON, 'utf8')).map(r => String(r.CodMunicipio)).filter(i => /^37\d{3}$/.test(i)))].sort()
+// En ine-codigopostal.json falta Fuenteliante: se suma la lista de municipios de la web
+const MUNICIPIOS = JSON.parse(fs.readFileSync(path.join(HERE, '..', '..', 'backend', 'src', 'data', 'municipios-salamanca.json'), 'utf8')).municipios
+const ines = [...new Set([...JSON.parse(fs.readFileSync(INE_JSON, 'utf8')).map(r => r.CodMunicipio), ...MUNICIPIOS.map(m => m.ine)].map(String).filter(i => /^37\d{3}$/.test(i)))].sort()
 const previous = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null
 const towns = previous?.towns || {}
 let years = previous?.years || null

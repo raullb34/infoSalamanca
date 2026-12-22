@@ -1,4 +1,4 @@
-"""Genera public/data/comarcas.json: { "37001": "Campo de Salamanca", ... }
+"""Genera public/data/comarcas.json (y su copia backend/src/data/comarcas.json): { "37001": "Campo de Salamanca", ... }
 
 Sale del campo "comarca" de las fichas de Wikipedia (municipios_md). Se usa para ordenar y nombrar
 listas por zona (por ejemplo, las rutas del bibliobús, cuyos números se repiten entre bibliobuses).
@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MD_DIR = os.path.join(HERE, '..', '..', 'backend', 'src', 'SaLLMantino', 'ragger', 'script', 'municipios_md')
 INE_JSON = os.path.join(HERE, '..', '..', 'backend', 'src', 'helpers', 'ine-codigopostal.json')
 OUT = os.path.join(HERE, '..', 'public', 'data', 'comarcas.json')
+COPIA = os.path.join(HERE, '..', '..', 'backend', 'src', 'data', 'comarcas.json')
 
 # Variantes de escritura en Wikipedia → nombre único
 ALIASES = {
@@ -56,7 +57,9 @@ def main():
         out[ine] = clean(comarca.group(1))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump(dict(sorted(out.items())), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    for destino in (OUT, COPIA):
+        with open(destino, 'w', encoding='utf-8') as f:
+            json.dump(dict(sorted(out.items())), f, ensure_ascii=False, indent=0)
     print(f'comarcas.json: {len(out)} municipios, {len(set(out.values()))} comarcas')
 
 

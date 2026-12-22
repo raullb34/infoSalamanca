@@ -2,12 +2,14 @@
 //   GET /api/sitio              → responsable y contacto (para la política de privacidad) y los anuncios, si los hay
 //   GET /api/sitio/ads.txt      → el ads.txt de AdSense (nginx lo sirve en /ads.txt)
 //   GET /api/sitio/robots.txt   → robots.txt (nginx lo sirve en /robots.txt)
-//   GET /api/sitio/sitemap.xml  → sitemap.xml: portada, privacidad y la página de cada pueblo (nginx: /sitemap.xml)
+//   GET /api/sitio/sitemap.xml  → sitemap.xml: portada, privacidad y las páginas de lectura: pueblos, comarcas y fiestas (nginx: /sitemap.xml)
 // Los anuncios solo salen con ADSENSE_CLIENT (ca-pub-…) y el id del bloque (ADSENSE_SLOT_PUEBLO), y solo en las
 // páginas de lectura /pueblo/… (routes/pueblo.js): sin ellos, la web no carga nada de Google.
 // El dominio de robots y sitemap sale de PUBLIC_URL (o, si falta, de la petición).
 const express = require('express')
 const MUNICIPIOS = require('../data/municipios-salamanca.json').municipios
+const { CON_PAGINA } = require('../helpers/comarcas')
+const { MESES } = require('../helpers/fiestasLocales')
 
 const CLIENT = /^ca-pub-\d{10,20}$/
 const SLOT = /^\d{6,12}$/
@@ -55,6 +57,9 @@ function robotsTxt(base) {
   ].join('\n')
 }
 
+// Las que agrupan pueblos (routes/grupos.js)
+const GRUPOS = ['/pueblos', ...CON_PAGINA.map(c => c.url), '/fiestas', ...MESES.map(m => `/fiestas/${m}`)]
+
 const xmlEscape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
 // Solo páginas con texto: la galería de carteles, el juego y /tiempo.html (que sin pueblo está vacía) no se ofrecen a
@@ -63,6 +68,7 @@ function sitemapXml(base, municipios = MUNICIPIOS) {
   const urls = [
     `${base}/`,
     `${base}/privacidad.html`,
+    ...GRUPOS.map(u => `${base}${u}`),
     ...municipios
       .filter(m => /^37\d{3}$/.test(String(m.ine)) && /^[a-z0-9-]+$/.test(m.slug || ''))
       .map(m => `${base}/pueblo/${m.slug}`)
@@ -100,4 +106,4 @@ function createRouter({ env = process.env, municipios = MUNICIPIOS } = {}) {
 
 module.exports = createRouter()
 module.exports.createRouter = createRouter
-module.exports._test = { anuncios, adsTxt, robotsTxt, sitemapXml, baseUrl, API_PUBLICA }
+module.exports._test = { anuncios, adsTxt, robotsTxt, sitemapXml, baseUrl, API_PUBLICA, GRUPOS }

@@ -53,7 +53,12 @@ function cercanos(m, municipios, n = CERCANOS) {
 const ESTILO = 'max-width:42rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5;color:#222'
 
 // «a, b y c»
-const enumera = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`
+// «A, B y C»; «e» ante i- o hi- (Bogajo e Hinojosa, pero nieve y hielo), también si va dentro de un enlace
+const enumera = (xs) => {
+  const ultimo = xs[xs.length - 1]
+  const y = /^(<[^>]*>)?h?[ií](?![aeo])/i.test(ultimo || '') ? 'e' : 'y'
+  return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${y} ${ultimo}`
+}
 const unicos = (xs) => [...new Set(xs.filter(Boolean))]
 
 // Por pueblo (código INE): las rutas culturales que pasan por él y los productores de Tierra de Sabor
@@ -178,7 +183,7 @@ function portadaHtml(municipios) {
 }
 
 // Enlaces fijos al pie: el tiempo y la privacidad (quién es el responsable, el contacto y los anuncios)
-const PIE = '<p><a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
+const PIE = '<p><a href="/pueblos">Pueblos por comarcas</a> · <a href="/fiestas">Fiestas mes a mes</a> · <a href="/tiempo.html">El tiempo en los pueblos</a> · <a href="/privacidad.html">Privacidad y contacto</a></p>'
 const NOMBRE = 'infoSalamanca'
 
 const DESC_PORTADA = 'Mapa interactivo de los pueblos de Salamanca: el tiempo, la agenda de eventos, los carteles de las fiestas y la información de cada municipio.'
@@ -296,5 +301,5 @@ function createRouter({ env = process.env, municipios = MUNICIPIOS, fetchImpl } 
 module.exports = createRouter()
 module.exports.createRouter = createRouter
 // Lo que comparte con la página de lectura de cada pueblo (routes/pueblo.js)
-module.exports.comun = { esc, miles, cercanos, enumera, unicos, datosDe, fraseCenso, datosDelFrontend, NOMBRE }
+module.exports.comun = { esc, miles, km, cercanos, enumera, unicos, datosDe, fraseCenso, datosDelFrontend, NOMBRE }
 module.exports._test = { pagina, cercanos, km, fraseCenso }

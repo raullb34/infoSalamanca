@@ -73,6 +73,9 @@ function previstas(años, año) {
   return salen
 }
 
+// Las que se prevén en un pueblo para un año; ninguna si ese año ya está publicado
+const previstasDe = (ine, año) => previstas(fiestasDe(ine), año)
+
 // La próxima fiesta local desde hoy (AAAA-MM-DD): { fecha, texto, nombre, confirmada } o null si no se sabe
 function proxima(ine, hoy = hoyMadrid(), towns = JUNTA.towns) {
   const años = fiestasDe(ine, towns)
@@ -112,4 +115,4 @@ const confirmadas = (desde, hasta, towns = JUNTA.towns) => MUNICIPIOS.flatMap(m 
   .filter(f => f.fecha >= desde && f.fecha <= hasta)
   .map(f => ({ ine: String(m.ine), pueblo: m.name, fecha: f.fecha, nombre: f.nombre || null })))
 
-module.exports = { fiestasDe, dias, diasCortos, proxima, resumen, todas, confirmadas, pascua, hoyMadrid, FUENTE: JUNTA.source, ULTIMO_AÑO }
+module.exports = { MESES, fecha, fiestasDe, previstasDe, dias, diasCortos, proxima, resumen, todas, confirmadas, pascua, hoyMadrid, FUENTE: JUNTA.source, ULTIMO_AÑO }
