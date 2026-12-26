@@ -20,6 +20,7 @@ const RUTAS = require('../data/rutas-culturales.json').rutas
 const TIERRA_SABOR = require('../data/tierra-sabor.json').empresas
 const AYUNTAMIENTOS = require('../data/ayuntamientos-web.json')
 const fiestas = require('../helpers/fiestasLocales')
+const { bibliotecaDe } = require('../helpers/bibliotecas')
 const { COMARCAS } = require('../helpers/comarcas')
 const { fiestasDe, dias } = fiestas
 const { baseUrl } = require('./sitio')._test
@@ -149,6 +150,12 @@ function textoFicha(m, d, { h = 'h2', enApp = false } = {}) {
     const uno = d.productores.length === 1
     partes.push(`<${h}>Productos de ${n}</${h}><p>${uno ? 'Tiene un productor' : `Tiene ${d.productores.length} productores`} ` +
       `con la marca Tierra de Sabor${que}. ${uno ? 'Es' : 'Son'} ${enumera(nombres)}${mas}.</p>`)
+  }
+
+  const biblio = bibliotecaDe(m.ine)
+  if (biblio) {
+    partes.push(`<${h}>Biblioteca de ${n}</${h}><p><a href="${biblio.url}">Catálogo de la biblioteca</a>: ${miles(biblio.libros.length)} títulos, ` +
+      'con buscador por autor, título y materia.</p>')
   }
 
   if (d.web) partes.push(`<p>Web del ayuntamiento: <a href="${esc(d.web)}" rel="nofollow">${esc(d.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></p>`)

@@ -32,7 +32,7 @@ test('las 362 páginas: cabecera propia, texto suficiente, sin huecos y con enla
     assert.doesNotMatch(texto, /\b(undefined|NaN|null)\b|\[object/, m.name)
     const n = texto.split(/\s+/).length
     assert.ok(n >= 200, `${m.name}: ${n} palabras`)
-    $('a[href^="/pueblo/"]').each((i, a) => assert.ok(slugs.has($(a).attr('href').slice(8)), `${m.name} → ${$(a).attr('href')}`))
+    $('a[href^="/pueblo/"]').not('#biblioteca a').each((i, a) => assert.ok(slugs.has($(a).attr('href').slice(8)), `${m.name} → ${$(a).attr('href')}`))
     $('.indice a').each((i, a) => assert.strictEqual($($(a).attr('href')).length, 1, `${m.name}: ${$(a).attr('href')}`))
     JSON.parse($('script[type="application/ld+json"]').html())
   }

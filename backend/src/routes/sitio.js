@@ -9,6 +9,7 @@
 const express = require('express')
 const MUNICIPIOS = require('../data/municipios-salamanca.json').municipios
 const { CON_PAGINA } = require('../helpers/comarcas')
+const { BIBLIOTECAS } = require('../helpers/bibliotecas')
 const { MESES } = require('../helpers/fiestasLocales')
 
 const CLIENT = /^ca-pub-\d{10,20}$/
@@ -76,7 +77,8 @@ function sitemapXml(base, municipios = MUNICIPIOS) {
     ...municipios
       .filter(m => /^37\d{3}$/.test(String(m.ine)) && /^[a-z0-9-]+$/.test(m.slug || ''))
       .map(m => `${base}/pueblo/${m.slug}`)
-      .sort()
+      .sort(),
+    ...[...BIBLIOTECAS.values()].filter(b => municipios.some(m => String(m.ine) === b.ine)).map(b => `${base}${b.url}`)
   ]
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

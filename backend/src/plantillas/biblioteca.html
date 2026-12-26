@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--CABEZA-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101b1e);--ink:light-dark(#14262b,#e9efee);--soft:light-dark(#4d6066,#a5b6b8);--line:light-dark(#d5dddd,#2b3c40);--top:light-dark(#17414a,#0b2a31);--acc:light-dark(#a82a2a,#ff9d8c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);color:#fff;padding-top:clamp(20px,4vw,44px)}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font:700 clamp(32px,5.5vw,50px)/1.05 Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.volver{color:#fff;display:inline-block;padding:6px 0;margin-bottom:10px}
+footer a{color:#fff}
+header p{margin:0 0 20px;max-width:60ch}
+label{display:block;font-weight:600;margin-bottom:6px}
+#q{width:100%;height:54px;font:18px system-ui,sans-serif;padding:0 16px;border:0;border-radius:4px;background:#fff;color:#14262b}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+#shelf{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding:26px 4px 0;scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}
+#shelf button{flex:1 0 36px;border:0;border-radius:3px 3px 0 0;color:#fff;cursor:pointer;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;font:600 15px system-ui,sans-serif;box-shadow:inset 7px 0 0 #ffffff26,inset -5px 0 0 #00000026}
+#shelf span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+#shelf b{border-top:2px solid #ffffff80;padding-top:6px}
+#shelf.on button:not([aria-pressed=true]){opacity:.45}
+.board{height:14px;background:#c08a4e;border-bottom:5px solid #8d5f31}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:20px 12px}
+.bar p{margin:0;font:600 22px Georgia,serif}
+.bar div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar label{margin:0;font-weight:400}
+select,.bar button,#more{height:44px;font:16px system-ui,sans-serif;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 12px}
+#more{display:block;margin:20px auto;cursor:pointer;padding:0 24px}
+[hidden]{display:none!important}
+ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 120px;gap:2px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+li strong{font:600 19px/1.25 Georgia,serif}
+li small{display:block;font-size:14px;color:var(--soft)}
+li button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;margin:-4px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+nav{display:flex;gap:4px;padding-top:20px}
+nav a{padding:10px 16px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid var(--line)}
+nav a[aria-current=true]{border-color:var(--acc)}
+#miss{border-left:0;background:light-dark(#fbe9c6,#3b2f14);padding:14px 16px;border-radius:4px;margin:0 0 16px}
+#gaps h2{font:700 28px/1.1 Georgia,serif;margin:24px 0 8px}#gaps>p{max-width:68ch;margin:0 0 18px}
+.h{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.2fr);gap:4px 20px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.h b{font-variant-numeric:tabular-nums}.h i{display:flex;height:24px;background:light-dark(#e3e8e8,#2b3c40)}.h i s{flex:1;min-width:0}.h i s.y{background:light-dark(#17414a,#7fc0c4)}
+.h span{font-variant-numeric:tabular-nums}
+li .n{text-align:right;color:var(--acc);font-weight:600;font-variant-numeric:tabular-nums}
+#none{padding:28px 0}
+footer{background:var(--top);color:#fff;margin-top:40px;padding-block:26px}footer p{max-width:72ch;margin:0 0 8px}
+@media(max-width:620px){#shelf button{flex-basis:44px}li{grid-template-columns:minmax(0,1fr) auto}li .t{grid-column:1/-1}.h{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in">
+<a class="volver" href="<!--VOLVER-->">‹ <!--PUEBLO--></a>
+<h1>Biblioteca de <!--PUEBLO--></h1>
+<p id="sum"><!--RESUMEN--></p>
+<label for="q">Buscar en el catálogo</label>
+<input id="q" type="search" autocomplete="off" placeholder="Título, autor, ISBN o número">
+<div id="shelf" role="group" aria-label="Filtrar por materia"></div>
+</div><div class="board"></div></header>
+<main class="in">
+<nav aria-label="Vistas"><a href="#libros" id="nl">Libros</a><a href="#faltan" id="nf"></a></nav>
+<section id="gaps" hidden><h2 id="gt"></h2><p>Si tienes en la mano un libro con uno de estos números, apunta el título y el autor: es de los que faltan por catalogar. En cada franja, lo oscuro ya está en el catálogo y lo claro falta.</p><div id="gl"></div></section>
+<div id="books"><div class="bar"><p id="count" aria-live="polite"></p><div><button id="clear" hidden>Quitar filtros</button><label for="sort">Ordenar por</label><select id="sort"><option value="t">Título</option><option value="a">Autor</option><option value="n">N.º de registro</option></select></div></div>
+<p id="miss" role="status" hidden></p><ul id="list"><!--LISTA--></ul><p id="none" hidden>No hay ningún libro que coincida. Prueba con una sola palabra del título o con el apellido del autor.</p>
+<button id="more" hidden>Ver más libros</button></div>
+</main>
+<footer><div class="in"><p>Catálogo pasado a limpio desde los cuadernos de registro de la biblioteca. Es parcial: en «Números que faltan» están los registros pendientes.</p><p>Las materias son orientativas.</p><p><a href="<!--VOLVER-->"><!--PUEBLO--></a> · <a href="/">Mapa de los pueblos de Salamanca</a> · <a href="/pueblos">Pueblos por comarcas</a> · <a href="/privacidad.html">Privacidad y contacto</a></p></div></footer>
+<script>
+{
+const D=/*DATOS*/;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cmp=new Intl.Collator('es',{numeric:true}).compare,key=t=>t.replace(/^[«¿¡]/,'').replace(/^(el|la|los|las|un|una)\s+/i,'');
+const COL=['#a82a2a','#2f5d8a','#7a4b1f','#5b3a6e','#8a6a12','#1f6f6a','#a3452f','#3c4a57'],H=[236,262,226,250,240,268,232];
+const cnt={};
+D.forEach(d=>{cnt[d.m]=(cnt[d.m]||0)+1;d.s=norm([d.t,d.a,d.m,d.i,d.i.replace(/-/g,''),d.n.join(' ')].join(' '))});
+$('sum').textContent+=' Pulsa un lomo para ver solo esa materia.';
+const M=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+$('shelf').innerHTML=M.map((m,i)=>`<button data-m="${esc(m)}" aria-pressed="false" style="background:${COL[i%8]};height:${Math.max(H[i%7],m.length*7.6+66)}px"><span>${esc(m)}</span><b>${cnt[m]}</b></button>`).join('');
+let mat='',lim=100;
+const LAST=/*ULTIMO*/,BLANK=new Set(/*BLANCO*/),have=new Set(D.flatMap(d=>d.n)),gone=[];
+for(let i=1;i<=LAST;i++)if(!have.has(i))gone.push(i);
+const runs=a=>{const r=[];a.forEach(n=>{const l=r[r.length-1];l&&l[1]===n-1?l[1]=n:r.push([n,n])});return r.map(([x,y])=>x===y?x:x+'–'+y).join(', ')};
+$('nf').textContent=`Números que faltan (${gone.length})`;$('gt').textContent=`Faltan ${gone.length} de los ${LAST} números`;
+let g='';for(let a=1;a<=LAST;a+=100){const z=Math.min(a+99,LAST),m=gone.filter(n=>n>=a&&n<=z);let c='';for(let i=a;i<=z;i++)c+=have.has(i)?'<s class="y"></s>':'<s></s>';
+ g+=`<div class="h"><b>${a}–${z}</b><i aria-hidden="true">${c}</i><span>${!m.length?'Completo':m.length===z-a+1?'Faltan todos':'Faltan '+m.length+': '+runs(m)}</span></div>`}
+$('gl').innerHTML=g;
+const view=()=>{const f=location.hash==='#faltan';$('gaps').hidden=!f;$('books').hidden=f;$('nf').setAttribute('aria-current',f);$('nl').setAttribute('aria-current',!f)};
+addEventListener('hashchange',view);view();
+const toBooks=()=>{if(location.hash==='#faltan')location.hash='libros'};
+const draw=()=>{
+ const w=norm($('q').value).split(/\s+/).filter(Boolean),o=$('sort').value;
+ const one=w.length===1&&/^r?\.?\d{1,4}$/.test(w[0])?+w[0].replace(/\D/g,''):0,byN=one&&have.has(one);
+ const r=D.filter(d=>(!mat||d.m===mat)&&(byN?d.n.includes(one):one?norm(d.t).includes(w[0]):w.every(x=>d.s.includes(x))));
+ const no=one&&!byN&&one<=LAST;$('miss').hidden=!no;if(no)$('miss').textContent=`El número ${one} falta en el catálogo`+(BLANK.has(one)?': en el cuaderno está en blanco, sin ningún libro apuntado.':': no tenemos la hoja del cuaderno donde está apuntado.');
+ const byT=(a,b)=>cmp(key(a.t),key(b.t));
+ r.sort(o==='t'?byT:o==='a'?(a,b)=>(!a.a-!b.a)||cmp(a.a,b.a)||byT(a,b):(a,b)=>(a.n[0]??1e9)-(b.n[0]??1e9));
+ $('count').textContent=(r.length===1?'1 título':r.length+' títulos')+(mat?' en '+mat:'');
+ $('list').innerHTML=r.slice(0,lim).map(d=>`<li><div class="t"><strong>${esc(d.t)}</strong><small>${esc(d.m)}${d.i?' · ISBN '+esc(d.i):''}</small></div><div>${d.a?`<button data-a="${esc(d.a)}">${esc(d.a)}</button>`:''}</div><div class="n">${d.n.map(n=>n==null?'Sin n.º':'R. '+n).join('<br>')}</div></li>`).join('');
+ $('none').hidden=!!r.length||no;$('list').hidden=!r.length;$('more').hidden=r.length<=lim;$('clear').hidden=!mat&&!w.length;
+ $('shelf').classList.toggle('on',!!mat);document.querySelectorAll('#shelf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mat));
+};
+const go=()=>{lim=100;toBooks();draw()};
+$('q').addEventListener('input',go);$('sort').addEventListener('change',go);
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mat=mat===b.dataset.m?'':b.dataset.m;go()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mat='';$('q').value=b.dataset.a;go();$('q').focus()}});
+$('clear').addEventListener('click',()=>{mat='';$('q').value='';go()});
+$('more').addEventListener('click',()=>{lim+=200;draw()});
+draw();
+}
+</script></body></html>

@@ -14,6 +14,7 @@ const AYUNTAMIENTOS = require('../data/ayuntamientos-web.json')
 const { fiestasDe, dias, diasCortos, resumen, FUENTE: FUENTE_FIESTAS, ULTIMO_AÑO } = require('../helpers/fiestasLocales')
 const { esc, miles, cercanos, enumera, unicos, datosDe, fraseCenso, datosDelFrontend, NOMBRE } = require('./pagina').comun
 const { httpUrl, enlace, sinProtocolo, mayuscula, plano, graficaHtml, documento, migas, tope } = require('../helpers/paginaLectura')
+const { bibliotecaDe } = require('../helpers/bibliotecas')
 const { comarcaDe } = require('../helpers/comarcas')
 const { baseUrl, anuncios } = require('./sitio')._test
 
@@ -184,6 +185,15 @@ function productosHtml(n, productores) {
     `${resto > 0 ? `<p>Y ${resto} más, en la ficha del mapa.</p>` : ''}</section>`
 }
 
+// ---------- Biblioteca ----------
+
+function bibliotecaHtml(n, b) {
+  if (!b) return ''
+  return `<section id="biblioteca"><h2>Biblioteca de ${n}</h2><p>El catálogo de la biblioteca se puede consultar aquí: ${miles(b.libros.length)} títulos, ` +
+    'con buscador por autor, título, materia o número de registro. Está a medias: se está pasando a limpio desde los cuadernos.</p>' +
+    `<p><a class="boton" href="${b.url}">Ver el catálogo de la biblioteca</a></p></section>`
+}
+
 // ---------- Alrededores ----------
 
 function cercanosHtml(n, vecinos) {
@@ -231,6 +241,7 @@ function paginaPueblo(m, { base, municipios = MUNICIPIOS, datos = {}, ads = null
     ['Historia', historiaHtml(n, h)],
     ['Población', poblacionHtml(m, d, municipios, datos.comarcas)],
     ['Productos', productosHtml(n, d.productores)],
+    ['Biblioteca', bibliotecaHtml(n, bibliotecaDe(ine))],
     ['Pueblos cercanos', cercanosHtml(n, vecinos.slice(0, 8))]
   ].filter(([, html]) => html)
   // El anuncio va tras los dos primeros apartados con texto, nunca antes de leer nada

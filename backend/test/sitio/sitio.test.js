@@ -29,6 +29,7 @@ test('el dominio sale de PUBLIC_URL (sin barra final); si falta o está mal, de 
   assert.strictEqual(baseUrl({ PUBLIC_URL: 'no es una url' }, req), 'https://ejemplo.test')
 })
 
+const { BIBLIOTECAS } = require('../../src/helpers/bibliotecas')
 test('sitemap.xml: XML válido, la portada, la privacidad, las de comarcas y fiestas, y una por cada uno de los 362 pueblos', () => {
   const xml = sitemapXml(BASE)
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'))
@@ -43,7 +44,7 @@ test('sitemap.xml: XML válido, la portada, la privacidad, las de comarcas y fie
   assert.strictEqual(MUNICIPIOS.length, 362)
   for (const m of MUNICIPIOS) assert.ok(locs.includes(`${BASE}/pueblo/${m.slug}`), `falta ${m.name}`)
   for (const u of ['/pueblos', '/comarca/la-armuna', '/fiestas', '/fiestas/agosto']) assert.ok(locs.includes(BASE + u), `falta ${u}`)
-  assert.strictEqual(locs.length, 2 + 1 + 23 + 1 + 12 + 1 + 362, 'Socampana es solo Ciudad Rodrigo: no tiene página')
+  assert.strictEqual(locs.length, 2 + 1 + 23 + 1 + 12 + 1 + 362 + BIBLIOTECAS.size, 'Socampana es solo Ciudad Rodrigo: no tiene página')
   assert.ok(!locs.some(u => u.includes('?')), 'ni fichas del mapa ni pantallas sin texto')
   assert.ok(locs.every(u => u.startsWith(`${BASE}/`)), 'todo en el mismo dominio')
   assert.ok(xml.length < 50 * 1024 * 1024 && locs.length < 50000, 'dentro de los límites de un sitemap')

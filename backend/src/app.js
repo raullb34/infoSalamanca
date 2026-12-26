@@ -57,6 +57,7 @@ app.use('/api', (req, res, next) => {
 // Routes
 app.use('/api', require('./routes/pagina')); // /api/sitio/pagina: la portada y las fichas con su título y su texto
 app.use('/api', require('./routes/pueblo')); // /api/sitio/pueblo/:slug: la página de lectura de cada pueblo (/pueblo/la-alberca)
+app.use('/api', require('./routes/biblioteca')); // /api/sitio/pueblo/:slug/biblioteca: el catálogo de la biblioteca (helpers/bibliotecas.js)
 app.use('/api', require('./routes/grupos')); // /api/sitio/{pueblos,comarca/:slug,fiestas,fiestas/:mes}: las que agrupan pueblos
 app.use('/api/towns', require('./routes/municipios'));
 app.use('/api/gastro', require('./routes/gastronomia'));
